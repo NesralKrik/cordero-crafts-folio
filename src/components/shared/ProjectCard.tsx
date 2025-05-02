@@ -37,6 +37,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
     );
   };
   
+  // Use the gallery image if available, fallback to project image
   const currentImage = hasGallery ? project.gallery![currentImageIndex] : project.image;
 
   return (
@@ -46,6 +47,13 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
           src={currentImage} 
           alt={project.title} 
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            console.error(`Failed to load image: ${target.src}`);
+            // Set a fallback image
+            target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
+            target.onerror = null; // Prevent infinite loop if fallback also fails
+          }}
         />
         
         {hasGallery && (

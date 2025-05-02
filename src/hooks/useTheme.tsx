@@ -1,7 +1,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light" | "music";
+type Theme = "dark" | "light";
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
@@ -39,16 +39,11 @@ export function ThemeProvider({
   useEffect(() => {
     const root = window.document.documentElement;
     
-    root.classList.remove("light", "dark", "music");
-    
-    if (isMusicPlaying) {
-      root.classList.add("music");
-    } else {
-      root.classList.add(theme);
-    }
+    root.classList.remove("light", "dark");
+    root.classList.add(theme);
     
     localStorage.setItem(storageKey, theme);
-  }, [theme, isMusicPlaying, storageKey]);
+  }, [theme, storageKey]);
 
   const value = {
     theme,

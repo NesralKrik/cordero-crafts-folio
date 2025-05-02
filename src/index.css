@@ -67,36 +67,6 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
   }
-
-  .music {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-
-    --card: 240 10% 4%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 240 10% 4%;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-
-    --accent: 301 63% 40%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-  }
 }
 
 @layer base {
@@ -138,10 +108,6 @@
   .glass-card {
     @apply bg-white/10 backdrop-blur-xl border border-white/10 rounded-lg;
   }
-
-  .music .glass-card {
-    @apply bg-black/40 border-purple-800/30;
-  }
   
   /* Profile picture unique styling */
   .profile-picture {
@@ -166,26 +132,7 @@ html {
   scroll-padding-top: 80px;
 }
 
-/* Music theme specific styles */
-.music {
-  background-image: radial-gradient(circle at top right, rgba(121, 68, 154, 0.13), transparent), 
-                  radial-gradient(circle at bottom left, rgba(41, 10, 89, 0.13), transparent);
-}
-
-.music .btn-primary {
-  @apply bg-purple-600 text-white hover:bg-purple-700;
-}
-
-.music .btn-secondary {
-  @apply border-purple-600 text-purple-400 hover:bg-purple-900/20;
-}
-
-.music .active-nav-link {
-  @apply text-purple-400 after:bg-purple-400;
-}
-
 /* Dark mode button fix for better visibility */
-.dark button[type="submit"],
-.music button[type="submit"] {
+.dark button[type="submit"] {
   @apply text-white bg-accent hover:bg-opacity-90;
 }

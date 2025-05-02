@@ -21,6 +21,7 @@ const MusicPlayer = () => {
       }
       const newPlayingState = !isPlaying;
       setIsPlaying(newPlayingState);
+      // Still track if music is playing but don't change theme
       setIsMusicPlaying(newPlayingState);
     }
   };
