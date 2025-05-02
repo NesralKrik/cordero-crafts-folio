@@ -16,7 +16,7 @@ const Index = () => {
     // Add meta tags for SEO
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Professional portfolio of Kirk Larsen I. Cordero, a UI/UX Designer and Software Developer specializing in creating beautiful digital experiences.");
+      metaDescription.setAttribute("content", "Portfolio of Kirk Larsen I. Cordero, a Computer Science student specializing in UI/UX Design and Web Development.");
     }
   }, []);
 

@@ -2,7 +2,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-	darkMode: ["class"],
+	darkMode: ["class", ".music"],
 	content: [
 		"./pages/**/*.{ts,tsx}",
 		"./components/**/*.{ts,tsx}",
@@ -55,7 +55,7 @@ export default {
 				},
 				brand: {
 					navy: '#0A192F',
-					teal: '#64FFDA',
+					purple: '#8B5CF6',
 					amber: '#FFA500',
 					light: '#E6F1FF',
 					slate: '#8892B0'

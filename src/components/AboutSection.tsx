@@ -6,20 +6,34 @@ const AboutSection = () => {
   const skills = [
     {
       category: "Frontend",
-      items: ["HTML5", "CSS3", "JavaScript", "React", "Tailwind CSS", "Responsive Design"]
+      items: ["HTML", "CSS", "JavaScript", "PHP", "Responsive Design"]
     },
     {
-      category: "UI/UX Design",
-      items: ["Figma", "User Research", "Wireframing", "Prototyping", "Visual Design", "Interaction Design"]
+      category: "Design Tools",
+      items: ["Figma", "Canva", "Photoshop"]
     },
     {
-      category: "Backend & Tools",
-      items: ["Node.js", "Git", "VS Code", "Command Line", "API Integration", "Database Design"]
+      category: "Office & Tools",
+      items: ["Microsoft Word", "Excel", "Powerpoint", "Computer Networking"]
     }
   ];
 
+  const languages = [
+    { name: "English", proficiency: "Fluent" },
+    { name: "Mandarine", proficiency: "Knowledgeable" }
+  ];
+
+  const expertise = [
+    "Computer Proficiency",
+    "Editing/Designing",
+    "Strong Communication Skills",
+    "Adaptability",
+    "Organizational Skills",
+    "Time Management"
+  ];
+
   return (
-    <section id="about" className="section-padding bg-secondary/30">
+    <section id="about" className="section-padding bg-secondary/30 dark:bg-secondary/5 music:bg-secondary/10">
       <div className="container mx-auto">
         <SectionTitle 
           title="About Me" 
@@ -28,54 +42,84 @@ const AboutSection = () => {
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           <div className="lg:col-span-2 animate-fade-in-left">
-            <div className="prose max-w-none">
+            <div className="prose max-w-none dark:prose-invert">
               <p className="text-lg mb-4">
-                Hello! I'm Kirk Larsen Cordero, a passionate UI/UX Designer and Software Developer with a 
-                keen eye for creating intuitive, user-friendly digital experiences.
+                A proactive and creative Computer Science student with foundational knowledge in HTML, CSS, JavaScript, and PHP. 
+                Experienced in developing dynamic web pages and applications, with a strong understanding of front-end technologies 
+                and basic back-end principles.
               </p>
               <p className="mb-4">
-                With a strong foundation in both design and development, I create solutions that not only look 
-                visually appealing but also function seamlessly. My approach combines creative design thinking with 
-                technical problem-solving to build products that truly meet user needs.
+                Proficient in design tools like Canva and Figma, with a keen eye for creating visually appealing and user-friendly interfaces. 
+                Skilled in using Microsoft Office Suite, including Word, PowerPoint, and Excel, with the ability to efficiently organize, analyze, 
+                and present information.
               </p>
               <p>
-                I specialize in using Figma for my design work, transforming concepts from initial wireframes to 
-                polished prototypes. On the development side, I'm experienced with various programming languages and 
-                frameworks, allowing me to bring designs to life with clean, efficient code.
+                Eager to expand technical skills and apply them to real-world projects through an On-the-Job Training (OJT) opportunity 
+                in the IT and web development fields.
               </p>
-              <p className="mt-4">
-                When I'm not designing or coding, I enjoy staying up-to-date with the latest industry trends and 
-                technologies to continuously expand my skillset.
-              </p>
+              
+              <div className="mt-8">
+                <h3 className="text-xl font-medium mb-3">Contact Information</h3>
+                <ul className="space-y-2 list-none pl-0">
+                  <li className="flex gap-2">
+                    <span className="font-semibold">Phone:</span>
+                    <span>+63 9454262509</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-semibold">Email:</span>
+                    <span>kirklarsenc@gmail.com</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="font-semibold">Address:</span>
+                    <span>Sunflower St. Tierra, Pulong Buhangin Sta. Maria, Bulacan</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
           
-          <div className="animate-fade-in-right">
-            <h3 className="text-xl font-semibold mb-6">My Skills</h3>
-            
-            <div className="space-y-8">
-              {skills.map((skillGroup, groupIndex) => (
-                <div key={groupIndex}>
-                  <h4 className="text-lg font-medium mb-3 text-brand-teal">{skillGroup.category}</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {skillGroup.items.map((skill, skillIndex) => (
-                      <span 
-                        key={skillIndex} 
-                        className="bg-white px-3 py-1 rounded-full text-sm shadow-sm border border-gray-100"
-                      >
-                        {skill}
-                      </span>
-                    ))}
+          <div className="animate-fade-in-right space-y-8">
+            <div className="glass-card p-6">
+              <h3 className="text-xl font-semibold mb-6">My Skills</h3>
+              
+              <div className="space-y-8">
+                {skills.map((skillGroup, groupIndex) => (
+                  <div key={groupIndex}>
+                    <h4 className="text-lg font-medium mb-3 text-accent">{skillGroup.category}</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {skillGroup.items.map((skill, skillIndex) => (
+                        <span 
+                          key={skillIndex} 
+                          className="bg-white dark:bg-secondary music:bg-black/40 px-3 py-1 rounded-full text-sm shadow-sm border border-gray-100 dark:border-gray-800 music:border-purple-900/30"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
             
-            <div className="mt-8">
-              <h4 className="text-lg font-medium mb-3 text-brand-teal">Currently Learning</h4>
-              <p className="text-muted-foreground">
-                Advanced animation techniques, User testing methodologies, and Cloud deployment strategies.
-              </p>
+            <div className="glass-card p-6">
+              <h4 className="text-lg font-medium mb-3 text-accent">Languages</h4>
+              <div className="space-y-2">
+                {languages.map((lang, index) => (
+                  <div key={index} className="flex justify-between">
+                    <span>{lang.name}</span>
+                    <span className="text-muted-foreground">{lang.proficiency}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div className="glass-card p-6">
+              <h4 className="text-lg font-medium mb-3 text-accent">Expertise</h4>
+              <ul className="space-y-2 list-disc pl-5">
+                {expertise.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
