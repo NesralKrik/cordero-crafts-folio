@@ -1,7 +1,7 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Github } from 'lucide-react';
+import { ExternalLink, Github, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface Project {
   id: string;
@@ -12,6 +12,7 @@ export interface Project {
   liveUrl?: string;
   repoUrl?: string;
   category: string;
+  gallery?: string[];
 }
 
 interface ProjectCardProps {
@@ -19,14 +20,60 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const hasGallery = project.gallery && project.gallery.length > 1;
+  
+  const nextImage = () => {
+    if (!hasGallery) return;
+    setCurrentImageIndex(prevIndex => 
+      prevIndex === project.gallery!.length - 1 ? 0 : prevIndex + 1
+    );
+  };
+  
+  const prevImage = () => {
+    if (!hasGallery) return;
+    setCurrentImageIndex(prevIndex => 
+      prevIndex === 0 ? project.gallery!.length - 1 : prevIndex - 1
+    );
+  };
+  
+  const currentImage = hasGallery ? project.gallery![currentImageIndex] : project.image;
+
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48 overflow-hidden">
         <img 
-          src={project.image} 
+          src={currentImage} 
           alt={project.title} 
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
         />
+        
+        {hasGallery && (
+          <>
+            <button 
+              onClick={prevImage}
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+              aria-label="Previous image"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button 
+              onClick={nextImage}
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+              aria-label="Next image"
+            >
+              <ChevronRight size={20} />
+            </button>
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+              {project.gallery!.map((_, index) => (
+                <span 
+                  key={index}
+                  className={`w-2 h-2 rounded-full ${index === currentImageIndex ? 'bg-white' : 'bg-white/50'}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div className="p-6">
         <h3 className="text-xl font-semibold mb-2">{project.title}</h3>

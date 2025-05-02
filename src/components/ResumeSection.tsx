@@ -12,6 +12,27 @@ const ResumeSection = () => {
       institution: 'Norzagaray College',
       period: 'Jan 2021 - May 2025',
       description: '4th Year - GWA: 1.46'
+    },
+    {
+      id: 2,
+      degree: 'Senior High School, GAS',
+      institution: 'Pulong Buhangin National High School',
+      period: '2019 - 2020',
+      description: ''
+    },
+    {
+      id: 3,
+      degree: 'Junior High School',
+      institution: 'Pulong Buhangin National High School',
+      period: '2016 - 2017',
+      description: ''
+    },
+    {
+      id: 4,
+      degree: 'Elementary Education',
+      institution: 'Cornelia M. De Jesus',
+      period: '',
+      description: ''
     }
   ];
   
@@ -21,6 +42,7 @@ const ResumeSection = () => {
       title: "Dean's Lister",
       year: "2023 - 2024",
       achievements: [
+        "4th Year - GWA: 1.46",
         "3rd Year 2nd Semester GWA - 1.54 (February 2024)",
         "3rd Year 1st Semester GWA - 1.54 (July 2024)"
       ]
