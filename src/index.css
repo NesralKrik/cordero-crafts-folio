@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -25,7 +26,7 @@
     --muted-foreground: 215.4 16.3% 46.9%;
 
     --accent: 262 83% 63%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent-foreground: 210 40% 98%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
@@ -141,6 +142,23 @@
   .music .glass-card {
     @apply bg-black/40 border-purple-800/30;
   }
+  
+  /* Profile picture unique styling */
+  .profile-picture {
+    @apply relative z-10 overflow-visible;
+  }
+  
+  .profile-picture::before {
+    content: '';
+    @apply absolute -inset-2 bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 rounded-full blur-sm z-0 opacity-70 animate-pulse;
+    z-index: -1;
+  }
+  
+  .profile-picture::after {
+    content: '';
+    @apply absolute -inset-0 border-4 border-accent/30 rounded-full;
+    z-index: 1;
+  }
 }
 
 html {
@@ -164,4 +182,10 @@ html {
 
 .music .active-nav-link {
   @apply text-purple-400 after:bg-purple-400;
+}
+
+/* Dark mode button fix for better visibility */
+.dark button[type="submit"],
+.music button[type="submit"] {
+  @apply text-white bg-accent hover:bg-opacity-90;
 }

@@ -10,16 +10,16 @@ const ProjectsSection = () => {
       id: '1',
       title: 'QRLib',
       description: 'A library system for Norzagaray College designed to streamline book circulation and attendance management using QR Codes for the NCL. Designed and developed by myself.',
-      image: 'public/lovable-uploads/9c6a299f-8760-4458-bc81-5af03dd1e7c9.png',
+      image: '/lovable-uploads/9c6a299f-8760-4458-bc81-5af03dd1e7c9.png',
       tags: ['HTML', 'CSS', 'PHP', 'JavaScript', 'UI/UX Design'],
       liveUrl: '#',
       repoUrl: '#',
       category: 'Web App',
       gallery: [
-        'public/lovable-uploads/9c6a299f-8760-4458-bc81-5af03dd1e7c9.png',
-        'public/lovable-uploads/58d6fef2-3279-49d6-883c-9c1a61b0fa82.png',
-        'public/lovable-uploads/f6b49a1f-4c2b-4d78-adf7-d7192d0b7d0c.png',
-        'public/lovable-uploads/606c53be-0676-4448-962b-26185fc02ac4.png'
+        '/lovable-uploads/9c6a299f-8760-4458-bc81-5af03dd1e7c9.png',
+        '/lovable-uploads/58d6fef2-3279-49d6-883c-9c1a61b0fa82.png',
+        '/lovable-uploads/f6b49a1f-4c2b-4d78-adf7-d7192d0b7d0c.png',
+        '/lovable-uploads/606c53be-0676-4448-962b-26185fc02ac4.png'
       ]
     },
     {

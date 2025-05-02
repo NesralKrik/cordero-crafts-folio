@@ -54,10 +54,12 @@ const HeroSection = () => {
           </div>
           
           <div className="md:w-2/5 flex justify-center md:justify-end">
-            <Avatar className="w-64 h-64 ring-4 ring-accent/20 ring-offset-2 ring-offset-background">
-              <AvatarImage src="/lovable-uploads/2e11b081-282c-4666-8578-691c78efa9f8.png" alt="Kirk Larsen I. Cordero" className="object-cover" />
-              <AvatarFallback>KC</AvatarFallback>
-            </Avatar>
+            <div className="profile-picture">
+              <Avatar className="w-64 h-64 ring-4 ring-accent/20 ring-offset-2 ring-offset-background">
+                <AvatarImage src="/lovable-uploads/2e11b081-282c-4666-8578-691c78efa9f8.png" alt="Kirk Larsen I. Cordero" className="object-cover" />
+                <AvatarFallback>KC</AvatarFallback>
+              </Avatar>
+            </div>
           </div>
         </div>
       </div>
