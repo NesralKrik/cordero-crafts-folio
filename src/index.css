@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -123,6 +124,36 @@
     content: '';
     @apply absolute -inset-0 border-4 border-accent/30 rounded-full;
     z-index: 1;
+  }
+
+  /* QRLib images styling, similar to profile picture */
+  .qrlib-image-container {
+    @apply relative z-10 overflow-visible;
+  }
+  
+  .qrlib-image-container::before {
+    content: '';
+    @apply absolute -inset-2 bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 rounded-lg blur-sm z-0 opacity-80;
+    animation: pulse-glow 3s infinite;
+  }
+  
+  .qrlib-image-container::after {
+    content: '';
+    @apply absolute -inset-0 border-2 border-accent/40 rounded-lg;
+    z-index: 2;
+  }
+}
+
+/* Animation for the QRLib image glow effect */
+@keyframes pulse-glow {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0.6;
   }
 }
 

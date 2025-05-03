@@ -17,23 +17,9 @@ const ProjectsSection = () => {
       gallery: [
         'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
         'https://images.unsplash.com/photo-1461749280684-dccba630e2f6',
+        'https://images.unsplash.com/photo-1518770660439-4636190af475',
         'https://images.unsplash.com/photo-1531297484001-80022131f5a1',
-        'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7',
-        'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
-        'https://images.unsplash.com/photo-1461749280684-dccba630e2f6',
-        'https://images.unsplash.com/photo-1531297484001-80022131f5a1',
-        'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7',
-        'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
-        'https://images.unsplash.com/photo-1461749280684-dccba630e2f6',
-        'https://images.unsplash.com/photo-1531297484001-80022131f5a1',
-        'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7',
-        'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
-        'https://images.unsplash.com/photo-1461749280684-dccba630e2f6',
-        'https://images.unsplash.com/photo-1531297484001-80022131f5a1',
-        'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7',
-        'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
-        'https://images.unsplash.com/photo-1461749280684-dccba630e2f6',
-        'https://images.unsplash.com/photo-1531297484001-80022131f5a1'
+        'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7'
       ]
     },
     {

@@ -43,36 +43,51 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48 overflow-hidden">
-        <img 
-          src={currentImage} 
-          alt={project.title} 
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            console.error(`Failed to load image: ${target.src}`);
-            // Set a fallback image
-            target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
-            target.onerror = null; // Prevent infinite loop if fallback also fails
-          }}
-        />
+        {project.title === "QRLib" ? (
+          <div className="relative w-full h-full qrlib-image-container">
+            <img 
+              src={currentImage} 
+              alt={project.title} 
+              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105 z-10 relative"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                console.error(`Failed to load image: ${target.src}`);
+                target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
+                target.onerror = null;
+              }}
+            />
+          </div>
+        ) : (
+          <img 
+            src={currentImage} 
+            alt={project.title} 
+            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              console.error(`Failed to load image: ${target.src}`);
+              target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
+              target.onerror = null;
+            }}
+          />
+        )}
         
         {hasGallery && (
           <>
             <button 
               onClick={prevImage}
-              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70 z-20"
               aria-label="Previous image"
             >
               <ChevronLeft size={20} />
             </button>
             <button 
               onClick={nextImage}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70 z-20"
               aria-label="Next image"
             >
               <ChevronRight size={20} />
             </button>
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-20">
               {project.gallery!.map((_, index) => (
                 <span 
                   key={index}
