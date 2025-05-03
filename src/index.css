@@ -139,5 +139,11 @@ html {
 
 /* Fix for skills section text in dark mode */
 .dark .skills-item p {
+  @apply text-white;
+}
+
+/* Ensure text in skill tags is visible in dark mode */
+.dark span.bg-white,
+.dark span.bg-secondary {
   @apply text-black;
 }

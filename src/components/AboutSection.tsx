@@ -84,13 +84,13 @@ const AboutSection = () => {
               
               <div className="space-y-8">
                 {skills.map((skillGroup, groupIndex) => (
-                  <div key={groupIndex}>
+                  <div key={groupIndex} className="skills-item">
                     <h4 className="text-lg font-medium mb-3 text-accent">{skillGroup.category}</h4>
                     <div className="flex flex-wrap gap-2">
                       {skillGroup.items.map((skill, skillIndex) => (
                         <span 
                           key={skillIndex} 
-                          className="bg-white dark:bg-secondary music:bg-black/40 px-3 py-1 rounded-full text-sm shadow-sm border border-gray-100 dark:border-gray-800 music:border-purple-900/30"
+                          className="bg-white dark:bg-secondary text-black px-3 py-1 rounded-full text-sm shadow-sm border border-gray-100 dark:border-gray-800 music:border-purple-900/30"
                         >
                           {skill}
                         </span>
