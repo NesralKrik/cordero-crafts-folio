@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Github, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface Project {
   id: string;
@@ -96,24 +96,14 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
             </span>
           ))}
         </div>
-        <div className="flex justify-between space-x-2">
-          {project.liveUrl && (
-            <Button variant="outline" className="flex-1" asChild>
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={16} className="mr-2" />
-                Live Demo
-              </a>
-            </Button>
-          )}
-          {project.repoUrl && (
-            <Button variant="outline" className="flex-1" asChild>
-              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                <Github size={16} className="mr-2" />
-                GitHub
-              </a>
-            </Button>
-          )}
-        </div>
+        {project.liveUrl && (
+          <Button variant="outline" className="w-full" asChild>
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={16} className="mr-2" />
+              Live Demo
+            </a>
+          </Button>
+        )}
       </div>
     </div>
   );

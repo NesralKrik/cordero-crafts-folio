@@ -54,8 +54,8 @@ const HeroSection = () => {
           </div>
           
           <div className="md:w-2/5 flex justify-center md:justify-end">
-            <div className="profile-picture">
-              <Avatar className="w-64 h-64 ring-4 ring-accent/20 ring-offset-2 ring-offset-background">
+            <div className="profile-picture shadow-xl">
+              <Avatar className="w-64 h-64 ring-4 ring-accent/20 ring-offset-4 ring-offset-background shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)]">
                 <AvatarImage 
                   src="/lovable-uploads/2e11b081-282c-4666-8578-691c78efa9f8.png" 
                   alt="Kirk Larsen I. Cordero" 

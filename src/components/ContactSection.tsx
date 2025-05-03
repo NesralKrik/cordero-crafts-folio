@@ -1,203 +1,111 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import SectionTitle from './shared/SectionTitle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { AtSign, MapPin, Phone, Send, Facebook, MessageSquare } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 
 const ContactSection = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-  
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    setTimeout(() => {
-      toast.success('Message sent successfully! I will get back to you soon.');
-      setFormData({ name: '', email: '', message: '' });
-      setIsSubmitting(false);
-    }, 1000);
+    toast.success("Message sent successfully! I'll get back to you soon.");
   };
 
   return (
-    <section id="contact" className="section-padding">
+    <section id="contact" className="section-padding bg-secondary/30">
       <div className="container mx-auto">
         <SectionTitle 
-          title="Get In Touch" 
-          subtitle="Have a project in mind? Let's discuss how I can help."
-          centered
+          title="Connect With Me" 
+          subtitle="Feel free to reach out for collaborations, questions, or just to say hi!"
         />
         
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
-          {/* Contact Info */}
-          <div className="lg:col-span-2 animate-fade-in-left">
-            <div className="bg-card p-6 rounded-lg shadow-sm">
-              <h3 className="text-xl font-semibold mb-6">Contact Information</h3>
-              
-              <div className="space-y-6">
-                <div className="flex items-start">
-                  <div className="bg-secondary p-3 rounded-full mr-4">
-                    <AtSign size={18} className="text-accent" />
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mt-12">
+          <div className="lg:col-span-2 space-y-6">
+            <h3 className="text-xl font-semibold">Let's Talk</h3>
+            <p className="text-muted-foreground">
+              Looking for a talented developer? Want to discuss a project idea? 
+              Send me a message and I'll get back to you as soon as possible.
+            </p>
+            
+            <div className="space-y-4 mt-6">
+              <Card>
+                <CardContent className="p-4 flex items-center space-x-3">
+                  <div className="bg-accent/10 p-3 rounded-full">
+                    <MessageSquare className="text-accent h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-medium">Email</h4>
+                    <h4 className="font-medium">Messenger</h4>
                     <a 
-                      href="mailto:kirklarsenc@gmail.com" 
-                      className="text-muted-foreground hover:text-accent transition-colors"
+                      href="https://m.me/kirklarsen.cordero" 
+                      className="text-sm text-accent hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      kirklarsenc@gmail.com
+                      @kirklarsen.cordero
                     </a>
                   </div>
-                </div>
-                
-                <div className="flex items-start">
-                  <div className="bg-secondary p-3 rounded-full mr-4">
-                    <Phone size={18} className="text-accent" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium">Phone</h4>
-                    <a 
-                      href="tel:+639454262509" 
-                      className="text-muted-foreground hover:text-accent transition-colors"
-                    >
-                      +63 945 426 2509
-                    </a>
-                  </div>
-                </div>
-                
-                <div className="flex items-start">
-                  <div className="bg-secondary p-3 rounded-full mr-4">
-                    <MapPin size={18} className="text-accent" />
-                  </div>
-                  <div>
-                    <h4 className="font-medium">Location</h4>
-                    <p className="text-muted-foreground">
-                      Philippines
-                    </p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-8">
-                <h4 className="font-medium mb-4">Connect with me</h4>
-                <div className="flex space-x-4">
-                  <a 
-                    href="#" 
-                    className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors duration-300"
-                    aria-label="GitHub"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                  </a>
-                  
-                  <a 
-                    href="#" 
-                    className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors duration-300"
-                    aria-label="LinkedIn"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/>
-                    </svg>
-                  </a>
-                  
-                  <a 
-                    href="#" 
-                    className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors duration-300"
-                    aria-label="Facebook"
-                  >
-                    <Facebook size={20} />
-                  </a>
-
-                  <a 
-                    href="#" 
-                    className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors duration-300"
-                    aria-label="Messenger"
-                  >
-                    <MessageSquare size={20} />
-                  </a>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
           
-          {/* Contact Form */}
-          <div className="lg:col-span-3 animate-fade-in-right">
-            <div className="bg-card p-6 rounded-lg shadow-sm">
-              <form onSubmit={handleSubmit}>
-                <div className="space-y-5">
-                  <div>
-                    <label htmlFor="name" className="block mb-2 font-medium">
-                      Name
-                    </label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Your name"
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="email" className="block mb-2 font-medium">
-                      Email
-                    </label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="your.email@example.com"
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="message" className="block mb-2 font-medium">
-                      Message
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="How can I help you?"
-                      className="min-h-[150px]"
-                      required
-                    />
-                  </div>
-                  
-                  <Button 
-                    type="submit" 
-                    className="bg-accent text-accent-foreground hover:opacity-90 transition-all"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? 'Sending...' : (
-                      <>
-                        <Send size={16} className="mr-2" />
-                        Send Message
-                      </>
-                    )}
-                  </Button>
+          <div className="lg:col-span-3">
+            <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg shadow-sm">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="name" className="text-sm font-medium">
+                    Full Name
+                  </label>
+                  <Input 
+                    id="name" 
+                    placeholder="John Doe" 
+                    required 
+                  />
                 </div>
-              </form>
-            </div>
+                
+                <div className="space-y-2">
+                  <label htmlFor="email" className="text-sm font-medium">
+                    Email Address
+                  </label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="john@example.com" 
+                    required 
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <label htmlFor="subject" className="text-sm font-medium">
+                  Subject
+                </label>
+                <Input 
+                  id="subject" 
+                  placeholder="What is this regarding?" 
+                  required 
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <label htmlFor="message" className="text-sm font-medium">
+                  Message
+                </label>
+                <Textarea 
+                  id="message" 
+                  placeholder="Tell me about your project, questions, or feedback..." 
+                  rows={5} 
+                  required 
+                />
+              </div>
+              
+              <Button type="submit" className="w-full">
+                Send Message
+              </Button>
+            </form>
           </div>
         </div>
       </div>

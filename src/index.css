@@ -111,12 +111,12 @@
   
   /* Profile picture unique styling */
   .profile-picture {
-    @apply relative z-10 overflow-visible;
+    @apply relative z-10 overflow-visible -mb-4;
   }
   
   .profile-picture::before {
     content: '';
-    @apply absolute -inset-2 bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 rounded-full blur-sm z-0 opacity-70 animate-pulse;
+    @apply absolute -inset-3 bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 rounded-full blur-sm z-0 opacity-80 animate-pulse;
     z-index: -1;
   }
   
@@ -135,4 +135,9 @@ html {
 /* Dark mode button fix for better visibility */
 .dark button[type="submit"] {
   @apply text-white bg-accent hover:bg-opacity-90;
+}
+
+/* Fix for skills section text in dark mode */
+.dark .skills-item p {
+  @apply text-black;
 }
