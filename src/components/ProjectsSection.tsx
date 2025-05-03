@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project } from './shared/ProjectCard';
@@ -10,16 +9,12 @@ const ProjectsSection = () => {
       id: '1',
       title: 'QRLib',
       description: 'A library system for Norzagaray College designed to streamline book circulation and attendance management using QR Codes for the NCL. Designed and developed by myself.',
-      image: 'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
+      image: '/lovable-uploads/2e11b081-282c-4666-8578-691c78efa9f8.png',
       tags: ['HTML', 'CSS', 'PHP', 'JavaScript', 'UI/UX Design'],
       liveUrl: '#',
       category: 'Web App',
       gallery: [
-        'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b',
-        'https://images.unsplash.com/photo-1461749280684-dccba630e2f6',
-        'https://images.unsplash.com/photo-1518770660439-4636190af475',
-        'https://images.unsplash.com/photo-1531297484001-80022131f5a1',
-        'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7'
+        '/lovable-uploads/2e11b081-282c-4666-8578-691c78efa9f8.png',
       ]
     },
     {

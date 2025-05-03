@@ -39,11 +39,12 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
   
   // Use the gallery image if available, fallback to project image
   const currentImage = hasGallery ? project.gallery![currentImageIndex] : project.image;
+  const isQRLib = project.title === "QRLib";
 
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48 overflow-hidden">
-        {project.title === "QRLib" ? (
+        {isQRLib ? (
           <div className="relative w-full h-full qrlib-image-container">
             <img 
               src={currentImage} 
