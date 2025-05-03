@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -140,6 +139,11 @@ html {
 /* Fix for skills section text in dark mode */
 .dark .skills-item p {
   @apply text-white;
+}
+
+/* Make sure all skill tags have black text for better visibility */
+.skills-item span {
+  @apply text-black;
 }
 
 /* Ensure text in skill tags is visible in dark mode */
