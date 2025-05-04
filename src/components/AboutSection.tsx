@@ -44,9 +44,9 @@ const AboutSection = () => {
           <div className="lg:col-span-2 animate-fade-in-left">
             <div className="prose max-w-none dark:prose-invert">
               <p className="text-lg mb-4">
-                A proactive and creative Computer Science student with foundational knowledge in HTML, CSS, JavaScript, and PHP. 
+                A proactive and creative Computer Science professional with solid knowledge in HTML, CSS, JavaScript, and PHP. 
                 Experienced in developing dynamic web pages and applications, with a strong understanding of front-end technologies 
-                and basic back-end principles.
+                and back-end principles.
               </p>
               <p className="mb-4">
                 Proficient in design tools like Canva and Figma, with a keen eye for creating visually appealing and user-friendly interfaces. 
@@ -54,8 +54,8 @@ const AboutSection = () => {
                 and present information.
               </p>
               <p>
-                Eager to expand technical skills and apply them to real-world projects through an On-the-Job Training (OJT) opportunity 
-                in the IT and web development fields.
+                Seeking opportunities to leverage my web development and design skills in collaborative environments to create 
+                impactful digital solutions for clients and organizations.
               </p>
               
               <div className="mt-8">

@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import AboutSection from '@/components/AboutSection';
+import ServicesSection from '@/components/ServicesSection';
 import ProjectsSection from '@/components/ProjectsSection';
 import ResumeSection from '@/components/ResumeSection';
 import ContactSection from '@/components/ContactSection';
@@ -16,7 +17,7 @@ const Index = () => {
     // Add meta tags for SEO
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Portfolio of Kirk Larsen I. Cordero, a Computer Science student specializing in UI/UX Design and Web Development.");
+      metaDescription.setAttribute("content", "Portfolio of Kirk Larsen I. Cordero, a UI/UX Designer and Web Developer specializing in creating beautiful digital experiences.");
     }
   }, []);
 
@@ -25,6 +26,7 @@ const Index = () => {
       <Navbar />
       <HeroSection />
       <AboutSection />
+      <ServicesSection />
       <ProjectsSection />
       <ResumeSection />
       <ContactSection />
