@@ -90,19 +90,39 @@
   }
   
   .btn-primary {
-    @apply bg-accent text-accent-foreground font-medium py-2 px-6 rounded-md hover:bg-opacity-80 transition-all duration-300;
+    @apply bg-accent font-medium py-2 px-6 rounded-md hover:bg-opacity-80 transition-all duration-300;
+    color: hsl(var(--accent-foreground));
   }
   
   .btn-secondary {
-    @apply bg-transparent border border-accent text-accent font-medium py-2 px-6 rounded-md hover:bg-accent hover:bg-opacity-10 transition-all duration-300;
+    @apply bg-transparent border font-medium py-2 px-6 rounded-md hover:bg-opacity-10 transition-all duration-300;
+    border-color: hsl(var(--accent));
+    color: hsl(var(--accent));
+  }
+  
+  .btn-secondary:hover {
+    background-color: hsl(var(--accent) / 0.1);
   }
   
   .nav-link {
-    @apply relative text-foreground hover:text-accent transition-colors duration-300 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-accent hover:after:w-full after:transition-all after:duration-300;
+    @apply relative hover:transition-colors duration-300 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:hover:w-full after:transition-all after:duration-300;
+    color: hsl(var(--foreground));
+  }
+  
+  .nav-link:hover {
+    color: hsl(var(--accent));
+  }
+  
+  .nav-link:after {
+    background-color: hsl(var(--accent));
   }
   
   .active-nav-link {
-    @apply text-accent after:w-full;
+    color: hsl(var(--accent));
+  }
+  
+  .active-nav-link:after {
+    width: 100%;
   }
 
   .glass-card {
@@ -122,7 +142,8 @@
   
   .profile-picture::after {
     content: '';
-    @apply absolute -inset-0 border-4 border-accent/30 rounded-full;
+    @apply absolute -inset-0 border-4 rounded-full;
+    border-color: hsl(var(--accent) / 0.3);
     z-index: 1;
   }
 
@@ -139,7 +160,8 @@
   
   .qrlib-image-container::after {
     content: '';
-    @apply absolute -inset-0 border-2 border-accent/40 rounded-lg;
+    @apply absolute -inset-0 border-2 rounded-lg;
+    border-color: hsl(var(--accent) / 0.4);
     z-index: 2;
   }
 }
@@ -170,17 +192,18 @@ html {
 
 /* Navbar color adjustment for light mode */
 .light .nav-link {
-  @apply text-foreground;
+  color: hsl(var(--foreground));
 }
 
 /* KC logo color in light mode */
-.light a[href="#home"].text-accent {
-  @apply text-accent;
+.light a[href="#home"] {
+  color: hsl(var(--accent));
 }
 
 /* Dark mode button fix for better visibility */
 .dark button[type="submit"] {
-  @apply text-white bg-accent hover:bg-opacity-90;
+  @apply text-white hover:bg-opacity-90;
+  background-color: hsl(var(--accent));
 }
 
 /* Fix for skills section text in dark mode */
@@ -198,4 +221,3 @@ html {
 .dark span.bg-secondary {
   @apply text-black;
 }
-
