@@ -106,7 +106,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
           {project.tags.map((tag, index) => (
             <span 
               key={index} 
-              className="bg-secondary px-2 py-1 text-xs rounded-full font-medium"
+              className="bg-accent text-white px-2 py-1 text-xs rounded-full font-medium"
             >
               {tag}
             </span>

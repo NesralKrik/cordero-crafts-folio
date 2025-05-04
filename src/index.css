@@ -162,6 +162,22 @@ html {
   scroll-padding-top: 80px;
 }
 
+/* Fix for light mode colors */
+.light {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+}
+
+/* Navbar color adjustment for light mode */
+.light .nav-link {
+  @apply text-foreground;
+}
+
+/* KC logo color in light mode */
+.light a[href="#home"].text-accent {
+  @apply text-accent;
+}
+
 /* Dark mode button fix for better visibility */
 .dark button[type="submit"] {
   @apply text-white bg-accent hover:bg-opacity-90;
@@ -172,9 +188,9 @@ html {
   @apply text-white;
 }
 
-/* Make sure all skill tags have black text for better visibility */
-.skills-item span {
-  @apply text-black;
+/* Make sure all project tags have white text for better visibility */
+.skills-item span, .project-tag {
+  @apply text-white;
 }
 
 /* Ensure text in skill tags is visible in dark mode */
@@ -182,3 +198,4 @@ html {
 .dark span.bg-secondary {
   @apply text-black;
 }
+

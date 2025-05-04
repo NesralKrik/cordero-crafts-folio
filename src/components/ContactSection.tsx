@@ -4,7 +4,7 @@ import SectionTitle from './shared/SectionTitle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, Facebook } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 
@@ -39,12 +39,31 @@ const ContactSection = () => {
                   <div>
                     <h4 className="font-medium">Messenger</h4>
                     <a 
-                      href="https://m.me/kirklarsen.cordero" 
+                      href="https://m.me/kirklarsen.cordero.12" 
                       className="text-sm text-accent hover:underline"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      @kirklarsen.cordero
+                      @kirklarsen.cordero.12
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4 flex items-center space-x-3">
+                  <div className="bg-accent/10 p-3 rounded-full">
+                    <Facebook className="text-accent h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Facebook</h4>
+                    <a 
+                      href="https://www.facebook.com/share/195aC9fhjC/" 
+                      className="text-sm text-accent hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Kirk Larsen Cordero
                     </a>
                   </div>
                 </CardContent>
