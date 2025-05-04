@@ -190,9 +190,14 @@ html {
   --foreground: 222.2 84% 4.9%;
 }
 
-/* Navbar color adjustment for light mode */
-.light .nav-link {
-  color: hsl(var(--foreground));
+/* Navbar color adjustment for light mode - making it transparent */
+.light nav {
+  @apply bg-transparent;
+}
+
+/* When scrolled, make navbar background subtle in light mode */
+.light nav.bg-slate-900\/90 {
+  @apply bg-white/70 backdrop-blur-sm shadow-sm;
 }
 
 /* KC logo color in light mode */

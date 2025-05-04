@@ -47,7 +47,7 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-slate-900/90 backdrop-blur-sm shadow-sm' : 'bg-transparent'
+        isScrolled ? 'bg-slate-900/90 backdrop-blur-sm shadow-sm dark:bg-slate-900/90 light:bg-transparent light:backdrop-blur-sm' : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -65,7 +65,7 @@ const Navbar = () => {
                 <a
                   key={item.name}
                   href={item.href}
-                  className={`nav-link text-white hover:text-accent ${activeSection === item.href.substring(1) ? 'active-nav-link' : ''}`}
+                  className={`nav-link ${activeSection === item.href.substring(1) ? 'active-nav-link' : ''}`}
                 >
                   {item.name}
                 </a>
@@ -84,7 +84,7 @@ const Navbar = () => {
             <ThemeToggle />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-white hover:text-accent"
+              className="text-foreground hover:text-accent"
             >
               {mobileMenuOpen ? <X /> : <Menu />}
             </button>
@@ -94,7 +94,7 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900/95 shadow-lg">
+        <div className="md:hidden bg-slate-900/95 dark:bg-slate-900/95 light:bg-white/95 shadow-lg">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navItems.map((item) => (
               <a
@@ -103,8 +103,8 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   activeSection === item.href.substring(1)
-                    ? 'text-accent bg-slate-800'
-                    : 'text-white hover:text-accent'
+                    ? 'text-accent bg-slate-800 dark:bg-slate-800 light:bg-slate-100'
+                    : 'hover:text-accent'
                 }`}
               >
                 {item.name}

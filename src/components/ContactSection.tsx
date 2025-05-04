@@ -4,7 +4,7 @@ import SectionTitle from './shared/SectionTitle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { MessageSquare, Facebook } from 'lucide-react';
+import { MessageSquare, Mail, Phone, Facebook } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 
@@ -31,6 +31,42 @@ const ContactSection = () => {
             </p>
             
             <div className="space-y-4 mt-6">
+              <Card>
+                <CardContent className="p-4 flex items-center space-x-3">
+                  <div className="bg-accent/10 p-3 rounded-full">
+                    <Mail className="text-accent h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Email</h4>
+                    <a 
+                      href="mailto:kirklarsenc@gmail.com" 
+                      className="text-sm text-accent hover:underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      kirklarsenc@gmail.com
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardContent className="p-4 flex items-center space-x-3">
+                  <div className="bg-accent/10 p-3 rounded-full">
+                    <Phone className="text-accent h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium">Phone</h4>
+                    <a 
+                      href="tel:+6309454262509" 
+                      className="text-sm text-accent hover:underline"
+                    >
+                      09454262509
+                    </a>
+                  </div>
+                </CardContent>
+              </Card>
+              
               <Card>
                 <CardContent className="p-4 flex items-center space-x-3">
                   <div className="bg-accent/10 p-3 rounded-full">
