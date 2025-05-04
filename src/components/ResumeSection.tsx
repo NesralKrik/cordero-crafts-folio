@@ -83,6 +83,10 @@ const ResumeSection = () => {
     }
   ];
 
+  const handleDownloadCV = () => {
+    window.open('https://drive.google.com/drive/folders/1MVCDmtRROxEe1r-x0aqrJKpL4KuVWU4B?usp=sharing', '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <section id="resume" className="section-padding bg-secondary/30 dark:bg-secondary/5 music:bg-secondary/10">
       <div className="container mx-auto">
@@ -93,7 +97,7 @@ const ResumeSection = () => {
             className="mb-0"
           />
           
-          <Button variant="outline" className="btn-secondary">
+          <Button variant="outline" className="btn-secondary" onClick={handleDownloadCV}>
             <Download size={16} className="mr-2" />
             Download CV
           </Button>

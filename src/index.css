@@ -146,24 +146,6 @@
     border-color: hsl(var(--accent) / 0.3);
     z-index: 1;
   }
-
-  /* QRLib images styling, similar to profile picture */
-  .qrlib-image-container {
-    @apply relative z-10 overflow-visible;
-  }
-  
-  .qrlib-image-container::before {
-    content: '';
-    @apply absolute -inset-2 bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 rounded-lg blur-sm z-0 opacity-80;
-    animation: pulse-glow 3s infinite;
-  }
-  
-  .qrlib-image-container::after {
-    content: '';
-    @apply absolute -inset-0 border-2 rounded-lg;
-    border-color: hsl(var(--accent) / 0.4);
-    z-index: 2;
-  }
 }
 
 /* Animation for the QRLib image glow effect */
@@ -211,18 +193,25 @@ html {
   background-color: hsl(var(--accent));
 }
 
-/* Fix for skills section text in dark mode */
-.dark .skills-item p {
-  @apply text-white;
+/* Skills section text fix for light/dark mode */
+.skills-item h4 {
+  @apply text-lg font-medium text-foreground;
 }
 
-/* Make sure all project tags have white text for better visibility */
-.skills-item span, .project-tag {
-  @apply text-white;
+/* Make skill tags clearly visible in both modes */
+.skills-item span {
+  @apply text-black dark:text-white;
 }
 
-/* Ensure text in skill tags is visible in dark mode */
-.dark span.bg-white,
-.dark span.bg-secondary {
+/* Ensure text in skill tags is visible in all modes */
+.dark span.bg-white {
   @apply text-black;
+}
+
+.light span.bg-secondary {
+  @apply text-black;
+}
+
+.dark span.bg-secondary {
+  @apply text-white;
 }

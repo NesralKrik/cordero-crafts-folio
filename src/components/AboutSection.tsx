@@ -1,26 +1,31 @@
 
 import React from 'react';
 import SectionTitle from './shared/SectionTitle';
+import { Code, PenTool, FileText } from 'lucide-react';
 
 const AboutSection = () => {
   const skills = [
     {
       category: "Frontend",
+      icon: <Code className="w-5 h-5 text-accent" />,
       items: ["HTML", "CSS", "JavaScript", "PHP", "Responsive Design"]
     },
     {
       category: "Design Tools",
+      icon: <PenTool className="w-5 h-5 text-accent" />,
       items: ["Figma", "Canva", "Photoshop"]
     },
     {
       category: "Office & Tools",
+      icon: <FileText className="w-5 h-5 text-accent" />,
       items: ["Microsoft Word", "Excel", "Powerpoint", "Computer Networking"]
     }
   ];
 
   const languages = [
     { name: "English", proficiency: "Fluent" },
-    { name: "Mandarine", proficiency: "Knowledgeable" }
+    { name: "Tagalog", proficiency: "Fluent" },
+    { name: "Mandarin", proficiency: "Knowledgeable" }
   ];
 
   const expertise = [
@@ -57,24 +62,6 @@ const AboutSection = () => {
                 Seeking opportunities to leverage my web development and design skills in collaborative environments to create 
                 impactful digital solutions for clients and organizations.
               </p>
-              
-              <div className="mt-8">
-                <h3 className="text-xl font-medium mb-3">Contact Information</h3>
-                <ul className="space-y-2 list-none pl-0">
-                  <li className="flex gap-2">
-                    <span className="font-semibold">Phone:</span>
-                    <span>+63 9454262509</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-semibold">Email:</span>
-                    <span>kirklarsenc@gmail.com</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-semibold">Address:</span>
-                    <span>Sunflower St. Tierra, Pulong Buhangin Sta. Maria, Bulacan</span>
-                  </li>
-                </ul>
-              </div>
             </div>
           </div>
           
@@ -85,12 +72,15 @@ const AboutSection = () => {
               <div className="space-y-8">
                 {skills.map((skillGroup, groupIndex) => (
                   <div key={groupIndex} className="skills-item">
-                    <h4 className="text-lg font-medium mb-3 text-accent">{skillGroup.category}</h4>
+                    <h4 className="text-lg font-medium mb-3 flex items-center gap-2">
+                      {skillGroup.icon}
+                      <span className="text-accent">{skillGroup.category}</span>
+                    </h4>
                     <div className="flex flex-wrap gap-2">
                       {skillGroup.items.map((skill, skillIndex) => (
                         <span 
                           key={skillIndex} 
-                          className="bg-white dark:bg-secondary text-black px-3 py-1 rounded-full text-sm shadow-sm border border-gray-100 dark:border-gray-800 music:border-purple-900/30"
+                          className="bg-white dark:bg-secondary text-black dark:text-white px-3 py-1 rounded-full text-sm shadow-sm border border-gray-100 dark:border-gray-800 music:border-purple-900/30"
                         >
                           {skill}
                         </span>

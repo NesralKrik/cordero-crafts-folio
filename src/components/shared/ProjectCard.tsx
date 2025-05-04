@@ -39,38 +39,21 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
   
   // Use the gallery image if available, fallback to project image
   const currentImage = hasGallery ? project.gallery![currentImageIndex] : project.image;
-  const isQRLib = project.title === "QRLib";
 
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48 overflow-hidden">
-        {isQRLib ? (
-          <div className="relative w-full h-full qrlib-image-container">
-            <img 
-              src={currentImage} 
-              alt={project.title} 
-              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105 z-10 relative"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                console.error(`Failed to load image: ${target.src}`);
-                target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
-                target.onerror = null;
-              }}
-            />
-          </div>
-        ) : (
-          <img 
-            src={currentImage} 
-            alt={project.title} 
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              console.error(`Failed to load image: ${target.src}`);
-              target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
-              target.onerror = null;
-            }}
-          />
-        )}
+        <img 
+          src={currentImage} 
+          alt={project.title} 
+          className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            console.error(`Failed to load image: ${target.src}`);
+            target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
+            target.onerror = null;
+          }}
+        />
         
         {hasGallery && (
           <>
