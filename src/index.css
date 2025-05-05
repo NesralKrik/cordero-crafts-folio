@@ -174,7 +174,7 @@ html {
 
 /* Navbar color adjustment for light mode - making it transparent */
 .light nav {
-  @apply bg-transparent;
+  @apply bg-transparent backdrop-blur-sm;
 }
 
 /* When scrolled, make navbar background subtle in light mode */
@@ -195,7 +195,7 @@ html {
 
 /* Skills section text fix for light/dark mode */
 .skills-item h4 {
-  @apply text-lg font-medium text-foreground;
+  @apply text-lg font-medium text-white;
 }
 
 /* Make skill tags clearly visible in both modes */
