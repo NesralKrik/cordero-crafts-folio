@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -128,15 +129,6 @@
     @apply bg-white/10 backdrop-blur-xl border border-white/10 rounded-lg;
   }
   
-  /* Explicitly set all skills category headers to be white in both light and dark mode */
-  .skills-item h4 {
-    @apply text-lg font-medium text-white;
-  }
-
-  .skills-item h4 span {
-    @apply text-white;
-  }
-
   /* Profile picture unique styling */
   .profile-picture {
     @apply relative z-10 overflow-visible -mb-4;
@@ -201,11 +193,9 @@ html {
   background-color: hsl(var(--accent));
 }
 
-/* Ensure skill category headings are always white in all modes */
-.skills-item h4 span,
-.dark .skills-item h4 span,
-.light .skills-item h4 span {
-  color: #FFFFFF !important;
+/* Skills section text fix for light/dark mode */
+.skills-item h4 {
+  @apply text-lg font-medium text-white;
 }
 
 /* Make skill tags clearly visible in both modes */
