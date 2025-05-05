@@ -74,7 +74,7 @@ const AboutSection = () => {
                   <div key={groupIndex} className="skills-item">
                     <h4 className="text-lg font-medium mb-3 flex items-center gap-2 text-white">
                       {skillGroup.icon}
-                      <span className="text-accent">{skillGroup.category}</span>
+                      <span className="text-white">{skillGroup.category}</span>
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {skillGroup.items.map((skill, skillIndex) => (
@@ -92,7 +92,7 @@ const AboutSection = () => {
             </div>
             
             <div className="glass-card p-6">
-              <h4 className="text-lg font-medium mb-3 text-accent">Languages</h4>
+              <h4 className="text-lg font-medium mb-3 text-white">Languages</h4>
               <div className="space-y-2">
                 {languages.map((lang, index) => (
                   <div key={index} className="flex justify-between">
@@ -104,7 +104,7 @@ const AboutSection = () => {
             </div>
             
             <div className="glass-card p-6">
-              <h4 className="text-lg font-medium mb-3 text-accent">Expertise</h4>
+              <h4 className="text-lg font-medium mb-3 text-white">Expertise</h4>
               <ul className="space-y-2 list-disc pl-5">
                 {expertise.map((item, index) => (
                   <li key={index}>{item}</li>
