@@ -74,7 +74,7 @@ const AboutSection = () => {
                   <div key={groupIndex} className="skills-item">
                     <h4 className="text-lg font-medium mb-3 flex items-center gap-2 text-white">
                       {skillGroup.icon}
-                      <span className="text-white">{skillGroup.category}</span>
+                      <span>{skillGroup.category}</span>
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {skillGroup.items.map((skill, skillIndex) => (

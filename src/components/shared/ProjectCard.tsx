@@ -35,6 +35,12 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
                       src={img} 
                       alt={`${project.title} screenshot ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        console.error(`Failed to load QRLib image: ${target.src}`);
+                        target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
+                        target.onerror = null;
+                      }}
                     />
                   </div>
                 </CarouselItem>
