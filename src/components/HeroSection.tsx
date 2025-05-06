@@ -29,7 +29,12 @@ const HeroSection = () => {
           
           <div className="text-xl lg:text-2xl mb-6 text-foreground/80 h-12 flex items-center justify-center lg:justify-start">
             <span className="mr-2">I'm a</span>
-            <TypingEffect phrases={phrases} typingSpeed={100} deletingSpeed={50} delayBetween={2000} />
+            <TypingEffect 
+              phrases={phrases} 
+              typingSpeed={100} 
+              deletingSpeed={50} 
+              delayBetween={2000} 
+            />
           </div>
           
           <p className="text-lg text-foreground/70 mb-8 max-w-lg mx-auto lg:mx-0">
