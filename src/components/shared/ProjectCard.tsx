@@ -20,9 +20,11 @@ interface ProjectCardProps {
   project: Project;
 }
 
+// This component is kept for backwards compatibility
+// The new EditableProjectCard component should be used instead
 const ProjectCard = ({ project }: ProjectCardProps) => {
   // Special handling for QRLib project with gallery
-  if (project.title === "QRLib" && project.gallery && project.gallery.length > 1) {
+  if (project.gallery && project.gallery.length > 1) {
     return (
       <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
         <div className="relative h-48">
@@ -33,7 +35,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
                   <div className="h-full w-full flex items-center justify-center overflow-hidden">
                     <img 
                       src={img} 
-                      alt={`QRLib screenshot ${index + 1}`} 
+                      alt={`${project.title} screenshot ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;

@@ -1,12 +1,12 @@
 
 import React, { useState } from 'react';
 import SectionTitle from './shared/SectionTitle';
-import ProjectCard, { Project } from './shared/ProjectCard';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from 'lucide-react';
+import EditableProjectCard, { Project } from './shared/EditableProjectCard';
 
 const ProjectsSection = () => {
-  const projects: Project[] = [
+  const initialProjects: Project[] = [
     {
       id: '1',
       title: 'QRLib',
@@ -62,12 +62,19 @@ const ProjectsSection = () => {
     }
   ];
   
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
   const categories = ['All', 'Web App', 'UI Design', 'Mobile App'];
   const [activeCategory, setActiveCategory] = useState('All');
   
   const filteredProjects = activeCategory === 'All' 
     ? projects 
     : projects.filter(project => project.category === activeCategory);
+
+  const handleUpdateProject = (updatedProject: Project) => {
+    setProjects(projects.map(project => 
+      project.id === updatedProject.id ? updatedProject : project
+    ));
+  };
 
   const handleOpenCertificates = () => {
     window.open('https://drive.google.com/drive/folders/188-cYmdeXqCgnK66VFQ7E5lpiOY9r4dL?usp=sharing', '_blank', 'noopener,noreferrer');
@@ -109,7 +116,10 @@ const ProjectsSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredProjects.map(project => (
             <div key={project.id} className="animate-fade-in">
-              <ProjectCard project={project} />
+              <EditableProjectCard 
+                project={project} 
+                onUpdate={handleUpdateProject} 
+              />
             </div>
           ))}
         </div>

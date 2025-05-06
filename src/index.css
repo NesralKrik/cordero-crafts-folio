@@ -226,3 +226,34 @@ html {
 .light .skills-item h4 span {
   @apply text-foreground;
 }
+
+/* Styling for editable components */
+.editable-field {
+  @apply relative border border-transparent hover:border-accent/30 rounded-md p-2 transition-all;
+}
+
+.editable-field:hover .edit-button {
+  @apply opacity-100;
+}
+
+.edit-button {
+  @apply absolute right-2 top-2 opacity-0 transition-opacity;
+}
+
+/* Fade transition for dialog */
+.dialog-overlay {
+  @apply animate-fade-in;
+}
+
+/* Profile image styles */
+.profile-image-container {
+  @apply relative inline-block;
+}
+
+.profile-image-edit {
+  @apply absolute bottom-2 right-2 bg-accent text-white p-1 rounded-full opacity-0 transition-opacity;
+}
+
+.profile-image-container:hover .profile-image-edit {
+  @apply opacity-100;
+}
