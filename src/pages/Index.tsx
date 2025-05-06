@@ -8,7 +8,6 @@ import ProjectsSection from '@/components/ProjectsSection';
 import ResumeSection from '@/components/ResumeSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
-import { Toaster } from 'sonner';
 
 const Index = () => {
   useEffect(() => {
@@ -32,7 +31,6 @@ const Index = () => {
       <ResumeSection />
       <ContactSection />
       <Footer />
-      <Toaster position="top-center" richColors />
     </div>
   );
 };
