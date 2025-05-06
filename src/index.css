@@ -195,7 +195,7 @@ html {
 
 /* Skills section text fix for light/dark mode */
 .skills-item h4 {
-  @apply text-lg font-medium text-white;
+  @apply text-foreground font-medium;
 }
 
 /* Make skill tags clearly visible in both modes */
@@ -214,4 +214,15 @@ html {
 
 .dark span.bg-secondary {
   @apply text-white;
+}
+
+/* Ensure skill headings and section headings use the correct text color in all modes */
+.dark .glass-card h4,
+.dark .skills-item h4 span {
+  @apply text-foreground;
+}
+
+.light .glass-card h4,
+.light .skills-item h4 span {
+  @apply text-foreground;
 }

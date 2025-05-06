@@ -33,8 +33,14 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
                   <div className="h-full w-full flex items-center justify-center overflow-hidden">
                     <img 
                       src={img} 
-                      alt={`${project.title} screenshot ${index + 1}`} 
+                      alt={`QRLib screenshot ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        console.error(`Failed to load image: ${target.src}`);
+                        target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
+                        target.onerror = null;
+                      }}
                     />
                   </div>
                 </CarouselItem>
