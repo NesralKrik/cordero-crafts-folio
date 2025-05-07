@@ -13,7 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const ADMIN_EMAIL = 'kirklarsenc@gmail.com';
-const ADMIN_KEY = 'mQ+7*89_Z1=a';
+const ADMIN_KEY = 'P@ssw0rd!2305_Xx7#zQr9*b$LmN';
 
 // Schema for regular user login
 const userLoginSchema = z.object({
