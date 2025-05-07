@@ -11,18 +11,21 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          admin_key: string | null
           created_at: string | null
           email: string
           id: string
           role: Database["public"]["Enums"]["user_role"] | null
         }
         Insert: {
+          admin_key?: string | null
           created_at?: string | null
           email: string
           id: string
           role?: Database["public"]["Enums"]["user_role"] | null
         }
         Update: {
+          admin_key?: string | null
           created_at?: string | null
           email?: string
           id?: string

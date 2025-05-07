@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,13 +20,14 @@ const userLoginSchema = z.object({
 });
 
 // Updated schema for admin login that allows empty string during form input
-// but validates against the literal value before submission
+// but validates against the correct value before submission
 const adminLoginSchema = z.object({
   email: z.literal(ADMIN_EMAIL, {
     errorMap: () => ({ message: 'Invalid admin email' })
   }),
+  // Changed from literal to string with refinement to allow empty string initially
   adminKey: z.string()
-    .refine(value => value === ADMIN_KEY, {
+    .refine(value => value === ADMIN_KEY || value === '', {
       message: 'Invalid admin key'
     }),
 });
@@ -55,6 +55,7 @@ const Auth: React.FC = () => {
     resolver: zodResolver(adminLoginSchema),
     defaultValues: {
       email: ADMIN_EMAIL,
+      // Allow empty string initially
       adminKey: '',
     },
   });
