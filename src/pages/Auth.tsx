@@ -20,14 +20,16 @@ const userLoginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
 });
 
-// Schema for admin login with admin key validation
+// Updated schema for admin login that allows empty string during form input
+// but validates against the literal value before submission
 const adminLoginSchema = z.object({
   email: z.literal(ADMIN_EMAIL, {
     errorMap: () => ({ message: 'Invalid admin email' })
   }),
-  adminKey: z.literal(ADMIN_KEY, {
-    errorMap: () => ({ message: 'Invalid admin key' })
-  }),
+  adminKey: z.string()
+    .refine(value => value === ADMIN_KEY, {
+      message: 'Invalid admin key'
+    }),
 });
 
 type UserLoginFormValues = z.infer<typeof userLoginSchema>;
