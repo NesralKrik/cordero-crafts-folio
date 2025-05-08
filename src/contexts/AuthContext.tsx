@@ -89,10 +89,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signIn = async (email: string) => {
     try {
       setIsLoading(true);
+      
+      // Get the current site URL instead of using localhost
+      const siteUrl = window.location.origin;
+      
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: siteUrl,
         }
       });
       
