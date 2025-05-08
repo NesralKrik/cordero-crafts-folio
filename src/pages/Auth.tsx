@@ -21,8 +21,13 @@ const Auth: React.FC = () => {
   // Get the intended destination from location state, or default to '/'
   const from = location.state?.from?.pathname || '/';
 
+  // Reset errors when switching between login modes
   useEffect(() => {
-    // Redirect to home if already logged in
+    setAdminLoginError(null);
+  }, [isAdminLogin]);
+
+  // Redirect to home if already logged in
+  useEffect(() => {
     if (user) {
       navigate(from, { replace: true });
     }
@@ -32,11 +37,6 @@ const Auth: React.FC = () => {
   if (isLoading) {
     return <LoadingScreen />;
   }
-
-  // Reset errors when switching between login modes
-  useEffect(() => {
-    setAdminLoginError(null);
-  }, [isAdminLogin]);
 
   const onUserSubmit = async (values: UserLoginFormValues) => {
     setIsSubmitting(true);
