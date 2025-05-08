@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Project } from './ProjectCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { ExternalLink, Plus, X, Upload, Trash } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 interface EditableProjectCardProps {
   project: Project;
@@ -16,6 +17,7 @@ interface EditableProjectCardProps {
 const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate }) => {
   const [editedProject, setEditedProject] = useState<Project>({ ...project });
   const [newTag, setNewTag] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -49,32 +51,70 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Mock image upload
-    toast({
-      title: "Uploading image...",
-      description: "Your image is being uploaded."
-    });
-
-    // Simulate upload delay
-    setTimeout(() => {
-      // In a real implementation, this would be the URL from your storage
-      const imageUrl = URL.createObjectURL(file);
+  const uploadImageToSupabase = async (file: File) => {
+    try {
+      // Generate a unique filename
+      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
-      // Update gallery
+      // Upload to Supabase Storage
+      const { data, error } = await supabase.storage
+        .from('project-images')
+        .upload(filename, file);
+      
+      if (error) throw error;
+      
+      // Get the public URL
+      const { data: publicUrlData } = supabase.storage
+        .from('project-images')
+        .getPublicUrl(data.path);
+        
+      return publicUrlData.publicUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      throw error;
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    setIsUploading(true);
+    toast({
+      title: "Uploading images...",
+      description: "Your images are being uploaded."
+    });
+    
+    try {
+      const uploadPromises = Array.from(files).map(file => uploadImageToSupabase(file));
+      const uploadedUrls = await Promise.all(uploadPromises);
+      
+      // Update gallery with new images
       setEditedProject({
         ...editedProject,
-        gallery: editedProject.gallery ? [...editedProject.gallery, imageUrl] : [imageUrl]
+        gallery: [
+          ...(editedProject.gallery || []),
+          ...uploadedUrls
+        ]
       });
       
       toast({
-        title: "Image uploaded",
-        description: "Your image has been uploaded successfully."
+        title: "Images uploaded",
+        description: `Successfully uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`
       });
-    }, 1500);
+    } catch (error: any) {
+      toast({
+        title: "Error uploading images",
+        description: error.message || "Failed to upload one or more images",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+      // Reset the input so the same file can be uploaded again if needed
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
   };
 
   const handleRemoveImage = (index: number) => {
@@ -88,6 +128,21 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       gallery: updatedGallery
     });
   };
+
+  // Set the first gallery image as the main project image if one isn't set
+  const updateMainImage = useCallback(() => {
+    if (!editedProject.image && editedProject.gallery && editedProject.gallery.length > 0) {
+      setEditedProject(prev => ({
+        ...prev,
+        image: prev.gallery![0]
+      }));
+    }
+  }, [editedProject.image, editedProject.gallery]);
+
+  // Set main image when gallery changes
+  React.useEffect(() => {
+    updateMainImage();
+  }, [updateMainImage]);
 
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
@@ -141,7 +196,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           <Textarea
             id="description"
             name="description"
-            value={editedProject.description}
+            value={editedProject.description || ''}
             onChange={handleChange}
             rows={4}
           />
@@ -152,7 +207,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           <Input
             id="category"
             name="category"
-            value={editedProject.category}
+            value={editedProject.category || ''}
             onChange={handleChange}
           />
         </div>
@@ -204,24 +259,28 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           <Button
             type="button"
             variant="outline"
-            className="w-full flex gap-2"
+            className="w-full flex gap-2 items-center justify-center"
             onClick={handleImageUpload}
+            disabled={isUploading}
           >
             <Upload size={16} />
-            Upload Image
+            {isUploading ? 'Uploading...' : 'Upload Images'}
           </Button>
+          <p className="text-xs text-muted-foreground">You can select multiple images at once</p>
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
             onChange={handleFileChange}
             className="hidden"
+            multiple
           />
         </div>
         
         <Button
           className="w-full bg-accent hover:bg-accent/90"
           onClick={handleSave}
+          disabled={isUploading}
         >
           Save Changes
         </Button>

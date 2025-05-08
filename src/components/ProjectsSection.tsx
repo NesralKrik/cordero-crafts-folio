@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project } from './shared/ProjectCard';
@@ -102,20 +101,99 @@ const ProjectsSection = () => {
   };
 
   const updateProject = async (updatedProject: Project) => {
-    // Here you would implement the update logic with Supabase
-    console.log('Updating project:', updatedProject);
-    
-    // For now, we'll just update the local state
-    const updatedProjects = projects.map(p => 
-      p.id === updatedProject.id ? updatedProject : p
-    );
-    
-    setProjects(updatedProjects);
-    
-    toast({
-      title: "Project updated",
-      description: "Your project has been updated successfully."
-    });
+    try {
+      let projectId = updatedProject.id;
+      
+      // If it's a new project, insert into the database
+      if (projectId === 'new') {
+        const { data, error } = await supabase
+          .from('projects')
+          .insert({
+            title: updatedProject.title,
+            description: updatedProject.description,
+            image: updatedProject.image,
+            tags: updatedProject.tags,
+            category: updatedProject.category,
+            live_url: updatedProject.liveUrl
+          })
+          .select('id')
+          .single();
+        
+        if (error) throw error;
+        projectId = data.id;
+      } else {
+        // Otherwise update existing project
+        const { error } = await supabase
+          .from('projects')
+          .update({
+            title: updatedProject.title,
+            description: updatedProject.description,
+            image: updatedProject.image,
+            tags: updatedProject.tags,
+            category: updatedProject.category,
+            live_url: updatedProject.liveUrl
+          })
+          .eq('id', projectId);
+        
+        if (error) throw error;
+      }
+      
+      // Handle gallery images
+      if (updatedProject.gallery && updatedProject.gallery.length > 0) {
+        // Get existing images for this project
+        const { data: existingImages } = await supabase
+          .from('project_images')
+          .select('image_url')
+          .eq('project_id', projectId);
+        
+        const existingUrls = existingImages ? existingImages.map(item => item.image_url) : [];
+        
+        // Find new images that need to be inserted
+        const newImages = updatedProject.gallery.filter(url => !existingUrls.includes(url));
+        
+        if (newImages.length > 0) {
+          // Insert new images
+          const imagesToInsert = newImages.map(url => ({
+            project_id: projectId,
+            image_url: url
+          }));
+          
+          const { error: insertError } = await supabase
+            .from('project_images')
+            .insert(imagesToInsert);
+          
+          if (insertError) throw insertError;
+        }
+        
+        // Find images to delete (in DB but not in updated gallery)
+        const imagesToDelete = existingUrls.filter(url => !updatedProject.gallery.includes(url));
+        
+        if (imagesToDelete.length > 0) {
+          const { error: deleteError } = await supabase
+            .from('project_images')
+            .delete()
+            .eq('project_id', projectId)
+            .in('image_url', imagesToDelete);
+          
+          if (deleteError) throw deleteError;
+        }
+      }
+      
+      // Refresh projects after update
+      await fetchProjects();
+      
+      toast({
+        title: "Project updated",
+        description: "Your project has been updated successfully."
+      });
+    } catch (error: any) {
+      console.error('Error updating project:', error);
+      toast({
+        title: "Error updating project",
+        description: error.message || "An error occurred while updating the project",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
