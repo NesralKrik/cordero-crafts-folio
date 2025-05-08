@@ -90,8 +90,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
       
-      // Get the current site URL instead of using localhost
-      const siteUrl = window.location.origin;
+      // Use the full deployed URL for the redirect
+      // This ensures we redirect to the production site, not localhost
+      const siteUrl = "https://cordero-crafts-folio.lovable.app";
       
       const { error } = await supabase.auth.signInWithOtp({
         email,
