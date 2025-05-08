@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,20 +8,30 @@ import UserLoginForm from '@/components/auth/UserLoginForm';
 import AdminLoginForm from '@/components/auth/AdminLoginForm';
 import { UserLoginFormValues } from '@/hooks/useUserLoginForm';
 import { AdminLoginFormValues, ADMIN_EMAIL, ADMIN_KEY } from '@/hooks/useAdminLoginForm';
+import LoadingScreen from '@/components/shared/LoadingScreen';
 
 const Auth: React.FC = () => {
   const { signIn, user, isLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState<string | null>(null);
 
+  // Get the intended destination from location state, or default to '/'
+  const from = location.state?.from?.pathname || '/';
+
   useEffect(() => {
     // Redirect to home if already logged in
     if (user) {
-      navigate('/');
+      navigate(from, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, from]);
+
+  // If still loading authentication state, show loading screen
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   // Reset errors when switching between login modes
   useEffect(() => {

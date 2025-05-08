@@ -17,6 +17,7 @@ const RequireAuth: React.FC<RequireAuthProps> = ({ children }) => {
   }
 
   if (!user) {
+    // Pass the current location to the Auth page so we can redirect back after login
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 

@@ -34,12 +34,15 @@ const App: React.FC = () => {
               <Sonner />
               <BrowserRouter>
                 <Routes>
-                  <Route path="/auth" element={<Auth />} />
+                  {/* Redirect root to the index page with auth protection */}
                   <Route path="/" element={
                     <RequireAuth>
                       <Index />
                     </RequireAuth>
                   } />
+                  {/* Auth page */}
+                  <Route path="/auth" element={<Auth />} />
+                  {/* Catch-all route */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
