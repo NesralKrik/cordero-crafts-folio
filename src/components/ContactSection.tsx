@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,11 +7,50 @@ import { Textarea } from '@/components/ui/textarea';
 import { MessageSquare, Mail, Phone, Facebook } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 const ContactSection = () => {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    toast.success("Message sent successfully! I'll get back to you soon.");
+    
+    if (!fullName.trim() || !email.trim() || !subject.trim() || !message.trim()) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
+    try {
+      const { error } = await supabase
+        .from('feedback')
+        .insert({
+          name: fullName.trim(),
+          email: email.trim(),
+          subject: subject.trim(),
+          message: message.trim()
+        });
+      
+      if (error) throw error;
+      
+      toast.success("Message sent successfully! I'll get back to you soon.");
+      
+      // Reset form fields
+      setFullName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+    } catch (error: any) {
+      console.error('Error sending message:', error);
+      toast.error("Failed to send message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -111,24 +150,28 @@ const ContactSection = () => {
             <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg shadow-sm">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium">
-                    Full Name
+                  <label htmlFor="fullName" className="text-sm font-medium">
+                    Full Name *
                   </label>
                   <Input 
-                    id="name" 
+                    id="fullName" 
                     placeholder="John Doe" 
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     required 
                   />
                 </div>
                 
                 <div className="space-y-2">
                   <label htmlFor="email" className="text-sm font-medium">
-                    Email Address
+                    Email Address *
                   </label>
                   <Input 
                     id="email" 
                     type="email" 
                     placeholder="john@example.com" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required 
                   />
                 </div>
@@ -136,29 +179,33 @@ const ContactSection = () => {
               
               <div className="space-y-2">
                 <label htmlFor="subject" className="text-sm font-medium">
-                  Subject
+                  Subject *
                 </label>
                 <Input 
                   id="subject" 
                   placeholder="What is this regarding?" 
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
                   required 
                 />
               </div>
               
               <div className="space-y-2">
                 <label htmlFor="message" className="text-sm font-medium">
-                  Message
+                  Message *
                 </label>
                 <Textarea 
                   id="message" 
                   placeholder="Tell me about your project, questions, or feedback..." 
-                  rows={5} 
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   required 
                 />
               </div>
               
-              <Button type="submit" className="w-full">
-                Send Message
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? "Sending..." : "Send Message"}
               </Button>
             </form>
           </div>

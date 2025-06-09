@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Service {
   id: string;
@@ -71,20 +72,67 @@ const ServicesSection = () => {
     }
   ];
 
-  const handleHireSubmit = (e: React.FormEvent) => {
+  const uploadFileToSupabase = async (file: File) => {
+    try {
+      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
+      
+      const { data, error } = await supabase.storage
+        .from('service-attachments')
+        .upload(filename, file);
+      
+      if (error) throw error;
+      
+      const { data: publicUrlData } = supabase.storage
+        .from('service-attachments')
+        .getPublicUrl(data.path);
+        
+      return publicUrlData.publicUrl;
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      throw error;
+    }
+  };
+
+  const handleHireSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
+    
     setIsSubmitting(true);
     
-    // Simulate form submission
-    setTimeout(() => {
+    try {
+      let imageUrl = null;
+      
+      if (file) {
+        imageUrl = await uploadFileToSupabase(file);
+      }
+      
+      const { error } = await supabase
+        .from('service')
+        .insert({
+          name: name.trim(),
+          email: email.trim(),
+          project: message.trim(),
+          image: imageUrl
+        });
+      
+      if (error) throw error;
+      
       toast.success("Your request has been received! I'll get back to you soon.");
       setName('');
       setEmail('');
       setMessage('');
       setFile(null);
-      setIsSubmitting(false);
       setDialogOpen(false);
-    }, 1500);
+    } catch (error: any) {
+      console.error('Error submitting request:', error);
+      toast.error("Failed to submit request. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -156,7 +204,7 @@ const ServicesSection = () => {
                     <form onSubmit={handleHireSubmit} className="space-y-4 mt-4">
                       <div className="grid grid-cols-1 gap-4">
                         <div className="space-y-2">
-                          <label htmlFor="name" className="text-sm font-medium">Name</label>
+                          <label htmlFor="name" className="text-sm font-medium">Name *</label>
                           <Input 
                             id="name" 
                             placeholder="Your name" 
@@ -167,7 +215,7 @@ const ServicesSection = () => {
                         </div>
                         
                         <div className="space-y-2">
-                          <label htmlFor="email" className="text-sm font-medium">Email</label>
+                          <label htmlFor="email" className="text-sm font-medium">Email *</label>
                           <Input 
                             id="email" 
                             type="email" 
@@ -179,7 +227,7 @@ const ServicesSection = () => {
                         </div>
                         
                         <div className="space-y-2">
-                          <label htmlFor="message" className="text-sm font-medium">Project Details</label>
+                          <label htmlFor="message" className="text-sm font-medium">Project Details *</label>
                           <Textarea 
                             id="message" 
                             placeholder="Describe your project requirements" 

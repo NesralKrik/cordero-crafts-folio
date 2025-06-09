@@ -9,6 +9,33 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      feedback: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: number
+          message: string | null
+          name: string | null
+          subject: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: number
+          message?: string | null
+          name?: string | null
+          subject?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: number
+          message?: string | null
+          name?: string | null
+          subject?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -92,6 +119,33 @@ export type Database = {
           tags?: string[]
           title?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      service: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: number
+          image: string | null
+          name: string | null
+          project: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: number
+          image?: string | null
+          name?: string | null
+          project?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: number
+          image?: string | null
+          name?: string | null
+          project?: string | null
         }
         Relationships: []
       }

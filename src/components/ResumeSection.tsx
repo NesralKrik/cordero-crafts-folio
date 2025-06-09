@@ -11,7 +11,7 @@ const ResumeSection = () => {
       degree: 'Bachelor of Science in Computer Science',
       institution: 'Norzagaray College',
       period: 'Jan 2021 - May 2025',
-      description: '4th Year - GWA: 1.46'
+      description: '4th Year - GWA: 1.42'
     },
     {
       id: 2,
@@ -40,9 +40,10 @@ const ResumeSection = () => {
     {
       id: 1,
       title: "Dean's Lister",
-      year: "2023 - 2024",
+      year: "2023 - 2025",
       achievements: [
-        "4th Year - GWA: 1.46",
+        "4th Year - GWA: 1.42 (February 2025)",
+        "4th Year - GWA: 1.46 (February 2024)",
         "3rd Year 2nd Semester GWA - 1.54 (February 2024)",
         "3rd Year 1st Semester GWA - 1.54 (July 2024)"
       ]
