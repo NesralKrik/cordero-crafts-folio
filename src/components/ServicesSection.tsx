@@ -46,24 +46,29 @@ const ServicesSection = () => {
   };
 
   const uploadFile = async (file: File): Promise<string | null> => {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${Math.random()}.${fileExt}`;
-    const filePath = `${fileName}`;
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `${fileName}`;
 
-    const { error } = await supabase.storage
-      .from('service-attachments')
-      .upload(filePath, file);
+      const { error } = await supabase.storage
+        .from('service-attachments')
+        .upload(filePath, file);
 
-    if (error) {
-      console.error('Error uploading file:', error);
+      if (error) {
+        console.error('Error uploading file:', error);
+        throw error;
+      }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('service-attachments')
+        .getPublicUrl(filePath);
+
+      return publicUrl;
+    } catch (error) {
+      console.error('Upload error:', error);
       return null;
     }
-
-    const { data: { publicUrl } } = supabase.storage
-      .from('service-attachments')
-      .getPublicUrl(filePath);
-
-    return publicUrl;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -81,26 +86,40 @@ const ServicesSection = () => {
       
       // Upload file if selected
       if (selectedFile) {
+        console.log('Uploading file:', selectedFile.name);
         imageUrl = await uploadFile(selectedFile);
         if (!imageUrl) {
           toast.error("Failed to upload attachment. Please try again.");
           setIsSubmitting(false);
           return;
         }
+        console.log('File uploaded successfully:', imageUrl);
       }
       
       // Save to database
-      const { error } = await supabase
+      console.log('Saving to database:', {
+        name: name.trim(),
+        email: email.trim(),
+        project: projectDetails.trim(),
+        image: imageUrl
+      });
+
+      const { data, error } = await supabase
         .from('service')
         .insert({
           name: name.trim(),
           email: email.trim(),
           project: projectDetails.trim(),
           image: imageUrl
-        });
+        })
+        .select();
       
-      if (error) throw error;
+      if (error) {
+        console.error('Database error:', error);
+        throw error;
+      }
       
+      console.log('Data saved successfully:', data);
       toast.success("Service request submitted successfully! I'll get back to you soon.");
       
       // Reset form
@@ -110,7 +129,7 @@ const ServicesSection = () => {
       setSelectedFile(null);
     } catch (error: any) {
       console.error('Error submitting service request:', error);
-      toast.error("Failed to submit request. Please try again.");
+      toast.error(`Failed to submit request: ${error.message || 'Please try again.'}`);
     } finally {
       setIsSubmitting(false);
     }
