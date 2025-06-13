@@ -28,6 +28,8 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
   };
 
   const handleSave = () => {
+    console.log('Attempting to save project:', editedProject);
+    
     // Validation
     if (!editedProject.title.trim()) {
       toast({
@@ -47,8 +49,20 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       return;
     }
     
-    console.log('Saving project with data:', editedProject);
-    onUpdate(editedProject);
+    // Ensure all required fields are present
+    const projectToSave = {
+      ...editedProject,
+      title: editedProject.title.trim(),
+      description: editedProject.description || '',
+      category: editedProject.category || '',
+      liveUrl: editedProject.liveUrl || '',
+      tags: editedProject.tags || [],
+      image: editedProject.image || (editedProject.gallery && editedProject.gallery[0]) || '',
+      gallery: editedProject.gallery || []
+    };
+    
+    console.log('Saving project with final data:', projectToSave);
+    onUpdate(projectToSave);
   };
 
   const handleAddTag = () => {
@@ -74,21 +88,25 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
 
   const uploadImageToSupabase = async (file: File) => {
     try {
-      // Generate a unique filename
+      console.log('Uploading file to Supabase:', file.name);
       const filename = `project-${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
-      // Upload to Supabase Storage
       const { data, error } = await supabase.storage
         .from('profile-pictures')
         .upload(filename, file);
       
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase upload error:', error);
+        throw error;
+      }
       
-      // Get the public URL
+      console.log('Upload successful:', data);
+      
       const { data: publicUrlData } = supabase.storage
         .from('profile-pictures')
         .getPublicUrl(data.path);
         
+      console.log('Public URL generated:', publicUrlData.publicUrl);
       return publicUrlData.publicUrl;
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -100,31 +118,43 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     const files = e.target.files;
     if (!files || files.length === 0) return;
     
+    console.log('Files selected for upload:', files.length);
     setIsUploading(true);
+    
     toast({
       title: "Uploading images...",
       description: "Your images are being uploaded."
     });
     
     try {
-      const uploadPromises = Array.from(files).map(file => uploadImageToSupabase(file));
+      const uploadPromises = Array.from(files).map(file => {
+        console.log('Starting upload for:', file.name);
+        return uploadImageToSupabase(file);
+      });
+      
       const uploadedUrls = await Promise.all(uploadPromises);
+      console.log('All uploads completed:', uploadedUrls);
       
       // Update gallery with new images
-      const updatedGallery = [...(editedProject.gallery || []), ...uploadedUrls];
+      const currentGallery = editedProject.gallery || [];
+      const updatedGallery = [...currentGallery, ...uploadedUrls];
       
-      setEditedProject({
+      const updatedProject = {
         ...editedProject,
         gallery: updatedGallery,
         // Set the first image as the main image if not set
         image: editedProject.image || updatedGallery[0] || ''
-      });
+      };
+      
+      console.log('Updated project with new images:', updatedProject);
+      setEditedProject(updatedProject);
       
       toast({
         title: "Images uploaded",
         description: `Successfully uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`
       });
     } catch (error: any) {
+      console.error('Upload failed:', error);
       toast({
         title: "Error uploading images",
         description: error.message || "Failed to upload one or more images",
@@ -143,13 +173,14 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     if (!editedProject.gallery) return;
     
     const updatedGallery = [...editedProject.gallery];
+    const removedImage = updatedGallery[index];
     updatedGallery.splice(index, 1);
     
     setEditedProject({
       ...editedProject,
       gallery: updatedGallery,
       // Update main image if we removed it
-      image: editedProject.image === editedProject.gallery[index] 
+      image: editedProject.image === removedImage 
         ? (updatedGallery[0] || '') 
         : editedProject.image
     });

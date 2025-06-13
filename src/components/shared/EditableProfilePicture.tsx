@@ -1,8 +1,9 @@
 
 import React, { useState } from 'react';
-import { Pencil, Loader2 } from 'lucide-react';
+import { Pencil, Loader2, Save, X } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,6 +23,8 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
 }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [currentSrc, setCurrentSrc] = useState(src);
+  const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [showSaveButton, setShowSaveButton] = useState(false);
   const { theme } = useTheme();
   const { toast } = useToast();
   const { isAdmin, user } = useAuth();
@@ -35,17 +38,14 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
 
   const uploadImageToSupabase = async (file: File) => {
     try {
-      // Generate a unique filename
       const filename = `profile-${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
-      // Upload to Supabase Storage
       const { data, error } = await supabase.storage
         .from('profile-pictures')
         .upload(filename, file);
       
       if (error) throw error;
       
-      // Get the public URL
       const { data: publicUrlData } = supabase.storage
         .from('profile-pictures')
         .getPublicUrl(data.path);
@@ -59,19 +59,40 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
 
   const saveToPhotoTable = async (photoUrl: string) => {
     try {
-      const { data, error } = await supabase
+      // First check if user already has a profile photo
+      const { data: existingPhoto, error: fetchError } = await supabase
         .from('photo')
-        .insert({
-          photo: photoUrl,
-          photo_type: 'profile',
-          user_id: user?.id
-        })
-        .select();
+        .select('*')
+        .eq('user_id', user?.id)
+        .eq('photo_type', 'profile')
+        .maybeSingle();
       
-      if (error) throw error;
+      if (fetchError) throw fetchError;
       
-      console.log('Photo saved to database:', data);
-      return data;
+      if (existingPhoto) {
+        // Update existing photo
+        const { data, error } = await supabase
+          .from('photo')
+          .update({ photo: photoUrl })
+          .eq('id', existingPhoto.id)
+          .select();
+        
+        if (error) throw error;
+        return data;
+      } else {
+        // Insert new photo
+        const { data, error } = await supabase
+          .from('photo')
+          .insert({
+            photo: photoUrl,
+            photo_type: 'profile',
+            user_id: user?.id
+          })
+          .select();
+        
+        if (error) throw error;
+        return data;
+      }
     } catch (error) {
       console.error('Error saving photo to database:', error);
       throw error;
@@ -87,20 +108,45 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     try {
       console.log('Starting profile picture upload...');
       
-      // Upload image to Supabase storage
       const uploadedUrl = await uploadImageToSupabase(file);
       console.log('Image uploaded successfully:', uploadedUrl);
       
-      // Save to photo table
-      await saveToPhotoTable(uploadedUrl);
+      // Show the new image immediately
+      setPendingImageUrl(uploadedUrl);
+      setShowSaveButton(true);
+      
+      toast({
+        title: "Image uploaded",
+        description: "Click Save to update your profile picture.",
+      });
+      
+    } catch (error: any) {
+      console.error('Error uploading profile picture:', error);
+      toast({
+        title: "Error uploading image",
+        description: error.message || "Failed to upload image. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!pendingImageUrl) return;
+    
+    setIsUploading(true);
+    
+    try {
+      await saveToPhotoTable(pendingImageUrl);
       console.log('Photo data saved to database');
       
-      // Update the current image
-      setCurrentSrc(uploadedUrl);
+      setCurrentSrc(pendingImageUrl);
+      setPendingImageUrl(null);
+      setShowSaveButton(false);
       
-      // Call onUpdate if provided
       if (onUpdate) {
-        onUpdate(uploadedUrl);
+        onUpdate(pendingImageUrl);
       }
       
       toast({
@@ -109,10 +155,10 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       });
       
     } catch (error: any) {
-      console.error('Error updating profile picture:', error);
+      console.error('Error saving profile picture:', error);
       toast({
-        title: "Error updating profile picture",
-        description: error.message || "Failed to update profile picture. Please try again.",
+        title: "Error saving profile picture",
+        description: error.message || "Failed to save profile picture. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -120,10 +166,17 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     }
   };
 
+  const handleCancel = () => {
+    setPendingImageUrl(null);
+    setShowSaveButton(false);
+  };
+
+  const displaySrc = pendingImageUrl || currentSrc;
+
   return (
     <div className="relative">
       <Avatar className={`${size} ${theme === 'dark' ? 'border border-slate-700' : ''}`}>
-        <AvatarImage src={currentSrc} alt={alt} className="object-cover" />
+        <AvatarImage src={displaySrc} alt={alt} className="object-cover" />
         <AvatarFallback>{alt.charAt(0)}</AvatarFallback>
       </Avatar>
       
@@ -139,6 +192,31 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
             <Pencil className="h-4 w-4" />
           )}
         </button>
+      )}
+
+      {showSaveButton && (
+        <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2 flex gap-2">
+          <Button
+            onClick={handleSave}
+            disabled={isUploading}
+            size="sm"
+            className="bg-green-600 hover:bg-green-700"
+          >
+            {isUploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+          </Button>
+          <Button
+            onClick={handleCancel}
+            disabled={isUploading}
+            size="sm"
+            variant="outline"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
       )}
       
       <input
