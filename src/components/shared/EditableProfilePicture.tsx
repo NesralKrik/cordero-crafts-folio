@@ -30,7 +30,10 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const { isAdmin, user } = useAuth();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  console.log('EditableProfilePicture render:', { isAdmin, currentSrc, pendingImageUrl, showSaveButton });
+
   const handleEditClick = () => {
+    console.log('Edit clicked, isAdmin:', isAdmin);
     if (isAdmin) {
       fileInputRef.current?.click();
     }
@@ -71,7 +74,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     try {
       console.log('Saving photo URL to database:', photoUrl);
       
-      // First check if user already has a profile photo
       const { data: existingPhoto, error: fetchError } = await supabase
         .from('photo')
         .select('*')
@@ -86,7 +88,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       
       if (existingPhoto) {
         console.log('Updating existing photo record:', existingPhoto.id);
-        // Update existing photo
         const { data, error } = await supabase
           .from('photo')
           .update({ photo: photoUrl })
@@ -101,7 +102,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         return data;
       } else {
         console.log('Creating new photo record for user:', user?.id);
-        // Insert new photo
         const { data, error } = await supabase
           .from('photo')
           .insert({
@@ -135,7 +135,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       const uploadedUrl = await uploadImageToSupabase(file);
       console.log('Upload completed, setting pending URL:', uploadedUrl);
       
-      // Show the new image immediately
       setPendingImageUrl(uploadedUrl);
       setShowSaveButton(true);
       
@@ -153,7 +152,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       });
     } finally {
       setIsUploading(false);
-      // Clear the file input
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }

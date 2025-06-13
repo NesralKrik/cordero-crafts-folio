@@ -14,7 +14,8 @@ const ProjectsSection = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { isAdmin } = useAuth();
 
-  // Fetch projects from database
+  console.log('ProjectsSection render:', { isAdmin, isEditing, projectsCount: projects.length });
+
   const fetchProjects = async () => {
     try {
       console.log('Fetching projects from database...');
@@ -30,7 +31,6 @@ const ProjectsSection = () => {
       
       console.log('Projects fetched successfully:', data);
       
-      // Transform the data to match the Project interface
       const transformedProjects: Project[] = (data || []).map(project => ({
         id: project.id,
         title: project.title || '',
@@ -74,18 +74,15 @@ const ProjectsSection = () => {
     try {
       console.log('Saving project:', updatedProject);
       
-      // Validate required fields
       if (!updatedProject.title.trim()) {
         toast.error('Project title is required');
         return;
       }
       
-      // Check if this is a new project (has temp id) or existing project
       const isNewProject = updatedProject.id.startsWith('temp-');
       
       if (isNewProject) {
         console.log('Creating new project in database...');
-        // Insert new project
         const { data, error } = await supabase
           .from('projects')
           .insert({
@@ -106,7 +103,6 @@ const ProjectsSection = () => {
         
         console.log('New project created:', data);
         
-        // Update the project in state with the real ID
         setProjects(prevProjects => 
           prevProjects.map(p => 
             p.id === updatedProject.id 
@@ -118,7 +114,6 @@ const ProjectsSection = () => {
         toast.success('Project created successfully!');
       } else {
         console.log('Updating existing project in database...');
-        // Update existing project
         const { data, error } = await supabase
           .from('projects')
           .update({
@@ -140,7 +135,6 @@ const ProjectsSection = () => {
         
         console.log('Project updated:', data);
         
-        // Update the project in state
         setProjects(prevProjects => 
           prevProjects.map(p => 
             p.id === updatedProject.id ? updatedProject : p
@@ -160,7 +154,6 @@ const ProjectsSection = () => {
     try {
       console.log('Deleting project:', projectId);
       
-      // Don't try to delete temp projects from database
       if (!projectId.startsWith('temp-')) {
         const { error } = await supabase
           .from('projects')
@@ -210,7 +203,10 @@ const ProjectsSection = () => {
           {isAdmin && (
             <div className="flex gap-2">
               <Button 
-                onClick={() => setIsEditing(!isEditing)}
+                onClick={() => {
+                  console.log('Toggle editing mode. Current isEditing:', isEditing);
+                  setIsEditing(!isEditing);
+                }}
                 variant={isEditing ? "default" : "outline"}
               >
                 {isEditing ? "Exit Edit Mode" : "Edit Projects"}

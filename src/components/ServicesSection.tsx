@@ -46,13 +46,6 @@ const ServicesSection = () => {
           subtitle="Professional solutions tailored to your specific needs"
         />
         
-        {/* Centered subtitle text */}
-        <div className="text-center mb-12">
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Professional solutions tailored to your specific needs
-          </p>
-        </div>
-        
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
             <Card key={index} className="hover:shadow-lg transition-shadow duration-300">
