@@ -38,18 +38,28 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
 
   const uploadImageToSupabase = async (file: File) => {
     try {
+      console.log('Starting image upload to Supabase storage...');
       const filename = `profile-${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
       const { data, error } = await supabase.storage
         .from('profile-pictures')
-        .upload(filename, file);
+        .upload(filename, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
       
-      if (error) throw error;
+      if (error) {
+        console.error('Storage upload error:', error);
+        throw error;
+      }
+      
+      console.log('File uploaded successfully:', data);
       
       const { data: publicUrlData } = supabase.storage
         .from('profile-pictures')
         .getPublicUrl(data.path);
         
+      console.log('Public URL generated:', publicUrlData.publicUrl);
       return publicUrlData.publicUrl;
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -59,6 +69,8 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
 
   const saveToPhotoTable = async (photoUrl: string) => {
     try {
+      console.log('Saving photo URL to database:', photoUrl);
+      
       // First check if user already has a profile photo
       const { data: existingPhoto, error: fetchError } = await supabase
         .from('photo')
@@ -67,9 +79,13 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         .eq('photo_type', 'profile')
         .maybeSingle();
       
-      if (fetchError) throw fetchError;
+      if (fetchError) {
+        console.error('Error fetching existing photo:', fetchError);
+        throw fetchError;
+      }
       
       if (existingPhoto) {
+        console.log('Updating existing photo record:', existingPhoto.id);
         // Update existing photo
         const { data, error } = await supabase
           .from('photo')
@@ -77,9 +93,14 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
           .eq('id', existingPhoto.id)
           .select();
         
-        if (error) throw error;
+        if (error) {
+          console.error('Error updating photo:', error);
+          throw error;
+        }
+        console.log('Photo updated successfully:', data);
         return data;
       } else {
+        console.log('Creating new photo record for user:', user?.id);
         // Insert new photo
         const { data, error } = await supabase
           .from('photo')
@@ -90,7 +111,11 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
           })
           .select();
         
-        if (error) throw error;
+        if (error) {
+          console.error('Error inserting photo:', error);
+          throw error;
+        }
+        console.log('Photo inserted successfully:', data);
         return data;
       }
     } catch (error) {
@@ -103,13 +128,12 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    console.log('File selected:', file.name, file.size, file.type);
     setIsUploading(true);
     
     try {
-      console.log('Starting profile picture upload...');
-      
       const uploadedUrl = await uploadImageToSupabase(file);
-      console.log('Image uploaded successfully:', uploadedUrl);
+      console.log('Upload completed, setting pending URL:', uploadedUrl);
       
       // Show the new image immediately
       setPendingImageUrl(uploadedUrl);
@@ -129,17 +153,21 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       });
     } finally {
       setIsUploading(false);
+      // Clear the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
   const handleSave = async () => {
     if (!pendingImageUrl) return;
     
+    console.log('Saving profile picture:', pendingImageUrl);
     setIsUploading(true);
     
     try {
       await saveToPhotoTable(pendingImageUrl);
-      console.log('Photo data saved to database');
       
       setCurrentSrc(pendingImageUrl);
       setPendingImageUrl(null);
@@ -167,6 +195,7 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   };
 
   const handleCancel = () => {
+    console.log('Cancelling profile picture change');
     setPendingImageUrl(null);
     setShowSaveButton(false);
   };
@@ -184,7 +213,7 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         <button
           onClick={handleEditClick}
           disabled={isUploading}
-          className="absolute top-0 right-0 bg-accent hover:bg-accent/80 text-white p-1 rounded-full transform translate-x-1/3 -translate-y-1/3"
+          className="absolute top-0 right-0 bg-accent hover:bg-accent/80 text-white p-1 rounded-full transform translate-x-1/3 -translate-y-1/3 transition-colors"
         >
           {isUploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />

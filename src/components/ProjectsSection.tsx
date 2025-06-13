@@ -29,7 +29,20 @@ const ProjectsSection = () => {
       }
       
       console.log('Projects fetched successfully:', data);
-      setProjects(data || []);
+      
+      // Transform the data to match the Project interface
+      const transformedProjects: Project[] = (data || []).map(project => ({
+        id: project.id,
+        title: project.title || '',
+        description: project.description || '',
+        image: project.image || '',
+        tags: project.tags || [],
+        category: project.category || '',
+        liveUrl: project.live_url || '',
+        gallery: []
+      }));
+      
+      setProjects(transformedProjects);
     } catch (error: any) {
       console.error('Error fetching projects:', error);
       toast.error(`Failed to load projects: ${error.message}`);
@@ -43,10 +56,11 @@ const ProjectsSection = () => {
   }, []);
 
   const addProject = () => {
+    console.log('Adding new project...');
     const newProject: Project = {
       id: `temp-${Date.now()}`,
-      title: '',
-      description: '',
+      title: 'New Project',
+      description: 'Project description',
       image: '',
       tags: [],
       category: '',
@@ -60,10 +74,17 @@ const ProjectsSection = () => {
     try {
       console.log('Saving project:', updatedProject);
       
+      // Validate required fields
+      if (!updatedProject.title.trim()) {
+        toast.error('Project title is required');
+        return;
+      }
+      
       // Check if this is a new project (has temp id) or existing project
       const isNewProject = updatedProject.id.startsWith('temp-');
       
       if (isNewProject) {
+        console.log('Creating new project in database...');
         // Insert new project
         const { data, error } = await supabase
           .from('projects')
@@ -78,7 +99,10 @@ const ProjectsSection = () => {
           .select()
           .single();
         
-        if (error) throw error;
+        if (error) {
+          console.error('Error creating project:', error);
+          throw error;
+        }
         
         console.log('New project created:', data);
         
@@ -93,6 +117,7 @@ const ProjectsSection = () => {
         
         toast.success('Project created successfully!');
       } else {
+        console.log('Updating existing project in database...');
         // Update existing project
         const { data, error } = await supabase
           .from('projects')
@@ -108,7 +133,10 @@ const ProjectsSection = () => {
           .select()
           .single();
         
-        if (error) throw error;
+        if (error) {
+          console.error('Error updating project:', error);
+          throw error;
+        }
         
         console.log('Project updated:', data);
         
@@ -130,6 +158,8 @@ const ProjectsSection = () => {
 
   const deleteProject = async (projectId: string) => {
     try {
+      console.log('Deleting project:', projectId);
+      
       // Don't try to delete temp projects from database
       if (!projectId.startsWith('temp-')) {
         const { error } = await supabase
@@ -137,7 +167,11 @@ const ProjectsSection = () => {
           .delete()
           .eq('id', projectId);
         
-        if (error) throw error;
+        if (error) {
+          console.error('Error deleting project from database:', error);
+          throw error;
+        }
+        console.log('Project deleted from database successfully');
       }
       
       setProjects(prevProjects => 

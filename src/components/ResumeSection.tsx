@@ -82,7 +82,7 @@ const ResumeSection = () => {
                     <p className="font-medium mb-2">{edu.gwa}</p>
                     <div className="space-y-1">
                       {edu.achievements.map((achievement, idx) => (
-                        <Badge key={idx} variant="secondary" className="mr-2">
+                        <Badge key={idx} variant="secondary" className="mr-2 mb-1">
                           {achievement}
                         </Badge>
                       ))}
