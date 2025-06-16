@@ -12,10 +12,9 @@ import { supabase } from '@/integrations/supabase/client';
 interface EditableProjectCardProps {
   project: Project;
   onUpdate: (project: Project) => void;
-  onDelete?: () => void;
 }
 
-const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate, onDelete }) => {
+const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate }) => {
   const [editedProject, setEditedProject] = useState<Project>({ ...project });
   const [newTag, setNewTag] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -28,26 +27,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
   };
 
   const handleSave = () => {
-    // Validation
-    if (!editedProject.title.trim()) {
-      toast({
-        title: "Validation Error",
-        description: "Project title is required.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    if (!editedProject.image && (!editedProject.gallery || editedProject.gallery.length === 0)) {
-      toast({
-        title: "Validation Error", 
-        description: "At least one image is required.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    console.log('Saving project with data:', editedProject);
     onUpdate(editedProject);
   };
 
@@ -75,18 +54,18 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
   const uploadImageToSupabase = async (file: File) => {
     try {
       // Generate a unique filename
-      const filename = `project-${Date.now()}-${file.name.replace(/\s/g, '_')}`;
+      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
       // Upload to Supabase Storage
       const { data, error } = await supabase.storage
-        .from('profile-pictures')
+        .from('project-images')
         .upload(filename, file);
       
       if (error) throw error;
       
       // Get the public URL
       const { data: publicUrlData } = supabase.storage
-        .from('profile-pictures')
+        .from('project-images')
         .getPublicUrl(data.path);
         
       return publicUrlData.publicUrl;
@@ -111,13 +90,12 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       const uploadedUrls = await Promise.all(uploadPromises);
       
       // Update gallery with new images
-      const updatedGallery = [...(editedProject.gallery || []), ...uploadedUrls];
-      
       setEditedProject({
         ...editedProject,
-        gallery: updatedGallery,
-        // Set the first image as the main image if not set
-        image: editedProject.image || updatedGallery[0] || ''
+        gallery: [
+          ...(editedProject.gallery || []),
+          ...uploadedUrls
+        ]
       });
       
       toast({
@@ -147,11 +125,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     
     setEditedProject({
       ...editedProject,
-      gallery: updatedGallery,
-      // Update main image if we removed it
-      image: editedProject.image === editedProject.gallery[index] 
-        ? (updatedGallery[0] || '') 
-        : editedProject.image
+      gallery: updatedGallery
     });
   };
 
@@ -208,14 +182,12 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       
       <div className="p-6 space-y-4">
         <div className="space-y-2">
-          <label htmlFor="title" className="text-sm font-medium">Title *</label>
+          <label htmlFor="title" className="text-sm font-medium">Title</label>
           <Input
             id="title"
             name="title"
             value={editedProject.title}
             onChange={handleChange}
-            placeholder="Enter project title"
-            required
           />
         </div>
         
@@ -226,7 +198,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="description"
             value={editedProject.description || ''}
             onChange={handleChange}
-            placeholder="Describe your project"
             rows={4}
           />
         </div>
@@ -238,7 +209,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="category"
             value={editedProject.category || ''}
             onChange={handleChange}
-            placeholder="e.g., Web Development, Mobile App"
           />
         </div>
         
@@ -276,7 +246,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
               placeholder="Add tag"
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
+              onKeyDown={(e) => e.key === 'Enter' && handleAddTag()}
             />
             <Button type="button" onClick={handleAddTag} size="sm">
               <Plus size={16} />
@@ -285,7 +255,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         </div>
         
         <div className="space-y-2">
-          <label className="text-sm font-medium">Images *</label>
+          <label className="text-sm font-medium">Images</label>
           <Button
             type="button"
             variant="outline"
@@ -307,25 +277,13 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           />
         </div>
         
-        <div className="flex gap-2">
-          <Button
-            className="flex-1 bg-accent hover:bg-accent/90"
-            onClick={handleSave}
-            disabled={isUploading}
-          >
-            Save Changes
-          </Button>
-          {onDelete && (
-            <Button
-              variant="destructive"
-              size="icon"
-              onClick={onDelete}
-              disabled={isUploading}
-            >
-              <Trash size={16} />
-            </Button>
-          )}
-        </div>
+        <Button
+          className="w-full bg-accent hover:bg-accent/90"
+          onClick={handleSave}
+          disabled={isUploading}
+        >
+          Save Changes
+        </Button>
       </div>
     </div>
   );
