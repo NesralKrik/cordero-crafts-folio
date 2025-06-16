@@ -1,111 +1,70 @@
+
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project } from './shared/ProjectCard';
 import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Plus, Pencil } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 
 const ProjectsSection = () => {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const { isAdmin } = useAuth();
-  const { toast } = useToast();
-  
-  const categories = ['All', 'Web App', 'UI Design', 'Mobile App'];
-  const [activeCategory, setActiveCategory] = useState('All');
-  
-  const filteredProjects = activeCategory === 'All' 
-    ? projects 
-    : projects.filter(project => project.category === activeCategory);
 
-  useEffect(() => {
-    fetchProjects();
-  }, []);
-
+  // Fetch projects from database
   const fetchProjects = async () => {
-    setIsLoading(true);
     try {
+      console.log('Fetching projects from database...');
       const { data, error } = await supabase
         .from('projects')
-        .select('*');
-
+        .select('*')
+        .order('created_at', { ascending: false });
+      
       if (error) {
+        console.error('Error fetching projects:', error);
         throw error;
       }
-
-      if (data) {
-        // For each project, fetch its gallery images
-        const projectsWithGallery = await Promise.all(
-          data.map(async (project) => {
-            const { data: galleryData, error: galleryError } = await supabase
-              .from('project_images')
-              .select('image_url')
-              .eq('project_id', project.id);
-
-            if (galleryError) {
-              console.error('Error fetching gallery images:', galleryError);
-              return {
-                ...project,
-                gallery: []
-              };
-            }
-
-            return {
-              ...project,
-              gallery: galleryData ? galleryData.map(item => item.image_url) : []
-            };
-          })
-        );
-
-        setProjects(projectsWithGallery);
-      }
+      
+      console.log('Projects fetched successfully:', data);
+      setProjects(data || []);
     } catch (error: any) {
       console.error('Error fetching projects:', error);
-      toast({
-        title: "Error fetching projects",
-        description: error.message || "An error occurred while fetching projects",
-        variant: "destructive"
-      });
+      toast.error(`Failed to load projects: ${error.message}`);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleOpenCertificates = () => {
-    window.open('https://drive.google.com/drive/folders/188-cYmdeXqCgnK66VFQ7E5lpiOY9r4dL?usp=sharing', '_blank', 'noopener,noreferrer');
-  };
+  useEffect(() => {
+    fetchProjects();
+  }, []);
 
-  const handleAddProject = () => {
-    if (!isAdmin) return;
-    
+  const addProject = () => {
     const newProject: Project = {
-      id: 'new',
-      title: 'New Project',
-      description: 'Project description',
-      image: 'https://images.unsplash.com/photo-1503437313881-503a91226402?q=80&w=1632&auto=format&fit=crop',
-      tags: ['New'],
-      category: 'Web App',
+      id: `temp-${Date.now()}`,
+      title: '',
+      description: '',
+      image: '',
+      tags: [],
+      category: '',
+      liveUrl: '',
       gallery: []
     };
-    
-    setProjects([...projects, newProject]);
-    setIsEditing(true);
-  };
-
-  const toggleEdit = () => {
-    setIsEditing(!isEditing);
+    setProjects([newProject, ...projects]);
   };
 
   const updateProject = async (updatedProject: Project) => {
     try {
-      let projectId = updatedProject.id;
+      console.log('Saving project:', updatedProject);
       
-      // If it's a new project, insert into the database
-      if (projectId === 'new') {
+      // Check if this is a new project (has temp id) or existing project
+      const isNewProject = updatedProject.id.startsWith('temp-');
+      
+      if (isNewProject) {
+        // Insert new project
         const { data, error } = await supabase
           .from('projects')
           .insert({
@@ -116,14 +75,26 @@ const ProjectsSection = () => {
             category: updatedProject.category,
             live_url: updatedProject.liveUrl
           })
-          .select('id')
+          .select()
           .single();
         
         if (error) throw error;
-        projectId = data.id;
+        
+        console.log('New project created:', data);
+        
+        // Update the project in state with the real ID
+        setProjects(prevProjects => 
+          prevProjects.map(p => 
+            p.id === updatedProject.id 
+              ? { ...updatedProject, id: data.id }
+              : p
+          )
+        );
+        
+        toast.success('Project created successfully!');
       } else {
-        // Otherwise update existing project
-        const { error } = await supabase
+        // Update existing project
+        const { data, error } = await supabase
           .from('projects')
           .update({
             title: updatedProject.title,
@@ -133,106 +104,85 @@ const ProjectsSection = () => {
             category: updatedProject.category,
             live_url: updatedProject.liveUrl
           })
+          .eq('id', updatedProject.id)
+          .select()
+          .single();
+        
+        if (error) throw error;
+        
+        console.log('Project updated:', data);
+        
+        // Update the project in state
+        setProjects(prevProjects => 
+          prevProjects.map(p => 
+            p.id === updatedProject.id ? updatedProject : p
+          )
+        );
+        
+        toast.success('Project updated successfully!');
+      }
+      
+    } catch (error: any) {
+      console.error('Error saving project:', error);
+      toast.error(`Failed to save project: ${error.message}`);
+    }
+  };
+
+  const deleteProject = async (projectId: string) => {
+    try {
+      // Don't try to delete temp projects from database
+      if (!projectId.startsWith('temp-')) {
+        const { error } = await supabase
+          .from('projects')
+          .delete()
           .eq('id', projectId);
         
         if (error) throw error;
       }
       
-      // Handle gallery images
-      if (updatedProject.gallery && updatedProject.gallery.length > 0) {
-        // Get existing images for this project
-        const { data: existingImages } = await supabase
-          .from('project_images')
-          .select('image_url')
-          .eq('project_id', projectId);
-        
-        const existingUrls = existingImages ? existingImages.map(item => item.image_url) : [];
-        
-        // Find new images that need to be inserted
-        const newImages = updatedProject.gallery.filter(url => !existingUrls.includes(url));
-        
-        if (newImages.length > 0) {
-          // Insert new images
-          const imagesToInsert = newImages.map(url => ({
-            project_id: projectId,
-            image_url: url
-          }));
-          
-          const { error: insertError } = await supabase
-            .from('project_images')
-            .insert(imagesToInsert);
-          
-          if (insertError) throw insertError;
-        }
-        
-        // Find images to delete (in DB but not in updated gallery)
-        const imagesToDelete = existingUrls.filter(url => !updatedProject.gallery.includes(url));
-        
-        if (imagesToDelete.length > 0) {
-          const { error: deleteError } = await supabase
-            .from('project_images')
-            .delete()
-            .eq('project_id', projectId)
-            .in('image_url', imagesToDelete);
-          
-          if (deleteError) throw deleteError;
-        }
-      }
+      setProjects(prevProjects => 
+        prevProjects.filter(p => p.id !== projectId)
+      );
       
-      // Refresh projects after update
-      await fetchProjects();
-      
-      toast({
-        title: "Project updated",
-        description: "Your project has been updated successfully."
-      });
+      toast.success('Project deleted successfully!');
     } catch (error: any) {
-      console.error('Error updating project:', error);
-      toast({
-        title: "Error updating project",
-        description: error.message || "An error occurred while updating the project",
-        variant: "destructive"
-      });
+      console.error('Error deleting project:', error);
+      toast.error(`Failed to delete project: ${error.message}`);
     }
   };
+
+  if (isLoading) {
+    return (
+      <section id="projects" className="section-padding">
+        <div className="container mx-auto">
+          <SectionTitle 
+            title="Featured Projects" 
+            subtitle="A showcase of my recent work and creative solutions"
+          />
+          <div className="text-center py-8">Loading projects...</div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="projects" className="section-padding">
       <div className="container mx-auto">
-        <SectionTitle 
-          title="My Projects" 
-          subtitle="A collection of my recent design and development work"
-        />
-        
-        <div className="flex flex-wrap justify-between mb-8">
-          <div className="flex justify-center mb-4">
-            <Button 
-              onClick={handleOpenCertificates}
-              className="bg-accent hover:bg-accent/90 text-white gap-2 px-6 py-3 rounded-md"
-            >
-              <ExternalLink size={20} />
-              View Certificates & Awards
-            </Button>
-          </div>
-          
+        <div className="flex justify-between items-end mb-12">
+          <SectionTitle 
+            title="Featured Projects" 
+            subtitle="A showcase of my recent work and creative solutions"
+          />
           {isAdmin && (
-            <div className="flex gap-2 mb-4">
-              <Button
-                onClick={toggleEdit}
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => setIsEditing(!isEditing)}
                 variant={isEditing ? "default" : "outline"}
-                className="gap-2"
               >
-                <Pencil size={16} />
-                {isEditing ? "Done" : "Edit Projects"}
+                {isEditing ? "Exit Edit Mode" : "Edit Projects"}
               </Button>
-              
               {isEditing && (
-                <Button
-                  onClick={handleAddProject}
-                  variant="outline"
-                  className="gap-2"
-                >
-                  <Plus size={16} />
+                <Button onClick={addProject}>
                   Add Project
                 </Button>
               )}
@@ -240,40 +190,31 @@ const ProjectsSection = () => {
           )}
         </div>
         
-        <div className="flex flex-wrap justify-center gap-3 mb-10">
-          {categories.map(category => (
-            <Button
-              key={category}
-              variant={activeCategory === category ? "default" : "outline"}
-              onClick={() => setActiveCategory(category)}
-              className={`${activeCategory === category ? 'bg-accent text-accent-foreground' : ''}`}
-            >
-              {category}
-            </Button>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {projects.map((project) => (
+            isEditing && isAdmin ? (
+              <EditableProjectCard
+                key={project.id}
+                project={project}
+                onUpdate={updateProject}
+                onDelete={() => deleteProject(project.id)}
+              />
+            ) : (
+              <ProjectCard key={project.id} project={project} />
+            )
           ))}
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {isLoading ? (
-            // Loading placeholders
-            Array(3).fill(0).map((_, index) => (
-              <div key={index} className="animate-pulse h-96 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
-            ))
-          ) : (
-            filteredProjects.map(project => (
-              <div key={project.id} className="animate-fade-in">
-                {isEditing && isAdmin ? (
-                  <EditableProjectCard 
-                    project={project} 
-                    onUpdate={updateProject}
-                  />
-                ) : (
-                  <ProjectCard project={project} />
-                )}
-              </div>
-            ))
-          )}
-        </div>
+        {projects.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No projects to display yet.</p>
+            {isAdmin && (
+              <Button onClick={() => setIsEditing(true)} className="mt-4">
+                Add Your First Project
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -36,6 +36,41 @@ export type Database = {
         }
         Relationships: []
       }
+      photo: {
+        Row: {
+          created_at: string | null
+          id: string
+          photo: string
+          photo_type: string | null
+          project_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          photo: string
+          photo_type?: string | null
+          project_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          photo?: string
+          photo_type?: string | null
+          project_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_images_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -57,35 +92,6 @@ export type Database = {
         }
         Relationships: []
       }
-      project_images: {
-        Row: {
-          created_at: string | null
-          id: string
-          image_url: string
-          project_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          image_url: string
-          project_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          image_url?: string
-          project_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "project_images_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       projects: {
         Row: {
           category: string | null
@@ -105,7 +111,7 @@ export type Database = {
           id?: string
           image: string
           live_url?: string | null
-          tags?: string[]
+          tags: string[]
           title: string
           updated_at?: string | null
         }
