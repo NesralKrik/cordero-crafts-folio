@@ -3,9 +3,9 @@ import React from 'react';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Mail, Loader2, Lock } from 'lucide-react';
+import { Mail, Loader2, Key } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useAdminLoginForm, AdminLoginFormValues } from '@/hooks/useAdminLoginForm';
+import { useAdminLoginForm, AdminLoginFormValues, ADMIN_KEY, ADMIN_EMAIL } from '@/hooks/useAdminLoginForm';
 
 interface AdminLoginFormProps {
   onSubmit: (values: AdminLoginFormValues) => Promise<void>;
@@ -34,8 +34,9 @@ const AdminLoginForm: React.FC<AdminLoginFormProps> = ({
                 <FormControl>
                   <Input
                     placeholder="Admin email"
-                    type="email"
                     {...field}
+                    value={ADMIN_EMAIL}
+                    readOnly
                     className="pl-10"
                   />
                 </FormControl>
@@ -47,19 +48,19 @@ const AdminLoginForm: React.FC<AdminLoginFormProps> = ({
         />
         <FormField
           control={form.control}
-          name="password"
+          name="adminKey"
           render={({ field }) => (
             <FormItem>
               <div className="relative">
                 <FormControl>
                   <Input
-                    placeholder="Password"
+                    placeholder="Admin Key"
                     type="password"
                     {...field}
                     className="pl-10"
                   />
                 </FormControl>
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Key className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               </div>
               <FormMessage />
             </FormItem>
@@ -74,10 +75,16 @@ const AdminLoginForm: React.FC<AdminLoginFormProps> = ({
         <Button 
           type="submit" 
           className="w-full" 
-          disabled={isSubmitting || isLoading || !form.formState.isValid}
+          disabled={
+            isSubmitting || 
+            isLoading || 
+            form.formState.isSubmitting || 
+            !form.formState.isValid ||
+            form.getValues('adminKey') !== ADMIN_KEY
+          }
         >
           {(isSubmitting || isLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Sign In as Admin
+          Continue with Email
         </Button>
       </form>
     </Form>

@@ -7,19 +7,16 @@ import { Button } from '@/components/ui/button';
 import UserLoginForm from '@/components/auth/UserLoginForm';
 import AdminLoginForm from '@/components/auth/AdminLoginForm';
 import { UserLoginFormValues } from '@/hooks/useUserLoginForm';
-import { AdminLoginFormValues } from '@/hooks/useAdminLoginForm';
+import { AdminLoginFormValues, ADMIN_EMAIL, ADMIN_KEY } from '@/hooks/useAdminLoginForm';
 import LoadingScreen from '@/components/shared/LoadingScreen';
-import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
 
 const Auth: React.FC = () => {
-  const { user, isLoading } = useAuth();
+  const { signIn, user, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [adminLoginError, setAdminLoginError] = useState<string | null>(null);
-  const { toast } = useToast();
 
   // Get the intended destination from location state, or default to '/'
   const from = location.state?.from?.pathname || '/';
@@ -44,30 +41,9 @@ const Auth: React.FC = () => {
   const onUserSubmit = async (values: UserLoginFormValues) => {
     setIsSubmitting(true);
     try {
-      const siteUrl = window.location.origin;
-      
-      const { error } = await supabase.auth.signInWithOtp({
-        email: values.email,
-        options: {
-          emailRedirectTo: siteUrl,
-        }
-      });
-      
-      if (error) {
-        throw error;
-      }
-      
-      toast({
-        title: "Check your email",
-        description: "We've sent you a magic link to sign in.",
-      });
+      await signIn(values.email);
     } catch (error: any) {
       console.error("Login error:", error);
-      toast({
-        title: "Error",
-        description: error.message || "Failed to sign in. Please try again.",
-        variant: "destructive",
-      });
     } finally {
       setIsSubmitting(false);
     }
@@ -75,37 +51,20 @@ const Auth: React.FC = () => {
 
   const onAdminSubmit = async (values: AdminLoginFormValues) => {
     setIsSubmitting(true);
-    setAdminLoginError(null);
-    
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
-      });
-      
-      if (error) {
-        throw error;
+      // Additional validation just to be sure
+      if (values.email !== ADMIN_EMAIL) {
+        setAdminLoginError("Invalid admin email");
+        return;
       }
       
-      // Verify the user has admin role
-      if (data.user) {
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', data.user.id)
-          .single();
-        
-        if (profileError || !profile || profile.role !== 'admin') {
-          await supabase.auth.signOut();
-          setAdminLoginError("Access denied. Admin privileges required.");
-          return;
-        }
-        
-        toast({
-          title: "Welcome back, Admin",
-          description: "You have been signed in successfully.",
-        });
+      if (values.adminKey !== ADMIN_KEY) {
+        setAdminLoginError("Invalid admin key");
+        return;
       }
+      
+      // If both validations pass, proceed with sign-in
+      await signIn(values.email);
     } catch (error: any) {
       console.error("Admin login error:", error);
       setAdminLoginError(error.message || "Failed to login as admin");

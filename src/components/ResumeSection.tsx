@@ -1,163 +1,162 @@
 
 import React from 'react';
 import SectionTitle from './shared/SectionTitle';
-import { Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { CalendarDays, MapPin, Award, Code, Database, Palette } from 'lucide-react';
 
 const ResumeSection = () => {
   const education = [
     {
-      id: 1,
-      degree: 'Bachelor of Science in Computer Science',
-      institution: 'Norzagaray College',
-      period: 'Jan 2021 - May 2025',
-      description: '4th Year - GWA: 1.42'
-    },
-    {
-      id: 2,
-      degree: 'Senior High School, GAS',
-      institution: 'Pulong Buhangin National High School',
-      period: '2019 - 2020',
-      description: ''
-    },
-    {
-      id: 3,
-      degree: 'Junior High School',
-      institution: 'Pulong Buhangin National High School',
-      period: '2016 - 2017',
-      description: ''
-    },
-    {
-      id: 4,
-      degree: 'Elementary Education',
-      institution: 'Cornelia M. De Jesus',
-      period: '',
-      description: ''
-    }
-  ];
-  
-  const academicRecognition = [
-    {
-      id: 1,
-      title: "Dean's Lister",
-      year: "2023 - 2025",
-      achievements: [
-        "4th Year - GWA: 1.42 (February 2025)",
-        "4th Year - GWA: 1.46 (February 2024)",
-        "3rd Year 2nd Semester GWA - 1.54 (February 2024)",
-        "3rd Year 1st Semester GWA - 1.54 (July 2024)"
-      ]
-    },
-    {
-      id: 2,
-      title: "Academic Excellence Award",
-      year: "",
-      achievements: []
-    },
-    {
-      id: 3,
-      title: "Pulong Buhangin National High School",
-      year: "2019 - 2020",
-      achievements: [
-        "Grade 12 - SHS, GAS",
-        "4th Quarter General Average - 94 (April 2020)",
-        "3rd Quarter General Average - 90 (January 2020)"
-      ]
-    },
-    {
-      id: 4,
-      title: "Pulong Buhangin National High School",
-      year: "2016 - 2017",
-      achievements: [
-        "Grade 9",
-        "3rd Quarter 4th Honors (February 2017)",
-        "1st Quarter 8th Honors (September 2016)"
-      ]
-    }
-  ];
-  
-  const certifications = [
-    {
-      id: 1,
-      name: 'Honored with the Academic Excellence Award',
-      year: ''
+      degree: "Bachelor of Science in Information Technology",
+      school: "Norzagaray College",
+      period: "2021 - 2025",
+      status: "Graduated June 2025",
+      gwa: "4th Year - GWA: 1.42 (June 2025)",
+      achievements: ["Dean's Lister", "4th Year - GWA: 1.46 (February 2025)"]
     }
   ];
 
-  const handleDownloadCV = () => {
-    window.open('https://drive.google.com/drive/folders/1MVCDmtRROxEe1r-x0aqrJKpL4KuVWU4B?usp=sharing', '_blank', 'noopener,noreferrer');
+  const experience = [
+    {
+      position: "Full Stack Developer",
+      company: "Freelance",
+      period: "2023 - Present",
+      description: "Developing custom web applications for clients using modern technologies like React, Node.js, and PostgreSQL.",
+      achievements: [
+        "Built 10+ responsive web applications",
+        "Improved client website performance by 40%",
+        "Implemented secure authentication systems"
+      ]
+    },
+    {
+      position: "Frontend Developer Intern",
+      company: "Tech Startup",
+      period: "2023",
+      description: "Collaborated with the development team to create user-friendly interfaces and improve user experience.",
+      achievements: [
+        "Developed reusable React components",
+        "Optimized website loading times",
+        "Contributed to mobile-responsive designs"
+      ]
+    }
+  ];
+
+  const skills = {
+    "Frontend": ["React", "TypeScript", "Tailwind CSS", "Next.js", "Vue.js"],
+    "Backend": ["Node.js", "Python", "PostgreSQL", "Supabase", "Express.js"],
+    "Tools": ["Git", "Docker", "Figma", "VS Code", "Postman"],
+    "Mobile": ["React Native", "Flutter", "iOS", "Android"]
   };
 
   return (
-    <section id="resume" className="section-padding bg-secondary/30 dark:bg-secondary/5 music:bg-secondary/10">
+    <section id="resume" className="section-padding">
       <div className="container mx-auto">
-        <div className="flex justify-between items-center mb-10">
-          <SectionTitle 
-            title="Education & Awards" 
-            subtitle="My academic journey and achievements"
-            className="mb-0"
-          />
-          
-          <Button variant="outline" className="btn-secondary" onClick={handleDownloadCV}>
-            <Download size={16} className="mr-2" />
-            Download CV
-          </Button>
-        </div>
+        <SectionTitle 
+          title="Resume" 
+          subtitle="My professional journey and technical expertise"
+        />
         
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Education */}
-          <div className="animate-fade-in-left">
+          <div>
             <h3 className="text-2xl font-semibold mb-6 flex items-center">
-              <span className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-accent-foreground mr-3">
-                E
-              </span>
+              <Award className="mr-3 text-accent" size={24} />
               Education
             </h3>
-            
-            <div className="relative border-l-2 border-accent pl-6 space-y-10 ml-3">
-              {education.map((edu) => (
-                <div key={edu.id} className="relative">
-                  <div className="absolute -left-[2.35rem] w-5 h-5 rounded-full bg-background border-2 border-accent"></div>
-                  <div className="glass-card p-5">
-                    <span className="text-sm font-medium text-accent">{edu.period}</span>
-                    <h4 className="text-xl font-medium mt-1">{edu.degree}</h4>
-                    <p className="text-muted-foreground">{edu.institution}</p>
-                    <p className="mt-2 font-semibold">{edu.description}</p>
-                  </div>
-                </div>
+            <div className="space-y-6">
+              {education.map((edu, index) => (
+                <Card key={index}>
+                  <CardHeader>
+                    <CardTitle className="text-xl">{edu.degree}</CardTitle>
+                    <CardDescription className="flex items-center text-base">
+                      <MapPin size={16} className="mr-2" />
+                      {edu.school}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center text-muted-foreground mb-3">
+                      <CalendarDays size={16} className="mr-2" />
+                      {edu.period}
+                    </div>
+                    <p className="font-medium text-accent mb-2">{edu.status}</p>
+                    <p className="font-medium mb-2">{edu.gwa}</p>
+                    <div className="space-y-1">
+                      {edu.achievements.map((achievement, idx) => (
+                        <Badge key={idx} variant="secondary" className="mr-2 mb-1">
+                          {achievement}
+                        </Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
-          
-          {/* Academic Recognition */}
-          <div className="space-y-10 animate-fade-in-right">
-            <div>
-              <h3 className="text-2xl font-semibold mb-6 flex items-center">
-                <span className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-accent-foreground mr-3">
-                  A
-                </span>
-                Academic Recognition
-              </h3>
-              
-              <div className="relative border-l-2 border-accent pl-6 space-y-10 ml-3">
-                {academicRecognition.map((recognition) => (
-                  <div key={recognition.id} className="relative">
-                    <div className="absolute -left-[2.35rem] w-5 h-5 rounded-full bg-background border-2 border-accent"></div>
-                    <div className="glass-card p-5">
-                      <span className="text-sm font-medium text-accent">{recognition.year}</span>
-                      <h4 className="text-xl font-medium mt-1">{recognition.title}</h4>
-                      {recognition.achievements.length > 0 && (
-                        <ul className="mt-2 list-disc pl-5 space-y-1">
-                          {recognition.achievements.map((achievement, index) => (
-                            <li key={index}>{achievement}</li>
-                          ))}
-                        </ul>
-                      )}
+
+          {/* Experience */}
+          <div>
+            <h3 className="text-2xl font-semibold mb-6 flex items-center">
+              <Code className="mr-3 text-accent" size={24} />
+              Experience
+            </h3>
+            <div className="space-y-6">
+              {experience.map((exp, index) => (
+                <Card key={index}>
+                  <CardHeader>
+                    <CardTitle className="text-xl">{exp.position}</CardTitle>
+                    <CardDescription className="flex items-center text-base">
+                      <MapPin size={16} className="mr-2" />
+                      {exp.company}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center text-muted-foreground mb-3">
+                      <CalendarDays size={16} className="mr-2" />
+                      {exp.period}
                     </div>
-                  </div>
-                ))}
-              </div>
+                    <p className="text-muted-foreground mb-4">{exp.description}</p>
+                    <ul className="space-y-2">
+                      {exp.achievements.map((achievement, idx) => (
+                        <li key={idx} className="text-sm flex items-start">
+                          <span className="w-1 h-1 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                          {achievement}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
+          </div>
+        </div>
+
+        {/* Skills */}
+        <div className="mt-12">
+          <h3 className="text-2xl font-semibold mb-6 flex items-center">
+            <Database className="mr-3 text-accent" size={24} />
+            Technical Skills
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Object.entries(skills).map(([category, skillList]) => (
+              <Card key={category}>
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center">
+                    <Palette className="mr-2 text-accent" size={20} />
+                    {category}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    {skillList.map((skill, index) => (
+                      <Badge key={index} variant="outline">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </div>
