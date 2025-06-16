@@ -4,7 +4,7 @@ import { Pencil, Loader2, Save, X } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -26,7 +26,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [showSaveButton, setShowSaveButton] = useState(false);
   const { theme } = useTheme();
-  const { toast } = useToast();
   const { isAdmin, user } = useAuth();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -74,10 +73,14 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     try {
       console.log('Saving photo URL to database:', photoUrl);
       
+      if (!user?.id) {
+        throw new Error('User not authenticated');
+      }
+      
       const { data: existingPhoto, error: fetchError } = await supabase
         .from('photo')
         .select('*')
-        .eq('user_id', user?.id)
+        .eq('user_id', user.id)
         .eq('photo_type', 'profile')
         .maybeSingle();
       
@@ -101,13 +104,13 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         console.log('Photo updated successfully:', data);
         return data;
       } else {
-        console.log('Creating new photo record for user:', user?.id);
+        console.log('Creating new photo record for user:', user.id);
         const { data, error } = await supabase
           .from('photo')
           .insert({
             photo: photoUrl,
             photo_type: 'profile',
-            user_id: user?.id
+            user_id: user.id
           })
           .select();
         
@@ -135,21 +138,15 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       const uploadedUrl = await uploadImageToSupabase(file);
       console.log('Upload completed, setting pending URL:', uploadedUrl);
       
+      // Show preview immediately
       setPendingImageUrl(uploadedUrl);
       setShowSaveButton(true);
       
-      toast({
-        title: "Image uploaded",
-        description: "Click Save to update your profile picture.",
-      });
+      toast.success("Image uploaded! Click Save to confirm the change.");
       
     } catch (error: any) {
       console.error('Error uploading profile picture:', error);
-      toast({
-        title: "Error uploading image",
-        description: error.message || "Failed to upload image. Please try again.",
-        variant: "destructive",
-      });
+      toast.error(`Error uploading image: ${error.message}`);
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -175,18 +172,11 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         onUpdate(pendingImageUrl);
       }
       
-      toast({
-        title: "Profile picture updated",
-        description: "Your profile picture has been updated successfully.",
-      });
+      toast.success("Profile picture updated successfully!");
       
     } catch (error: any) {
       console.error('Error saving profile picture:', error);
-      toast({
-        title: "Error saving profile picture",
-        description: error.message || "Failed to save profile picture. Please try again.",
-        variant: "destructive",
-      });
+      toast.error(`Error saving profile picture: ${error.message}`);
     } finally {
       setIsUploading(false);
     }
@@ -196,6 +186,7 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     console.log('Cancelling profile picture change');
     setPendingImageUrl(null);
     setShowSaveButton(false);
+    toast.info("Profile picture change cancelled.");
   };
 
   const displaySrc = pendingImageUrl || currentSrc;

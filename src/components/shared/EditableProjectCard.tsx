@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { ExternalLink, Plus, X, Upload, Trash } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 interface EditableProjectCardProps {
@@ -20,7 +20,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
   const [newTag, setNewTag] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -32,20 +31,12 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     
     // Validation
     if (!editedProject.title.trim()) {
-      toast({
-        title: "Validation Error",
-        description: "Project title is required.",
-        variant: "destructive"
-      });
+      toast.error("Project title is required.");
       return;
     }
     
-    if (!editedProject.image && (!editedProject.gallery || editedProject.gallery.length === 0)) {
-      toast({
-        title: "Validation Error", 
-        description: "At least one image is required.",
-        variant: "destructive"
-      });
+    if (!editedProject.image.trim()) {
+      toast.error("At least one image is required.");
       return;
     }
     
@@ -57,7 +48,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       category: editedProject.category || '',
       liveUrl: editedProject.liveUrl || '',
       tags: editedProject.tags || [],
-      image: editedProject.image || (editedProject.gallery && editedProject.gallery[0]) || '',
+      image: editedProject.image,
       gallery: editedProject.gallery || []
     };
     
@@ -121,10 +112,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     console.log('Files selected for upload:', files.length);
     setIsUploading(true);
     
-    toast({
-      title: "Uploading images...",
-      description: "Your images are being uploaded."
-    });
+    toast.info("Uploading images...");
     
     try {
       const uploadPromises = Array.from(files).map(file => {
@@ -149,17 +137,10 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       console.log('Updated project with new images:', updatedProject);
       setEditedProject(updatedProject);
       
-      toast({
-        title: "Images uploaded",
-        description: `Successfully uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`
-      });
+      toast.success(`Successfully uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`);
     } catch (error: any) {
       console.error('Upload failed:', error);
-      toast({
-        title: "Error uploading images",
-        description: error.message || "Failed to upload one or more images",
-        variant: "destructive"
-      });
+      toast.error(`Error uploading images: ${error.message}`);
     } finally {
       setIsUploading(false);
       // Reset the input so the same file can be uploaded again if needed
@@ -184,6 +165,14 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         ? (updatedGallery[0] || '') 
         : editedProject.image
     });
+  };
+
+  const handleSetAsMainImage = (imageUrl: string) => {
+    setEditedProject({
+      ...editedProject,
+      image: imageUrl
+    });
+    toast.success('Main image updated');
   };
 
   // Set the first gallery image as the main project image if one isn't set
@@ -215,14 +204,30 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
                       alt={`Project image ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     />
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-2 right-2"
-                      onClick={() => handleRemoveImage(index)}
-                    >
-                      <X size={16} />
-                    </Button>
+                    <div className="absolute top-2 right-2 flex gap-1">
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="h-6 w-6"
+                        onClick={() => handleSetAsMainImage(img)}
+                        title="Set as main image"
+                      >
+                        ⭐
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        className="h-6 w-6"
+                        onClick={() => handleRemoveImage(index)}
+                      >
+                        <X size={12} />
+                      </Button>
+                    </div>
+                    {editedProject.image === img && (
+                      <div className="absolute bottom-2 left-2 bg-accent text-white px-2 py-1 rounded text-xs">
+                        Main Image
+                      </div>
+                    )}
                   </div>
                 </CarouselItem>
               ))}
@@ -232,7 +237,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           </Carousel>
         ) : (
           <div className="w-full h-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-            <p className="text-muted-foreground">No images</p>
+            <p className="text-muted-foreground">No images uploaded yet</p>
           </div>
         )}
       </div>
@@ -327,7 +332,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             <Upload size={16} />
             {isUploading ? 'Uploading...' : 'Upload Images'}
           </Button>
-          <p className="text-xs text-muted-foreground">You can select multiple images at once</p>
+          <p className="text-xs text-muted-foreground">You can select multiple images. Click star to set main image.</p>
           <input
             ref={fileInputRef}
             type="file"

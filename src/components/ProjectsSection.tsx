@@ -56,6 +56,11 @@ const ProjectsSection = () => {
   }, []);
 
   const addProject = () => {
+    if (!isAdmin) {
+      toast.error('Only admins can add projects');
+      return;
+    }
+    
     console.log('Adding new project...');
     const newProject: Project = {
       id: `temp-${Date.now()}`,
@@ -63,19 +68,30 @@ const ProjectsSection = () => {
       description: 'Project description',
       image: '',
       tags: [],
-      category: '',
+      category: 'Web Development',
       liveUrl: '',
       gallery: []
     };
     setProjects([newProject, ...projects]);
+    toast.success('New project template added. Please edit and save it.');
   };
 
   const updateProject = async (updatedProject: Project) => {
+    if (!isAdmin) {
+      toast.error('Only admins can update projects');
+      return;
+    }
+
     try {
       console.log('Saving project:', updatedProject);
       
       if (!updatedProject.title.trim()) {
         toast.error('Project title is required');
+        return;
+      }
+
+      if (!updatedProject.image.trim()) {
+        toast.error('Project image is required');
         return;
       }
       
@@ -86,12 +102,12 @@ const ProjectsSection = () => {
         const { data, error } = await supabase
           .from('projects')
           .insert({
-            title: updatedProject.title,
-            description: updatedProject.description,
+            title: updatedProject.title.trim(),
+            description: updatedProject.description || '',
             image: updatedProject.image,
-            tags: updatedProject.tags,
-            category: updatedProject.category,
-            live_url: updatedProject.liveUrl
+            tags: updatedProject.tags || [],
+            category: updatedProject.category || '',
+            live_url: updatedProject.liveUrl || ''
           })
           .select()
           .single();
@@ -117,12 +133,12 @@ const ProjectsSection = () => {
         const { data, error } = await supabase
           .from('projects')
           .update({
-            title: updatedProject.title,
-            description: updatedProject.description,
+            title: updatedProject.title.trim(),
+            description: updatedProject.description || '',
             image: updatedProject.image,
-            tags: updatedProject.tags,
-            category: updatedProject.category,
-            live_url: updatedProject.liveUrl
+            tags: updatedProject.tags || [],
+            category: updatedProject.category || '',
+            live_url: updatedProject.liveUrl || ''
           })
           .eq('id', updatedProject.id)
           .select()
@@ -151,6 +167,11 @@ const ProjectsSection = () => {
   };
 
   const deleteProject = async (projectId: string) => {
+    if (!isAdmin) {
+      toast.error('Only admins can delete projects');
+      return;
+    }
+
     try {
       console.log('Deleting project:', projectId);
       
@@ -206,6 +227,11 @@ const ProjectsSection = () => {
                 onClick={() => {
                   console.log('Toggle editing mode. Current isEditing:', isEditing);
                   setIsEditing(!isEditing);
+                  if (isEditing) {
+                    toast.info('Exited edit mode');
+                  } else {
+                    toast.info('Entered edit mode');
+                  }
                 }}
                 variant={isEditing ? "default" : "outline"}
               >

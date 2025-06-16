@@ -49,6 +49,29 @@ const ContactSection = () => {
       }
       
       console.log('Feedback saved successfully:', data);
+      
+      // Try to send email notification
+      try {
+        const { data: emailData, error: emailError } = await supabase.functions.invoke('send-contact-email', {
+          body: {
+            name: name.trim(),
+            email: email.trim(),
+            subject: subject.trim(),
+            message: message.trim()
+          }
+        });
+        
+        if (emailError) {
+          console.error('Email sending error:', emailError);
+          // Don't throw here, just log - the message was still saved
+        } else {
+          console.log('Email sent successfully:', emailData);
+        }
+      } catch (emailError) {
+        console.error('Email function error:', emailError);
+        // Don't throw here, just log - the message was still saved
+      }
+      
       toast.success("Message sent successfully! I'll get back to you soon.");
       
       // Reset form
@@ -62,6 +85,20 @@ const ContactSection = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleHireMe = () => {
+    // Pre-fill the form with hire me message
+    setSubject('Hire Me - Project Inquiry');
+    setMessage('Hi Kirk,\n\nI would like to discuss a potential project with you. Please let me know your availability for a consultation.\n\nBest regards,');
+    
+    // Scroll to the form
+    const formElement = document.getElementById('contact-form');
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    toast.info('Form pre-filled with hire me message. Please complete your details.');
   };
 
   return (
@@ -108,17 +145,23 @@ const ContactSection = () => {
             </div>
             
             <div className="mt-8">
-              <h4 className="font-medium mb-4">Let's Connect</h4>
-              <p className="text-muted-foreground leading-relaxed">
+              <h4 className="font-medium mb-4">Ready to Start Your Project?</h4>
+              <p className="text-muted-foreground leading-relaxed mb-4">
                 I'm always interested in new opportunities and collaborations. 
                 Whether you have a project in mind or just want to say hello, 
                 feel free to reach out!
               </p>
+              <Button 
+                onClick={handleHireMe}
+                className="bg-accent hover:bg-accent/90"
+              >
+                Hire Me
+              </Button>
             </div>
           </div>
           
           <div>
-            <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-lg shadow-sm">
+            <form id="contact-form" onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-lg shadow-sm">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label htmlFor="contact-name" className="text-sm font-medium">
