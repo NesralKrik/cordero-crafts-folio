@@ -2,14 +2,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 type AuthContextType = {
   user: User | null;
   session: Session | null;
   isLoading: boolean;
   isAdmin: boolean;
-  signIn: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -25,104 +24,79 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      async (event, session) => {
+        console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
-        setIsLoading(false);
         
-        // Check if user is admin
+        // Check if user is admin using the database function
         if (session?.user) {
-          setTimeout(async () => {
-            const { data, error } = await supabase
-              .from('profiles')
-              .select('role')
-              .eq('id', session.user.id)
-              .single();
-              
-            if (data && data.role === 'admin') {
+          try {
+            const { data, error } = await supabase.rpc('is_current_user_admin');
+            if (!error && data === true) {
               setIsAdmin(true);
+              console.log('User verified as admin');
             } else {
               setIsAdmin(false);
+              console.log('User is not admin or error:', error);
             }
-            
-            if (error) {
-              console.error('Error fetching user role:', error);
-            }
-          }, 0);
+          } catch (error) {
+            console.error('Error checking admin status:', error);
+            setIsAdmin(false);
+          }
         } else {
           setIsAdmin(false);
         }
+        
+        setIsLoading(false);
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setIsLoading(false);
-      
-      // Check if user is admin
-      if (session?.user) {
-        setTimeout(async () => {
-          const { data, error } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', session.user.id)
-            .single();
-            
-          if (data && data.role === 'admin') {
-            setIsAdmin(true);
+    const getSession = async () => {
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error('Error getting session:', error);
+          return;
+        }
+        
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        // Check admin status for existing session
+        if (session?.user) {
+          try {
+            const { data, error } = await supabase.rpc('is_current_user_admin');
+            if (!error && data === true) {
+              setIsAdmin(true);
+            } else {
+              setIsAdmin(false);
+            }
+          } catch (error) {
+            console.error('Error checking admin status:', error);
+            setIsAdmin(false);
           }
-          
-          if (error) {
-            console.error('Error fetching user role:', error);
-          }
-        }, 0);
+        }
+      } catch (error) {
+        console.error('Error in getSession:', error);
+      } finally {
+        setIsLoading(false);
       }
-    });
+    };
+    
+    getSession();
 
     return () => {
       subscription.unsubscribe();
     };
   }, []);
 
-  const signIn = async (email: string) => {
-    try {
-      setIsLoading(true);
-      
-      // Use the deployed site URL for the redirect
-      const siteUrl = "https://cordero-crafts-folio.lovable.app";
-      
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: siteUrl,
-        }
-      });
-      
-      if (error) {
-        throw error;
-      }
-      
-      toast({
-        title: "Check your email",
-        description: "We've sent you a magic link to sign in.",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to sign in. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const signOut = async () => {
     try {
       setIsLoading(true);
       await supabase.auth.signOut();
+      setIsAdmin(false);
       toast({
         title: "Signed out successfully"
       });
@@ -143,7 +117,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       session, 
       isLoading, 
       isAdmin, 
-      signIn, 
       signOut 
     }}>
       {children}
