@@ -5,7 +5,6 @@ import { useTheme } from '@/hooks/useTheme';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
 
 interface EditableProfilePictureProps {
   src: string;
@@ -21,10 +20,9 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   onUpdate
 }) => {
   const [isUploading, setIsUploading] = useState(false);
-  const [currentSrc, setCurrentSrc] = useState(src);
   const { theme } = useTheme();
   const { toast } = useToast();
-  const { isAdmin, user } = useAuth();
+  const { isAdmin } = useAuth();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const handleEditClick = () => {
@@ -33,97 +31,35 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     }
   };
 
-  const uploadImageToSupabase = async (file: File) => {
-    try {
-      // Generate a unique filename
-      const filename = `profile-${Date.now()}-${file.name.replace(/\s/g, '_')}`;
-      
-      // Upload to Supabase Storage
-      const { data, error } = await supabase.storage
-        .from('profile-pictures')
-        .upload(filename, file);
-      
-      if (error) throw error;
-      
-      // Get the public URL
-      const { data: publicUrlData } = supabase.storage
-        .from('profile-pictures')
-        .getPublicUrl(data.path);
-        
-      return publicUrlData.publicUrl;
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      throw error;
-    }
-  };
-
-  const saveToPhotoTable = async (photoUrl: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('photo')
-        .insert({
-          photo: photoUrl,
-          photo_type: 'profile',
-          user_id: user?.id
-        })
-        .select();
-      
-      if (error) throw error;
-      
-      console.log('Photo saved to database:', data);
-      return data;
-    } catch (error) {
-      console.error('Error saving photo to database:', error);
-      throw error;
-    }
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // Here you would implement the upload logic
+    // For now, we'll just mock it
     setIsUploading(true);
     
-    try {
-      console.log('Starting profile picture upload...');
-      
-      // Upload image to Supabase storage
-      const uploadedUrl = await uploadImageToSupabase(file);
-      console.log('Image uploaded successfully:', uploadedUrl);
-      
-      // Save to photo table
-      await saveToPhotoTable(uploadedUrl);
-      console.log('Photo data saved to database');
-      
-      // Update the current image
-      setCurrentSrc(uploadedUrl);
-      
-      // Call onUpdate if provided
-      if (onUpdate) {
-        onUpdate(uploadedUrl);
-      }
-      
+    // Mock upload delay
+    setTimeout(() => {
+      setIsUploading(false);
+      // Mock success
       toast({
         title: "Profile picture updated",
         description: "Your profile picture has been updated successfully.",
       });
       
-    } catch (error: any) {
-      console.error('Error updating profile picture:', error);
-      toast({
-        title: "Error updating profile picture",
-        description: error.message || "Failed to update profile picture. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsUploading(false);
-    }
+      // Call onUpdate if provided
+      if (onUpdate) {
+        // In a real implementation, this would be the URL from your storage
+        onUpdate(URL.createObjectURL(file));
+      }
+    }, 1500);
   };
 
   return (
     <div className="relative">
       <Avatar className={`${size} ${theme === 'dark' ? 'border border-slate-700' : ''}`}>
-        <AvatarImage src={currentSrc} alt={alt} className="object-cover" />
+        <AvatarImage src={src} alt={alt} className="object-cover" />
         <AvatarFallback>{alt.charAt(0)}</AvatarFallback>
       </Avatar>
       
