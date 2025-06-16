@@ -6,20 +6,20 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { ExternalLink, Plus, X, Upload, Trash } from 'lucide-react';
-import { toast } from 'sonner';
+import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
 interface EditableProjectCardProps {
   project: Project;
   onUpdate: (project: Project) => void;
-  onDelete?: () => void;
 }
 
-const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate, onDelete }) => {
+const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate }) => {
   const [editedProject, setEditedProject] = useState<Project>({ ...project });
   const [newTag, setNewTag] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -27,33 +27,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
   };
 
   const handleSave = () => {
-    console.log('Attempting to save project:', editedProject);
-    
-    // Validation
-    if (!editedProject.title.trim()) {
-      toast.error("Project title is required.");
-      return;
-    }
-    
-    if (!editedProject.image.trim()) {
-      toast.error("At least one image is required.");
-      return;
-    }
-    
-    // Ensure all required fields are present
-    const projectToSave = {
-      ...editedProject,
-      title: editedProject.title.trim(),
-      description: editedProject.description || '',
-      category: editedProject.category || '',
-      liveUrl: editedProject.liveUrl || '',
-      tags: editedProject.tags || [],
-      image: editedProject.image,
-      gallery: editedProject.gallery || []
-    };
-    
-    console.log('Saving project with final data:', projectToSave);
-    onUpdate(projectToSave);
+    onUpdate(editedProject);
   };
 
   const handleAddTag = () => {
@@ -79,25 +53,21 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
 
   const uploadImageToSupabase = async (file: File) => {
     try {
-      console.log('Uploading file to Supabase:', file.name);
-      const filename = `project-${Date.now()}-${file.name.replace(/\s/g, '_')}`;
+      // Generate a unique filename
+      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
+      // Upload to Supabase Storage
       const { data, error } = await supabase.storage
-        .from('profile-pictures')
+        .from('project-images')
         .upload(filename, file);
       
-      if (error) {
-        console.error('Supabase upload error:', error);
-        throw error;
-      }
+      if (error) throw error;
       
-      console.log('Upload successful:', data);
-      
+      // Get the public URL
       const { data: publicUrlData } = supabase.storage
-        .from('profile-pictures')
+        .from('project-images')
         .getPublicUrl(data.path);
         
-      console.log('Public URL generated:', publicUrlData.publicUrl);
       return publicUrlData.publicUrl;
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -109,38 +79,35 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     const files = e.target.files;
     if (!files || files.length === 0) return;
     
-    console.log('Files selected for upload:', files.length);
     setIsUploading(true);
-    
-    toast.info("Uploading images...");
+    toast({
+      title: "Uploading images...",
+      description: "Your images are being uploaded."
+    });
     
     try {
-      const uploadPromises = Array.from(files).map(file => {
-        console.log('Starting upload for:', file.name);
-        return uploadImageToSupabase(file);
-      });
-      
+      const uploadPromises = Array.from(files).map(file => uploadImageToSupabase(file));
       const uploadedUrls = await Promise.all(uploadPromises);
-      console.log('All uploads completed:', uploadedUrls);
       
       // Update gallery with new images
-      const currentGallery = editedProject.gallery || [];
-      const updatedGallery = [...currentGallery, ...uploadedUrls];
-      
-      const updatedProject = {
+      setEditedProject({
         ...editedProject,
-        gallery: updatedGallery,
-        // Set the first image as the main image if not set
-        image: editedProject.image || updatedGallery[0] || ''
-      };
+        gallery: [
+          ...(editedProject.gallery || []),
+          ...uploadedUrls
+        ]
+      });
       
-      console.log('Updated project with new images:', updatedProject);
-      setEditedProject(updatedProject);
-      
-      toast.success(`Successfully uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`);
+      toast({
+        title: "Images uploaded",
+        description: `Successfully uploaded ${files.length} image${files.length > 1 ? 's' : ''}.`
+      });
     } catch (error: any) {
-      console.error('Upload failed:', error);
-      toast.error(`Error uploading images: ${error.message}`);
+      toast({
+        title: "Error uploading images",
+        description: error.message || "Failed to upload one or more images",
+        variant: "destructive"
+      });
     } finally {
       setIsUploading(false);
       // Reset the input so the same file can be uploaded again if needed
@@ -154,25 +121,12 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     if (!editedProject.gallery) return;
     
     const updatedGallery = [...editedProject.gallery];
-    const removedImage = updatedGallery[index];
     updatedGallery.splice(index, 1);
     
     setEditedProject({
       ...editedProject,
-      gallery: updatedGallery,
-      // Update main image if we removed it
-      image: editedProject.image === removedImage 
-        ? (updatedGallery[0] || '') 
-        : editedProject.image
+      gallery: updatedGallery
     });
-  };
-
-  const handleSetAsMainImage = (imageUrl: string) => {
-    setEditedProject({
-      ...editedProject,
-      image: imageUrl
-    });
-    toast.success('Main image updated');
   };
 
   // Set the first gallery image as the main project image if one isn't set
@@ -204,30 +158,14 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
                       alt={`Project image ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     />
-                    <div className="absolute top-2 right-2 flex gap-1">
-                      <Button
-                        variant="secondary"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => handleSetAsMainImage(img)}
-                        title="Set as main image"
-                      >
-                        ⭐
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => handleRemoveImage(index)}
-                      >
-                        <X size={12} />
-                      </Button>
-                    </div>
-                    {editedProject.image === img && (
-                      <div className="absolute bottom-2 left-2 bg-accent text-white px-2 py-1 rounded text-xs">
-                        Main Image
-                      </div>
-                    )}
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-2 right-2"
+                      onClick={() => handleRemoveImage(index)}
+                    >
+                      <X size={16} />
+                    </Button>
                   </div>
                 </CarouselItem>
               ))}
@@ -237,21 +175,19 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           </Carousel>
         ) : (
           <div className="w-full h-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-            <p className="text-muted-foreground">No images uploaded yet</p>
+            <p className="text-muted-foreground">No images</p>
           </div>
         )}
       </div>
       
       <div className="p-6 space-y-4">
         <div className="space-y-2">
-          <label htmlFor="title" className="text-sm font-medium">Title *</label>
+          <label htmlFor="title" className="text-sm font-medium">Title</label>
           <Input
             id="title"
             name="title"
             value={editedProject.title}
             onChange={handleChange}
-            placeholder="Enter project title"
-            required
           />
         </div>
         
@@ -262,7 +198,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="description"
             value={editedProject.description || ''}
             onChange={handleChange}
-            placeholder="Describe your project"
             rows={4}
           />
         </div>
@@ -274,7 +209,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="category"
             value={editedProject.category || ''}
             onChange={handleChange}
-            placeholder="e.g., Web Development, Mobile App"
           />
         </div>
         
@@ -312,7 +246,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
               placeholder="Add tag"
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
+              onKeyDown={(e) => e.key === 'Enter' && handleAddTag()}
             />
             <Button type="button" onClick={handleAddTag} size="sm">
               <Plus size={16} />
@@ -321,7 +255,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         </div>
         
         <div className="space-y-2">
-          <label className="text-sm font-medium">Images *</label>
+          <label className="text-sm font-medium">Images</label>
           <Button
             type="button"
             variant="outline"
@@ -332,7 +266,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             <Upload size={16} />
             {isUploading ? 'Uploading...' : 'Upload Images'}
           </Button>
-          <p className="text-xs text-muted-foreground">You can select multiple images. Click star to set main image.</p>
+          <p className="text-xs text-muted-foreground">You can select multiple images at once</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -343,25 +277,13 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           />
         </div>
         
-        <div className="flex gap-2">
-          <Button
-            className="flex-1 bg-accent hover:bg-accent/90"
-            onClick={handleSave}
-            disabled={isUploading}
-          >
-            Save Changes
-          </Button>
-          {onDelete && (
-            <Button
-              variant="destructive"
-              size="icon"
-              onClick={onDelete}
-              disabled={isUploading}
-            >
-              <Trash size={16} />
-            </Button>
-          )}
-        </div>
+        <Button
+          className="w-full bg-accent hover:bg-accent/90"
+          onClick={handleSave}
+          disabled={isUploading}
+        >
+          Save Changes
+        </Button>
       </div>
     </div>
   );
