@@ -4,29 +4,29 @@ import { Pencil, Loader2 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface EditableProfilePictureProps {
   src: string;
   alt: string;
   size?: string;
   onUpdate?: (url: string) => void;
-  editable?: boolean;
 }
 
 const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   src,
   alt,
   size = "h-32 w-32",
-  onUpdate,
-  editable = false
+  onUpdate
 }) => {
   const [isUploading, setIsUploading] = useState(false);
   const { theme } = useTheme();
   const { toast } = useToast();
+  const { isAdmin } = useAuth();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const handleEditClick = () => {
-    if (editable) {
+    if (isAdmin) {
       fileInputRef.current?.click();
     }
   };
@@ -63,7 +63,7 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         <AvatarFallback>{alt.charAt(0)}</AvatarFallback>
       </Avatar>
       
-      {editable && (
+      {isAdmin && (
         <button
           onClick={handleEditClick}
           disabled={isUploading}
