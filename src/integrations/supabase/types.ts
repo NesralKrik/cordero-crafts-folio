@@ -36,6 +36,27 @@ export type Database = {
         }
         Relationships: []
       }
+      photo: {
+        Row: {
+          created_at: string | null
+          id: string
+          photo: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          photo: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          photo?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -78,7 +99,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "project_images_project_id_fkey"
+            foreignKeyName: "project_images_project_id_fkey1"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -105,7 +126,7 @@ export type Database = {
           id?: string
           image: string
           live_url?: string | null
-          tags?: string[]
+          tags: string[]
           title: string
           updated_at?: string | null
         }
@@ -154,7 +175,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_role: {
+        Args: { user_id: string }
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
+      is_current_user_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       user_role: "admin" | "viewer"

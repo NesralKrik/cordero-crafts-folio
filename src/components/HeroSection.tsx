@@ -1,14 +1,24 @@
-
 import React from 'react';
 import TypingEffect from './shared/TypingEffect';
 import { Button } from '@/components/ui/button';
 import { ArrowDown } from 'lucide-react';
 import EditableProfilePicture from './shared/EditableProfilePicture';
+import { useProfilePicture } from '@/hooks/useProfilePicture';
 
 const HeroSection = () => {
+  const { profilePicture, updateProfilePicture } = useProfilePicture();
+
   return (
-    <section id="home" className="min-h-screen flex items-center pt-16 pb-0 px-4">
-      <div className="container mx-auto">
+    <section id="home" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 dark:from-primary/5 dark:to-secondary/5">
+      <div className="container mx-auto px-4 text-center">
+        <div className="mb-8 flex justify-center">
+          <EditableProfilePicture
+            src={profilePicture}
+            alt="Kirk Larsen I. Cordero"
+            size="h-40 w-40"
+            onUpdate={updateProfilePicture}
+          />
+        </div>
         <div className="flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="md:w-1/2 text-center md:text-left">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
