@@ -1,11 +1,10 @@
-
 import React, { useState } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
-import { Code, Palette, Smartphone, Upload, X } from 'lucide-react';
+import { Code, Palette, Monitor, Upload, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -23,9 +22,9 @@ const ServicesSection = () => {
       description: "Custom websites and web applications built with modern technologies and best practices."
     },
     {
-      icon: <Smartphone className="h-8 w-8" />,
-      title: "Mobile Development", 
-      description: "Native and cross-platform mobile applications for iOS and Android devices."
+      icon: <Monitor className="h-8 w-8" />,
+      title: "Software Development", 
+      description: "Full-Stack Development and Cross-Platform Solutions for diverse business needs."
     },
     {
       icon: <Palette className="h-8 w-8" />,
@@ -119,10 +118,12 @@ const ServicesSection = () => {
   return (
     <section id="services" className="section-padding">
       <div className="container mx-auto">
-        <SectionTitle 
-          title="Services Offered" 
-          subtitle="Professional solutions tailored to your specific needs"
-        />
+        <div className="text-center">
+          <SectionTitle 
+            title="Services Offered" 
+            subtitle="Professional solutions tailored to your specific needs"
+          />
+        </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           {services.map((service, index) => (

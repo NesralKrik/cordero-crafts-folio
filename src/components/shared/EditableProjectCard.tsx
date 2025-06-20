@@ -90,12 +90,16 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       const uploadedUrls = await Promise.all(uploadPromises);
       
       // Update gallery with new images
+      const updatedGallery = [
+        ...(editedProject.gallery || []),
+        ...uploadedUrls
+      ];
+      
       setEditedProject({
         ...editedProject,
-        gallery: [
-          ...(editedProject.gallery || []),
-          ...uploadedUrls
-        ]
+        gallery: updatedGallery,
+        // Set the first uploaded image as the main image if there's no main image
+        image: editedProject.image || uploadedUrls[0]
       });
       
       toast({
@@ -121,11 +125,19 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     if (!editedProject.gallery) return;
     
     const updatedGallery = [...editedProject.gallery];
+    const removedImage = updatedGallery[index];
     updatedGallery.splice(index, 1);
+    
+    // If the removed image was the main image, set a new main image
+    let newMainImage = editedProject.image;
+    if (editedProject.image === removedImage) {
+      newMainImage = updatedGallery.length > 0 ? updatedGallery[0] : '';
+    }
     
     setEditedProject({
       ...editedProject,
-      gallery: updatedGallery
+      gallery: updatedGallery,
+      image: newMainImage
     });
   };
 
@@ -276,6 +288,15 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             multiple
           />
         </div>
+        
+        {editedProject.liveUrl && (
+          <Button variant="outline" className="w-full" asChild>
+            <a href={editedProject.liveUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={16} className="mr-2" />
+              Live Demo
+            </a>
+          </Button>
+        )}
         
         <Button
           className="w-full bg-accent hover:bg-accent/90"
