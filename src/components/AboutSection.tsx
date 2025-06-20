@@ -1,9 +1,6 @@
 
-
 import React from 'react';
 import SectionTitle from './shared/SectionTitle';
-import { Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 const AboutSection = () => {
   return (
@@ -12,22 +9,13 @@ const AboutSection = () => {
         <SectionTitle title="About Me" />
         
         <div className="grid md:grid-cols-1 gap-12 items-center max-w-4xl mx-auto">
-          <div className="space-y-6 text-center">
+          <div className="space-y-6 text-left">
             <p className="text-lg">
-              Hello! My name is Kirk Larsen I. Cordero and I am a UI/UX Designer and Software Developer based in Philippines.
+              I am a passionate and resourceful Computer Science graduate with hands-on experience in system development, UI/UX design, and database integration. I've worked with modern tools such as Lovable AI, Supabase, Figma, and Canva to craft user-centric and efficient digital solutions. I apply structured SDLC practices, develop clear process flowcharts, and utilize Microsoft Office Suite and Power BI for effective data presentation and project documentation. With a solid foundation in HTML, CSS, JavaScript, and SQL, I understand the technical aspects of development and design.
             </p>
             <p className="text-lg">
-              I specialize in creating intuitive and visually appealing interfaces, as well as developing robust and scalable web applications.
+              This portfolio serves as a showcase of my work, reflecting my skills, growth, and the projects I've passionately worked on. I am eager to bring my creativity, problem-solving abilities, and enthusiasm into a dynamic professional setting, where I can continue to learn, contribute, and grow alongside innovative teams.
             </p>
-            <p className="text-lg">
-              With a passion for innovation and a keen eye for detail, I strive to deliver exceptional digital experiences that exceed client expectations.
-            </p>
-            <div>
-              <Button>
-                Download Resume
-                <Sparkles className="w-4 h-4 ml-2" />
-              </Button>
-            </div>
           </div>
         </div>
       </div>

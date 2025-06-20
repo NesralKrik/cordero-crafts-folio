@@ -27,7 +27,7 @@ const HeroSection = () => {
               />
             </div>
             <p className="text-muted-foreground mb-8 max-w-lg mx-auto md:mx-0">
-              I design and build exceptional digital experiences. Currently, I'm focused on creating accessible, human-centered products.
+              As a passionate Computer Science graduate, I create seamless digital experiences, blending intuitive design with robust back-end solutions. My work is driven by technical excellence and creative problem-solving, ensuring every project is efficient and impactful. Explore this portfolio to see how I build systems that evolve with user needs.
             </p>
             <div className="flex flex-wrap gap-4 justify-center md:justify-start">
               <Button className="px-6 py-6 text-lg" asChild>
