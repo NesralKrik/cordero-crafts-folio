@@ -1,5 +1,6 @@
+
 import React from 'react';
-import SectionTitle from './SectionTitle';
+import SectionTitle from './shared/SectionTitle';
 import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import EditableProfilePicture from './shared/EditableProfilePicture';
