@@ -78,13 +78,30 @@ export type Database = {
         }
         Relationships: []
       }
+      project_image: {
+        Row: {
+          created_at: string
+          id: number
+          image: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          image?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          image?: string | null
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           category: string | null
           created_at: string | null
           description: string | null
           id: string
-          image: string
           tags: string[]
           title: string
           updated_at: string | null
@@ -94,7 +111,6 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string
-          image: string
           tags: string[]
           title: string
           updated_at?: string | null
@@ -104,7 +120,6 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string
-          image?: string
           tags?: string[]
           title?: string
           updated_at?: string | null

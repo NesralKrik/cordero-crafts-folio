@@ -1,6 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
-import ProjectCard, { Project } from './shared/ProjectCard';
+import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
 import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
 import { ExternalLink, Plus, Pencil } from 'lucide-react';
@@ -29,17 +30,27 @@ const ProjectsSection = () => {
   const fetchProjects = async () => {
     setIsLoading(true);
     try {
-      const { data, error } = await supabase
+      // Fetch projects
+      const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
         .select('*');
 
-      if (error) {
-        throw error;
-      }
+      if (projectsError) throw projectsError;
 
-      if (data) {
-        setProjects(data);
-      }
+      // Fetch all project images
+      const { data: imagesData, error: imagesError } = await supabase
+        .from('project_image')
+        .select('*');
+
+      if (imagesError) throw imagesError;
+
+      // Combine projects with their images
+      const projectsWithImages = projectsData?.map(project => ({
+        ...project,
+        images: imagesData?.filter(img => img.project_id === project.id) || []
+      })) || [];
+
+      setProjects(projectsWithImages);
     } catch (error: any) {
       console.error('Error fetching projects:', error);
       toast({
@@ -63,7 +74,7 @@ const ProjectsSection = () => {
       id: 'new',
       title: 'New Project',
       description: 'Project description',
-      image: '',
+      images: [],
       tags: ['New'],
       category: 'Web App'
     };
@@ -80,36 +91,54 @@ const ProjectsSection = () => {
     try {
       let projectId = updatedProject.id;
       
-      // If it's a new project, insert into the database
+      // Handle project data (without images)
+      const projectData = {
+        title: updatedProject.title,
+        description: updatedProject.description,
+        tags: updatedProject.tags,
+        category: updatedProject.category,
+        ...(updatedProject.liveUrl && { live_url: updatedProject.liveUrl })
+      };
+      
       if (projectId === 'new') {
+        // Insert new project
         const { data, error } = await supabase
           .from('projects')
-          .insert({
-            title: updatedProject.title,
-            description: updatedProject.description,
-            image: updatedProject.image,
-            tags: updatedProject.tags,
-            category: updatedProject.category
-          })
+          .insert(projectData)
           .select('id')
           .single();
         
         if (error) throw error;
         projectId = data.id;
       } else {
-        // Otherwise update existing project
+        // Update existing project
         const { error } = await supabase
           .from('projects')
-          .update({
-            title: updatedProject.title,
-            description: updatedProject.description,
-            image: updatedProject.image,
-            tags: updatedProject.tags,
-            category: updatedProject.category
-          })
+          .update(projectData)
           .eq('id', projectId);
         
         if (error) throw error;
+      }
+      
+      // Handle images separately
+      if (updatedProject.images && updatedProject.images.length > 0) {
+        // Delete existing images for this project
+        await supabase
+          .from('project_image')
+          .delete()
+          .eq('project_id', projectId);
+        
+        // Insert new images
+        const imagesToInsert = updatedProject.images.map(img => ({
+          project_id: projectId,
+          image_url: img.image_url
+        }));
+        
+        const { error: imageError } = await supabase
+          .from('project_image')
+          .insert(imagesToInsert);
+        
+        if (imageError) throw imageError;
       }
       
       // Refresh projects after update

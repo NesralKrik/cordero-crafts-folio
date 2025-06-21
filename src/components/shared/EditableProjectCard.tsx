@@ -1,12 +1,13 @@
 
 import React, { useState, useRef } from 'react';
-import { Project } from './ProjectCard';
+import { Project, ProjectImage } from './ProjectCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, X, Upload } from 'lucide-react';
+import { Plus, X, Upload, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import ProjectImageCarousel from './ProjectImageCarousel';
 
 interface EditableProjectCardProps {
   project: Project;
@@ -52,17 +53,14 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
 
   const uploadImageToSupabase = async (file: File) => {
     try {
-      // Generate a unique filename
       const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
       
-      // Upload to Supabase Storage
       const { data, error } = await supabase.storage
         .from('project-images')
         .upload(filename, file);
       
       if (error) throw error;
       
-      // Get the public URL
       const { data: publicUrlData } = supabase.storage
         .from('project-images')
         .getPublicUrl(data.path);
@@ -78,58 +76,59 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     const files = e.target.files;
     if (!files || files.length === 0) return;
     
-    // Only take the first file since we're storing one image per project
-    const file = files[0];
-    
     setIsUploading(true);
     toast({
-      title: "Uploading image...",
-      description: "Your image is being uploaded."
+      title: "Uploading images...",
+      description: `Uploading ${files.length} image(s).`
     });
     
     try {
-      const uploadedUrl = await uploadImageToSupabase(file);
+      const uploadPromises = Array.from(files).map(file => uploadImageToSupabase(file));
+      const uploadedUrls = await Promise.all(uploadPromises);
+      
+      // Create new image objects
+      const newImages: ProjectImage[] = uploadedUrls.map((url, index) => ({
+        id: `temp-${Date.now()}-${index}`, // Temporary ID
+        project_id: editedProject.id,
+        image_url: url,
+        created_at: new Date().toISOString()
+      }));
       
       setEditedProject({
         ...editedProject,
-        image: uploadedUrl
+        images: [...(editedProject.images || []), ...newImages]
       });
       
       toast({
-        title: "Image uploaded",
-        description: "Successfully uploaded the project image."
+        title: "Images uploaded",
+        description: `Successfully uploaded ${files.length} image(s).`
       });
     } catch (error: any) {
       toast({
-        title: "Error uploading image",
-        description: error.message || "Failed to upload image",
+        title: "Error uploading images",
+        description: error.message || "Failed to upload images",
         variant: "destructive"
       });
     } finally {
       setIsUploading(false);
-      // Reset the input so the same file can be uploaded again if needed
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
     }
   };
 
+  const handleRemoveImage = (imageIndex: number) => {
+    const updatedImages = editedProject.images?.filter((_, index) => index !== imageIndex);
+    setEditedProject({
+      ...editedProject,
+      images: updatedImages
+    });
+  };
+
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48">
-        {editedProject.image ? (
-          <div className="h-full w-full flex items-center justify-center overflow-hidden relative">
-            <img 
-              src={editedProject.image} 
-              alt="Project" 
-              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-            />
-          </div>
-        ) : (
-          <div className="w-full h-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-            <p className="text-muted-foreground">No image</p>
-          </div>
-        )}
+        <ProjectImageCarousel images={editedProject.images || []} projectTitle={editedProject.title} />
       </div>
       
       <div className="p-6 space-y-4">
@@ -161,6 +160,17 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="category"
             value={editedProject.category || ''}
             onChange={handleChange}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="liveUrl" className="text-sm font-medium">Live URL</label>
+          <Input
+            id="liveUrl"
+            name="liveUrl"
+            value={editedProject.liveUrl || ''}
+            onChange={handleChange}
+            placeholder="https://..."
           />
         </div>
         
@@ -196,7 +206,26 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         </div>
         
         <div className="space-y-2">
-          <label className="text-sm font-medium">Project Image</label>
+          <label className="text-sm font-medium">Project Images</label>
+          {editedProject.images && editedProject.images.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {editedProject.images.map((image, index) => (
+                <div key={image.id} className="relative group">
+                  <img 
+                    src={image.image_url} 
+                    alt={`Project image ${index + 1}`}
+                    className="w-16 h-16 object-cover rounded border"
+                  />
+                  <button
+                    onClick={() => handleRemoveImage(index)}
+                    className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -205,12 +234,13 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             disabled={isUploading}
           >
             <Upload size={16} />
-            {isUploading ? 'Uploading...' : 'Upload Image'}
+            {isUploading ? 'Uploading...' : 'Upload Images (Multiple)'}
           </Button>
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
+            multiple
             onChange={handleFileChange}
             className="hidden"
           />
