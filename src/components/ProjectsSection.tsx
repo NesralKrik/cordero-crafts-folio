@@ -44,10 +44,11 @@ const ProjectsSection = () => {
 
       if (imagesError) throw imagesError;
 
-      // Combine projects with their images
+      // Combine projects with their images - Note: We need to match by some relation
+      // Since the current schema doesn't have project_id, we'll assume images are matched by project order or need to be linked differently
       const projectsWithImages = projectsData?.map(project => ({
         ...project,
-        images: imagesData?.filter(img => img.project_id === project.id) || []
+        images: imagesData || [] // For now, all images go to all projects - this needs proper relation
       })) || [];
 
       setProjects(projectsWithImages);
@@ -120,18 +121,12 @@ const ProjectsSection = () => {
         if (error) throw error;
       }
       
-      // Handle images separately
+      // Handle images separately - Note: The current schema doesn't support proper project-image relation
+      // This would need to be fixed with a proper foreign key relationship
       if (updatedProject.images && updatedProject.images.length > 0) {
-        // Delete existing images for this project
-        await supabase
-          .from('project_image')
-          .delete()
-          .eq('project_id', projectId);
-        
-        // Insert new images
+        // For now, just insert the images without project relation
         const imagesToInsert = updatedProject.images.map(img => ({
-          project_id: projectId,
-          image_url: img.image_url
+          image: img.image
         }));
         
         const { error: imageError } = await supabase

@@ -16,9 +16,8 @@ export interface Project {
 }
 
 export interface ProjectImage {
-  id: string;
-  project_id: string;
-  image_url: string;
+  id: number;
+  image: string;
   created_at: string;
 }
 

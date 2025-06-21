@@ -88,9 +88,8 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       
       // Create new image objects
       const newImages: ProjectImage[] = uploadedUrls.map((url, index) => ({
-        id: `temp-${Date.now()}-${index}`, // Temporary ID
-        project_id: editedProject.id,
-        image_url: url,
+        id: Date.now() + index, // Temporary ID
+        image: url,
         created_at: new Date().toISOString()
       }));
       
@@ -212,7 +211,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
               {editedProject.images.map((image, index) => (
                 <div key={image.id} className="relative group">
                   <img 
-                    src={image.image_url} 
+                    src={image.image} 
                     alt={`Project image ${index + 1}`}
                     className="w-16 h-16 object-cover rounded border"
                   />

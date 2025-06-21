@@ -30,7 +30,7 @@ const ProjectImageCarousel = ({ images, projectTitle }: ProjectImageCarouselProp
               onMouseLeave={() => setHoveredIndex(null)}
             >
               <img 
-                src={image.image_url} 
+                src={image.image} 
                 alt={`${projectTitle} - Image ${index + 1}`} 
                 className={`w-full h-full object-cover transition-transform duration-300 ${
                   hoveredIndex === index ? 'scale-110' : 'scale-100'
