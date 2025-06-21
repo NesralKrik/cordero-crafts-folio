@@ -46,10 +46,15 @@ const ProjectsSection = () => {
 
       // Combine projects with their images - Note: We need to match by some relation
       // Since the current schema doesn't have project_id, we'll assume images are matched by project order or need to be linked differently
-      const projectsWithImages = projectsData?.map(project => ({
-        ...project,
-        images: imagesData || [] // For now, all images go to all projects - this needs proper relation
-      })) || [];
+      const projectsWithImages = projectsData?.map(project => {
+        // Add liveUrl for QRLib project specifically
+        const projectWithUrl = {
+          ...project,
+          images: imagesData || [], // For now, all images go to all projects - this needs proper relation
+          liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/auth' : project.live_url
+        };
+        return projectWithUrl;
+      }) || [];
 
       setProjects(projectsWithImages);
     } catch (error: any) {
@@ -98,7 +103,7 @@ const ProjectsSection = () => {
         description: updatedProject.description,
         tags: updatedProject.tags,
         category: updatedProject.category,
-        ...(updatedProject.liveUrl && { live_url: updatedProject.liveUrl })
+        ...(updatedProject.liveUrl && updatedProject.title !== 'QRLib' && { live_url: updatedProject.liveUrl })
       };
       
       if (projectId === 'new') {
