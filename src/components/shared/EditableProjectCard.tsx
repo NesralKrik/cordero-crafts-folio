@@ -95,11 +95,15 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         ...uploadedUrls
       ];
       
+      // Set the first uploaded image as the main image if there's no main image or if it's empty
+      const newMainImage = (!editedProject.image || editedProject.image.trim() === '') 
+        ? uploadedUrls[0] 
+        : editedProject.image;
+      
       setEditedProject({
         ...editedProject,
         gallery: updatedGallery,
-        // Set the first uploaded image as the main image if there's no main image
-        image: editedProject.image || uploadedUrls[0]
+        image: newMainImage
       });
       
       toast({
@@ -141,20 +145,16 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     });
   };
 
-  // Set the first gallery image as the main project image if one isn't set
-  const updateMainImage = useCallback(() => {
-    if (!editedProject.image && editedProject.gallery && editedProject.gallery.length > 0) {
-      setEditedProject(prev => ({
-        ...prev,
-        image: prev.gallery![0]
-      }));
-    }
-  }, [editedProject.image, editedProject.gallery]);
-
-  // Set main image when gallery changes
-  React.useEffect(() => {
-    updateMainImage();
-  }, [updateMainImage]);
+  const handleSetAsMainImage = (imageUrl: string) => {
+    setEditedProject({
+      ...editedProject,
+      image: imageUrl
+    });
+    toast({
+      title: "Main image updated",
+      description: "This image is now set as the main project image."
+    });
+  };
 
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
@@ -170,14 +170,32 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
                       alt={`Project image ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     />
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-2 right-2"
-                      onClick={() => handleRemoveImage(index)}
-                    >
-                      <X size={16} />
-                    </Button>
+                    <div className="absolute top-2 right-2 flex gap-2">
+                      {editedProject.image !== img && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleSetAsMainImage(img)}
+                          className="text-xs"
+                        >
+                          Set Main
+                        </Button>
+                      )}
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        onClick={() => handleRemoveImage(index)}
+                      >
+                        <X size={16} />
+                      </Button>
+                    </div>
+                    {editedProject.image === img && (
+                      <div className="absolute top-2 left-2">
+                        <span className="bg-accent text-white px-2 py-1 text-xs rounded">
+                          Main Image
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </CarouselItem>
               ))}
@@ -278,7 +296,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             <Upload size={16} />
             {isUploading ? 'Uploading...' : 'Upload Images'}
           </Button>
-          <p className="text-xs text-muted-foreground">You can select multiple images at once</p>
+          <p className="text-xs text-muted-foreground">You can select multiple images at once. The first image will be set as the main image.</p>
           <input
             ref={fileInputRef}
             type="file"
