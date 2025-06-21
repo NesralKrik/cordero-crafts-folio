@@ -38,30 +38,7 @@ const ProjectsSection = () => {
       }
 
       if (data) {
-        // For each project, fetch its gallery images
-        const projectsWithGallery = await Promise.all(
-          data.map(async (project) => {
-            const { data: galleryData, error: galleryError } = await supabase
-              .from('project_images')
-              .select('image_url')
-              .eq('project_id', project.id);
-
-            if (galleryError) {
-              console.error('Error fetching gallery images:', galleryError);
-              return {
-                ...project,
-                gallery: []
-              };
-            }
-
-            return {
-              ...project,
-              gallery: galleryData ? galleryData.map(item => item.image_url) : []
-            };
-          })
-        );
-
-        setProjects(projectsWithGallery);
+        setProjects(data);
       }
     } catch (error: any) {
       console.error('Error fetching projects:', error);
@@ -88,8 +65,7 @@ const ProjectsSection = () => {
       description: 'Project description',
       image: '',
       tags: ['New'],
-      category: 'Web App',
-      gallery: []
+      category: 'Web App'
     };
     
     setProjects([...projects, newProject]);
@@ -134,47 +110,6 @@ const ProjectsSection = () => {
           .eq('id', projectId);
         
         if (error) throw error;
-      }
-      
-      // Handle gallery images
-      if (updatedProject.gallery && updatedProject.gallery.length > 0) {
-        // Get existing images for this project
-        const { data: existingImages } = await supabase
-          .from('project_images')
-          .select('image_url')
-          .eq('project_id', projectId);
-        
-        const existingUrls = existingImages ? existingImages.map(item => item.image_url) : [];
-        
-        // Find new images that need to be inserted
-        const newImages = updatedProject.gallery.filter(url => !existingUrls.includes(url));
-        
-        if (newImages.length > 0) {
-          // Insert new images
-          const imagesToInsert = newImages.map(url => ({
-            project_id: projectId,
-            image_url: url
-          }));
-          
-          const { error: insertError } = await supabase
-            .from('project_images')
-            .insert(imagesToInsert);
-          
-          if (insertError) throw insertError;
-        }
-        
-        // Find images to delete (in DB but not in updated gallery)
-        const imagesToDelete = existingUrls.filter(url => !updatedProject.gallery.includes(url));
-        
-        if (imagesToDelete.length > 0) {
-          const { error: deleteError } = await supabase
-            .from('project_images')
-            .delete()
-            .eq('project_id', projectId)
-            .in('image_url', imagesToDelete);
-          
-          if (deleteError) throw deleteError;
-        }
       }
       
       // Refresh projects after update
