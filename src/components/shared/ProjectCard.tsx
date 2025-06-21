@@ -21,26 +21,57 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
-  // Special handling for QRLib project with gallery
-  if (project.title === "QRLib" && project.gallery && project.gallery.length > 1) {
+  // Use gallery for display if available, otherwise use main image
+  const displayImages = project.gallery && project.gallery.length > 0 
+    ? project.gallery 
+    : (project.image ? [project.image] : []);
+
+  if (displayImages.length === 0) {
+    return (
+      <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
+        <div className="relative h-48 bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
+          <p className="text-muted-foreground">No image available</p>
+        </div>
+        <div className="p-6">
+          <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
+          <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
+          {project.liveUrl && (
+            <Button variant="outline" className="w-full mb-4" asChild>
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={16} className="mr-2" />
+                Live Demo
+              </a>
+            </Button>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {project.tags.map((tag, index) => (
+              <span 
+                key={index} 
+                className="bg-accent text-white px-2 py-1 text-xs rounded-full font-medium"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // If multiple images, show carousel
+  if (displayImages.length > 1) {
     return (
       <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
         <div className="relative h-48">
           <Carousel className="w-full h-full">
             <CarouselContent className="h-full">
-              {project.gallery.map((img, index) => (
+              {displayImages.map((img, index) => (
                 <CarouselItem key={index} className="h-full">
                   <div className="h-full w-full flex items-center justify-center overflow-hidden">
                     <img 
                       src={img} 
-                      alt={`QRLib screenshot ${index + 1}`} 
+                      alt={`${project.title} image ${index + 1}`} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        console.error(`Failed to load image: ${target.src}`);
-                        target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
-                        target.onerror = null;
-                      }}
                     />
                   </div>
                 </CarouselItem>
@@ -53,7 +84,15 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
         <div className="p-6">
           <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
           <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
-          <div className="flex flex-wrap gap-2 mb-4">
+          {project.liveUrl && (
+            <Button variant="outline" className="w-full mb-4" asChild>
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={16} className="mr-2" />
+                Live Demo
+              </a>
+            </Button>
+          )}
+          <div className="flex flex-wrap gap-2">
             {project.tags.map((tag, index) => (
               <span 
                 key={index} 
@@ -63,39 +102,33 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
               </span>
             ))}
           </div>
-          {project.liveUrl && (
-            <Button variant="outline" className="w-full" asChild>
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={16} className="mr-2" />
-                Live Demo
-              </a>
-            </Button>
-          )}
         </div>
       </div>
     );
   }
 
-  // Default card for other projects
+  // Single image display
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48 overflow-hidden">
         <img 
-          src={project.image} 
+          src={displayImages[0]} 
           alt={project.title} 
           className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            console.error(`Failed to load image: ${target.src}`);
-            target.src = "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=800";
-            target.onerror = null;
-          }}
         />
       </div>
       <div className="p-6">
         <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
         <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
-        <div className="flex flex-wrap gap-2 mb-4">
+        {project.liveUrl && (
+          <Button variant="outline" className="w-full mb-4" asChild>
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={16} className="mr-2" />
+              Live Demo
+            </a>
+          </Button>
+        )}
+        <div className="flex flex-wrap gap-2">
           {project.tags.map((tag, index) => (
             <span 
               key={index} 
@@ -105,14 +138,6 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
             </span>
           ))}
         </div>
-        {project.liveUrl && (
-          <Button variant="outline" className="w-full" asChild>
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={16} className="mr-2" />
-              Live Demo
-            </a>
-          </Button>
-        )}
       </div>
     </div>
   );

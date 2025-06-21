@@ -86,7 +86,7 @@ const ProjectsSection = () => {
       id: 'new',
       title: 'New Project',
       description: 'Project description',
-      image: 'https://images.unsplash.com/photo-1503437313881-503a91226402?q=80&w=1632&auto=format&fit=crop',
+      image: '',
       tags: ['New'],
       category: 'Web App',
       gallery: []
@@ -113,8 +113,7 @@ const ProjectsSection = () => {
             description: updatedProject.description,
             image: updatedProject.image,
             tags: updatedProject.tags,
-            category: updatedProject.category,
-            live_url: updatedProject.liveUrl
+            category: updatedProject.category
           })
           .select('id')
           .single();
@@ -130,8 +129,7 @@ const ProjectsSection = () => {
             description: updatedProject.description,
             image: updatedProject.image,
             tags: updatedProject.tags,
-            category: updatedProject.category,
-            live_url: updatedProject.liveUrl
+            category: updatedProject.category
           })
           .eq('id', projectId);
         

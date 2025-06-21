@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
-import { ExternalLink, Plus, X, Upload, Trash } from 'lucide-react';
+import { Plus, X, Upload } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -95,10 +95,8 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         ...uploadedUrls
       ];
       
-      // Set the first uploaded image as the main image if there's no main image or if it's empty
-      const newMainImage = (!editedProject.image || editedProject.image.trim() === '') 
-        ? uploadedUrls[0] 
-        : editedProject.image;
+      // Set the first uploaded image as the main image
+      const newMainImage = uploadedUrls[0];
       
       setEditedProject({
         ...editedProject,
@@ -243,17 +241,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         </div>
         
         <div className="space-y-2">
-          <label htmlFor="liveUrl" className="text-sm font-medium">Live URL</label>
-          <Input
-            id="liveUrl"
-            name="liveUrl"
-            value={editedProject.liveUrl || ''}
-            onChange={handleChange}
-            placeholder="https://example.com"
-          />
-        </div>
-        
-        <div className="space-y-2">
           <label className="text-sm font-medium">Tags</label>
           <div className="flex flex-wrap gap-2 mb-2">
             {editedProject.tags.map((tag, index) => (
@@ -306,15 +293,6 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             multiple
           />
         </div>
-        
-        {editedProject.liveUrl && (
-          <Button variant="outline" className="w-full" asChild>
-            <a href={editedProject.liveUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={16} className="mr-2" />
-              Live Demo
-            </a>
-          </Button>
-        )}
         
         <Button
           className="w-full bg-accent hover:bg-accent/90"
