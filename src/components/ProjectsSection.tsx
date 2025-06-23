@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
 import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Plus, Pencil } from 'lucide-react';
+import { ExternalLink, Plus, Pencil, Check } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
@@ -11,7 +12,7 @@ import { useToast } from '@/components/ui/use-toast';
 const ProjectsSection = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
+  const [editingProjects, setEditingProjects] = useState<Set<string>>(new Set());
   const { isAdmin } = useAuth();
   const { toast } = useToast();
   
@@ -85,11 +86,19 @@ const ProjectsSection = () => {
     };
     
     setProjects([...projects, newProject]);
-    setIsEditing(true);
+    setEditingProjects(prev => new Set([...prev, 'new']));
   };
 
-  const toggleEdit = () => {
-    setIsEditing(!isEditing);
+  const toggleEditProject = (projectId: string) => {
+    setEditingProjects(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(projectId)) {
+        newSet.delete(projectId);
+      } else {
+        newSet.add(projectId);
+      }
+      return newSet;
+    });
   };
 
   const updateProject = async (updatedProject: Project) => {
@@ -139,6 +148,13 @@ const ProjectsSection = () => {
         if (imageError) throw imageError;
       }
       
+      // Remove from editing state
+      setEditingProjects(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(updatedProject.id);
+        return newSet;
+      });
+      
       // Refresh projects after update
       await fetchProjects();
       
@@ -162,6 +178,7 @@ const ProjectsSection = () => {
         <SectionTitle 
           title="My Projects" 
           subtitle="A collection of my recent design and development work"
+          centered={true}
         />
         
         <div className="flex flex-wrap justify-between mb-8">
@@ -178,24 +195,13 @@ const ProjectsSection = () => {
           {isAdmin && (
             <div className="flex gap-2 mb-4">
               <Button
-                onClick={toggleEdit}
-                variant={isEditing ? "default" : "outline"}
+                onClick={handleAddProject}
+                variant="outline"
                 className="gap-2"
               >
-                <Pencil size={16} />
-                {isEditing ? "Done" : "Edit Projects"}
+                <Plus size={16} />
+                Add Project
               </Button>
-              
-              {isEditing && (
-                <Button
-                  onClick={handleAddProject}
-                  variant="outline"
-                  className="gap-2"
-                >
-                  <Plus size={16} />
-                  Add Project
-                </Button>
-              )}
             </div>
           )}
         </div>
@@ -222,13 +228,29 @@ const ProjectsSection = () => {
           ) : (
             filteredProjects.map(project => (
               <div key={project.id} className="animate-fade-in">
-                {isEditing && isAdmin ? (
+                {editingProjects.has(project.id) && isAdmin ? (
                   <EditableProjectCard 
                     project={project} 
                     onUpdate={updateProject}
+                    onCancel={() => toggleEditProject(project.id)}
                   />
                 ) : (
-                  <ProjectCard project={project} />
+                  <div className="relative">
+                    <ProjectCard project={project} />
+                    {isAdmin && (
+                      <div className="absolute top-2 right-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => toggleEditProject(project.id)}
+                          className="gap-1"
+                        >
+                          <Pencil size={12} />
+                          Edit
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             ))

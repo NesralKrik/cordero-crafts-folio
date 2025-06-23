@@ -26,6 +26,13 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
+  const handleLiveDemo = () => {
+    const url = project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : project.liveUrl;
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="relative h-48 overflow-hidden">
@@ -33,16 +40,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
       </div>
       <div className="p-6">
         <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
-        <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
-        {project.liveUrl && (
-          <Button variant="outline" className="w-full mb-4" asChild>
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={16} className="mr-2" />
-              Live Demo
-            </a>
-          </Button>
-        )}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 mb-4">
           {project.tags.map((tag, index) => (
             <span 
               key={index} 
@@ -52,6 +50,13 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
             </span>
           ))}
         </div>
+        <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
+        {(project.liveUrl || project.title === 'QRLib') && (
+          <Button variant="outline" className="w-full mb-4" onClick={handleLiveDemo}>
+            <ExternalLink size={16} className="mr-2" />
+            Live Demo
+          </Button>
+        )}
       </div>
     </div>
   );
