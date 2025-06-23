@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
@@ -51,7 +50,7 @@ const ProjectsSection = () => {
         const projectWithUrl = {
           ...project,
           images: imagesData || [], // For now, all images go to all projects - this needs proper relation
-          liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/auth' : project.live_url
+          liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/auth' : undefined
         };
         return projectWithUrl;
       }) || [];
@@ -102,8 +101,7 @@ const ProjectsSection = () => {
         title: updatedProject.title,
         description: updatedProject.description,
         tags: updatedProject.tags,
-        category: updatedProject.category,
-        ...(updatedProject.liveUrl && updatedProject.title !== 'QRLib' && { live_url: updatedProject.liveUrl })
+        category: updatedProject.category
       };
       
       if (projectId === 'new') {
