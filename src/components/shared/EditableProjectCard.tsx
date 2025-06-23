@@ -23,9 +23,10 @@ interface EditableProjectCardProps {
   project: Project;
   onUpdate: (project: Project) => void;
   onCancel: () => void;
+  projectOrder: number;
 }
 
-const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate, onCancel }) => {
+const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate, onCancel, projectOrder }) => {
   const [editedProject, setEditedProject] = useState<Project>({ ...project });
   const [newTag, setNewTag] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -92,6 +93,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
       const uploadPromises = Array.from(files).map(file => uploadImageToSupabase(file));
       const uploadedUrls = await Promise.all(uploadPromises);
       
+      // Create new images array with the uploaded URLs
       const newImages = uploadedUrls.map((url, index) => ({
         id: Date.now() + index,
         image: url,

@@ -30,7 +30,7 @@ const ProjectsSection = () => {
   const fetchProjects = async () => {
     setIsLoading(true);
     try {
-      // Fetch projects
+      // Fetch projects first
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
         .select('*')
@@ -38,19 +38,33 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch project images with proper project linking
+      // Fetch all project images
       const { data: imagesData, error: imagesError } = await supabase
         .from('project_image')
         .select('*');
 
       if (imagesError) throw imagesError;
 
-      // Combine projects with their specific images
+      // Combine projects with their images based on project order
       const projectsWithImages = projectsData?.map((project, index) => {
         const projectOrder = index + 1;
-        const projectImages = imagesData?.filter(img => 
-          img.project_id === project.id || (img.project_order === projectOrder && !img.project_id)
-        ) || [];
+        
+        // Get images for this project order and extract the appropriate column
+        const projectImages: ProjectImage[] = [];
+        const imageRow = imagesData?.find(img => img.project_order === projectOrder);
+        
+        if (imageRow) {
+          const imageColumn = `image${projectOrder === 1 ? '' : projectOrder}` as keyof typeof imageRow;
+          const imageUrl = imageRow[imageColumn] as string;
+          
+          if (imageUrl) {
+            projectImages.push({
+              id: `${project.id}-${projectOrder}`,
+              image: imageUrl,
+              created_at: imageRow.created_at
+            });
+          }
+        }
         
         return {
           ...project,
@@ -149,24 +163,51 @@ const ProjectsSection = () => {
       
       // Handle images - save to specific column based on project order
       if (updatedProject.images && updatedProject.images.length > 0) {
-        // Delete existing images for this project
-        await supabase
+        const imageColumn = `image${projectOrder === 1 ? '' : projectOrder}`;
+        const imageUrl = updatedProject.images[0]?.image || null;
+        
+        // Check if a row exists for this project order
+        const { data: existingRow } = await supabase
           .from('project_image')
-          .delete()
-          .eq('project_id', updatedProject.id);
+          .select('id')
+          .eq('project_order', projectOrder)
+          .maybeSingle();
         
-        // Insert new images with proper project linking
-        const imagesToInsert = updatedProject.images.map(img => ({
-          image: img.image,
-          project_id: updatedProject.id,
-          project_order: projectOrder
-        }));
+        if (existingRow) {
+          // Update existing row
+          const { error: updateError } = await supabase
+            .from('project_image')
+            .update({
+              [imageColumn]: imageUrl,
+              project_id: updatedProject.id
+            })
+            .eq('project_order', projectOrder);
+          
+          if (updateError) throw updateError;
+        } else {
+          // Insert new row
+          const { error: insertError } = await supabase
+            .from('project_image')
+            .insert({
+              [imageColumn]: imageUrl,
+              project_id: updatedProject.id,
+              project_order: projectOrder
+            });
+          
+          if (insertError) throw insertError;
+        }
+      } else {
+        // Clear the image if no images provided
+        const imageColumn = `image${projectOrder === 1 ? '' : projectOrder}`;
         
-        const { error: imageError } = await supabase
+        const { error: clearError } = await supabase
           .from('project_image')
-          .insert(imagesToInsert);
+          .update({
+            [imageColumn]: null
+          })
+          .eq('project_order', projectOrder);
         
-        if (imageError) throw imageError;
+        if (clearError) throw clearError;
       }
       
       // Remove from editing state
@@ -247,13 +288,14 @@ const ProjectsSection = () => {
               <div key={index} className="animate-pulse h-96 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
             ))
           ) : (
-            filteredProjects.map(project => (
+            filteredProjects.map((project, index) => (
               <div key={project.id} className="animate-fade-in">
                 {editingProjects.has(project.id) && isAdmin ? (
                   <EditableProjectCard 
                     project={project} 
                     onUpdate={updateProject}
                     onCancel={() => toggleEditProject(project.id)}
+                    projectOrder={index + 1}
                   />
                 ) : (
                   <div className="relative">
