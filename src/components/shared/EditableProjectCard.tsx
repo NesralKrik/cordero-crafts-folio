@@ -4,8 +4,20 @@ import { Project } from './ProjectCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, X, Check } from 'lucide-react';
-import ImageManager from './ImageManager';
+import { Plus, X, Check, Upload, Trash2 } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import { supabase } from '@/integrations/subabase/client';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface EditableProjectCardProps {
   project: Project;
@@ -16,6 +28,8 @@ interface EditableProjectCardProps {
 const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUpdate, onCancel }) => {
   const [editedProject, setEditedProject] = useState<Project>({ ...project });
   const [newTag, setNewTag] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const { toast } = useToast();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -43,6 +57,73 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     });
   };
 
+  const uploadImageToSupabase = async (file: File) => {
+    try {
+      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
+      
+      const { data, error } = await supabase.storage
+        .from('project-images')
+        .upload(filename, file);
+      
+      if (error) throw error;
+      
+      const { data: publicUrlData } = supabase.storage
+        .from('project-images')
+        .getPublicUrl(data.path);
+        
+      return publicUrlData.publicUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      throw error;
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    setIsUploading(true);
+    toast({
+      title: "Uploading images...",
+      description: `Uploading ${files.length} image(s).`
+    });
+    
+    try {
+      const uploadPromises = Array.from(files).map(file => uploadImageToSupabase(file));
+      const uploadedUrls = await Promise.all(uploadPromises);
+      
+      const newImages = uploadedUrls.map((url, index) => ({
+        id: Date.now() + index,
+        image: url,
+        created_at: new Date().toISOString()
+      }));
+      
+      setEditedProject({
+        ...editedProject,
+        images: [...(editedProject.images || []), ...newImages]
+      });
+      
+      toast({
+        title: "Images uploaded",
+        description: `Successfully uploaded ${files.length} image(s).`
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error uploading images",
+        description: error.message || "Failed to upload images",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveImage = (imageIndex: number) => {
+    const updatedImages = editedProject.images?.filter((_, index) => index !== imageIndex) || [];
+    setEditedProject({ ...editedProject, images: updatedImages });
+  };
+
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
       <div className="p-6 space-y-4">
@@ -67,11 +148,65 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">Project Images</label>
-          <ImageManager 
-            images={editedProject.images || []}
-            onImagesChange={(images) => setEditedProject({ ...editedProject, images })}
-          />
+          <label className="text-sm font-medium">Upload Images</label>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex gap-2 items-center"
+              disabled={isUploading}
+              onClick={() => document.getElementById('file-upload')?.click()}
+            >
+              <Upload size={16} />
+              {isUploading ? 'Uploading...' : 'Upload Images'}
+            </Button>
+            <input
+              id="file-upload"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageUpload}
+              className="hidden"
+            />
+          </div>
+          
+          {editedProject.images && editedProject.images.length > 0 && (
+            <div className="grid grid-cols-3 gap-2 mt-4">
+              {editedProject.images.map((image, index) => (
+                <div key={image.id} className="relative group">
+                  <img 
+                    src={image.image} 
+                    alt={`Project image ${index + 1}`}
+                    className="w-full h-20 object-cover rounded border"
+                  />
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <button className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Trash2 size={12} />
+                      </button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Image</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete this image? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction 
+                          onClick={() => handleRemoveImage(index)}
+                          className="bg-red-500 hover:bg-red-600"
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         
         <div className="space-y-2">

@@ -87,6 +87,8 @@ export type Database = {
           image3: string | null
           image4: string | null
           image5: string | null
+          project_id: string | null
+          project_order: number | null
         }
         Insert: {
           created_at?: string
@@ -96,6 +98,8 @@ export type Database = {
           image3?: string | null
           image4?: string | null
           image5?: string | null
+          project_id?: string | null
+          project_order?: number | null
         }
         Update: {
           created_at?: string
@@ -105,8 +109,18 @@ export type Database = {
           image3?: string | null
           image4?: string | null
           image5?: string | null
+          project_id?: string | null
+          project_order?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "project_image_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       projects: {
         Row: {

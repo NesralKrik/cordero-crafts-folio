@@ -4,7 +4,7 @@ import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
 import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Plus, Pencil, Check } from 'lucide-react';
+import { ExternalLink, Plus, Pencil } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
@@ -33,27 +33,30 @@ const ProjectsSection = () => {
       // Fetch projects
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
-        .select('*');
+        .select('*')
+        .order('created_at', { ascending: true });
 
       if (projectsError) throw projectsError;
 
-      // Fetch all project images
+      // Fetch project images with proper project linking
       const { data: imagesData, error: imagesError } = await supabase
         .from('project_image')
         .select('*');
 
       if (imagesError) throw imagesError;
 
-      // Combine projects with their images - Note: We need to match by some relation
-      // Since the current schema doesn't have project_id, we'll assume images are matched by project order or need to be linked differently
-      const projectsWithImages = projectsData?.map(project => {
-        // Add liveUrl for QRLib project specifically
-        const projectWithUrl = {
+      // Combine projects with their specific images
+      const projectsWithImages = projectsData?.map((project, index) => {
+        const projectOrder = index + 1;
+        const projectImages = imagesData?.filter(img => 
+          img.project_id === project.id || (img.project_order === projectOrder && !img.project_id)
+        ) || [];
+        
+        return {
           ...project,
-          images: imagesData || [], // For now, all images go to all projects - this needs proper relation
-          liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/auth' : undefined
+          images: projectImages,
+          liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : undefined
         };
-        return projectWithUrl;
       }) || [];
 
       setProjects(projectsWithImages);
@@ -73,20 +76,43 @@ const ProjectsSection = () => {
     window.open('https://drive.google.com/drive/folders/188-cYmdeXqCgnK66VFQ7E5lpiOY9r4dL?usp=sharing', '_blank', 'noopener,noreferrer');
   };
 
-  const handleAddProject = () => {
+  const handleAddProject = async () => {
     if (!isAdmin) return;
     
-    const newProject: Project = {
-      id: 'new',
-      title: 'New Project',
-      description: 'Project description',
-      images: [],
-      tags: ['New'],
-      category: 'Web App'
-    };
-    
-    setProjects([...projects, newProject]);
-    setEditingProjects(prev => new Set([...prev, 'new']));
+    try {
+      const projectOrder = projects.length + 1;
+      
+      const { data, error } = await supabase
+        .from('projects')
+        .insert({
+          title: `New Project ${projectOrder}`,
+          description: 'Project description',
+          tags: ['New'],
+          category: 'Web App'
+        })
+        .select('id')
+        .single();
+      
+      if (error) throw error;
+      
+      // Refresh projects after adding
+      await fetchProjects();
+      
+      // Set the new project to editing mode
+      setEditingProjects(prev => new Set([...prev, data.id]));
+      
+      toast({
+        title: "Project added",
+        description: "New project has been created successfully."
+      });
+    } catch (error: any) {
+      console.error('Error adding project:', error);
+      toast({
+        title: "Error adding project",
+        description: error.message || "An error occurred while adding the project",
+        variant: "destructive"
+      });
+    }
   };
 
   const toggleEditProject = (projectId: string) => {
@@ -103,9 +129,10 @@ const ProjectsSection = () => {
 
   const updateProject = async (updatedProject: Project) => {
     try {
-      let projectId = updatedProject.id;
+      const projectIndex = projects.findIndex(p => p.id === updatedProject.id);
+      const projectOrder = projectIndex + 1;
       
-      // Handle project data (without images)
+      // Update project data
       const projectData = {
         title: updatedProject.title,
         description: updatedProject.description,
@@ -113,32 +140,26 @@ const ProjectsSection = () => {
         category: updatedProject.category
       };
       
-      if (projectId === 'new') {
-        // Insert new project
-        const { data, error } = await supabase
-          .from('projects')
-          .insert(projectData)
-          .select('id')
-          .single();
-        
-        if (error) throw error;
-        projectId = data.id;
-      } else {
-        // Update existing project
-        const { error } = await supabase
-          .from('projects')
-          .update(projectData)
-          .eq('id', projectId);
-        
-        if (error) throw error;
-      }
+      const { error } = await supabase
+        .from('projects')
+        .update(projectData)
+        .eq('id', updatedProject.id);
       
-      // Handle images separately - Note: The current schema doesn't support proper project-image relation
-      // This would need to be fixed with a proper foreign key relationship
+      if (error) throw error;
+      
+      // Handle images - save to specific column based on project order
       if (updatedProject.images && updatedProject.images.length > 0) {
-        // For now, just insert the images without project relation
+        // Delete existing images for this project
+        await supabase
+          .from('project_image')
+          .delete()
+          .eq('project_id', updatedProject.id);
+        
+        // Insert new images with proper project linking
         const imagesToInsert = updatedProject.images.map(img => ({
-          image: img.image
+          image: img.image,
+          project_id: updatedProject.id,
+          project_order: projectOrder
         }));
         
         const { error: imageError } = await supabase
@@ -181,7 +202,7 @@ const ProjectsSection = () => {
           centered={true}
         />
         
-        <div className="flex flex-wrap justify-between mb-8">
+        <div className="flex flex-wrap justify-between items-center mb-8">
           <div className="flex justify-center mb-4">
             <Button 
               onClick={handleOpenCertificates}
@@ -243,10 +264,9 @@ const ProjectsSection = () => {
                           size="sm"
                           variant="outline"
                           onClick={() => toggleEditProject(project.id)}
-                          className="gap-1"
+                          className="p-2"
                         >
-                          <Pencil size={12} />
-                          Edit
+                          <Pencil size={14} />
                         </Button>
                       </div>
                     )}

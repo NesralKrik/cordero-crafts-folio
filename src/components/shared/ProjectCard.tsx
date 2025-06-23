@@ -39,7 +39,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
         <ProjectImageCarousel images={project.images || []} projectTitle={project.title} />
       </div>
       <div className="p-6">
-        <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
+        <h3 className="text-xl font-semibold mb-4">{project.title}</h3>
         <div className="flex flex-wrap gap-2 mb-4">
           {project.tags.map((tag, index) => (
             <span 
@@ -51,12 +51,10 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
           ))}
         </div>
         <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
-        {(project.liveUrl || project.title === 'QRLib') && (
-          <Button variant="outline" className="w-full mb-4" onClick={handleLiveDemo}>
-            <ExternalLink size={16} className="mr-2" />
-            Live Demo
-          </Button>
-        )}
+        <Button variant="outline" className="w-full" onClick={handleLiveDemo}>
+          <ExternalLink size={16} className="mr-2" />
+          Live Demo
+        </Button>
       </div>
     </div>
   );
