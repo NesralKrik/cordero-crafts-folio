@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
@@ -59,7 +58,7 @@ const ProjectsSection = () => {
           
           if (imageUrl) {
             projectImages.push({
-              id: `${project.id}-${projectOrder}`,
+              id: index + 1, // Use index + 1 as number instead of project.id
               image: imageUrl,
               created_at: imageRow.created_at
             });
