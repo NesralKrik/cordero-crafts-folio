@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from 'react';
 import SectionTitle from './shared/SectionTitle';
 import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
 import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Plus, Pencil } from 'lucide-react';
+import { Plus, Pencil } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
@@ -29,40 +30,36 @@ const ProjectsSection = () => {
   const fetchProjects = async () => {
     setIsLoading(true);
     try {
-      // Fetch projects first
+      // Fetch projects ordered by project_order
       const { data: projectsData, error: projectsError } = await supabase
         .from('projects')
         .select('*')
-        .order('created_at', { ascending: true });
+        .order('project_order', { ascending: true });
 
       if (projectsError) throw projectsError;
 
-      // Fetch all project images
+      // Fetch all images from image1 table
       const { data: imagesData, error: imagesError } = await supabase
-        .from('project_image')
-        .select('*');
+        .from('image1')
+        .select('*')
+        .order('created_at', { ascending: true });
 
       if (imagesError) throw imagesError;
 
       // Combine projects with their images based on project order
-      const projectsWithImages = projectsData?.map((project, index) => {
-        const projectOrder = index + 1;
-        
-        // Get images for this project order and extract the appropriate column
+      const projectsWithImages = projectsData?.map((project) => {
         const projectImages: ProjectImage[] = [];
-        const imageRow = imagesData?.find(img => img.project_order === projectOrder);
         
-        if (imageRow) {
-          const imageColumn = `image${projectOrder === 1 ? '' : projectOrder}` as keyof typeof imageRow;
-          const imageUrl = imageRow[imageColumn] as string;
-          
-          if (imageUrl) {
-            projectImages.push({
-              id: index + 1, // Use index + 1 as number instead of project.id
-              image: imageUrl,
-              created_at: imageRow.created_at
-            });
-          }
+        // For first project, get first image; for second project, get second image, etc.
+        const imageIndex = (project.project_order || 1) - 1;
+        const imageData = imagesData?.[imageIndex];
+        
+        if (imageData?.images) {
+          projectImages.push({
+            id: project.project_order || 1,
+            image: imageData.images,
+            created_at: imageData.created_at
+          });
         }
         
         return {
@@ -85,10 +82,6 @@ const ProjectsSection = () => {
     }
   };
 
-  const handleOpenCertificates = () => {
-    window.open('https://drive.google.com/drive/folders/188-cYmdeXqCgnK66VFQ7E5lpiOY9r4dL?usp=sharing', '_blank', 'noopener,noreferrer');
-  };
-
   const handleAddProject = async () => {
     if (!isAdmin) return;
     
@@ -98,10 +91,11 @@ const ProjectsSection = () => {
       const { data, error } = await supabase
         .from('projects')
         .insert({
-          title: `New Project ${projectOrder}`,
+          title: 'New Project',
           description: 'Project description',
           tags: ['New'],
-          category: 'Web App'
+          category: 'Web App',
+          project_order: projectOrder
         })
         .select('id')
         .single();
@@ -142,9 +136,6 @@ const ProjectsSection = () => {
 
   const updateProject = async (updatedProject: Project) => {
     try {
-      const projectIndex = projects.findIndex(p => p.id === updatedProject.id);
-      const projectOrder = projectIndex + 1;
-      
       // Update project data
       const projectData = {
         title: updatedProject.title,
@@ -160,53 +151,36 @@ const ProjectsSection = () => {
       
       if (error) throw error;
       
-      // Handle images - save to specific column based on project order
+      // Handle images - save to image1 table based on project order
+      const projectOrder = updatedProject.project_order || 1;
+      
       if (updatedProject.images && updatedProject.images.length > 0) {
-        const imageColumn = `image${projectOrder === 1 ? '' : projectOrder}`;
         const imageUrl = updatedProject.images[0]?.image || null;
         
-        // Check if a row exists for this project order
-        const { data: existingRow } = await supabase
-          .from('project_image')
-          .select('id')
-          .eq('project_order', projectOrder)
-          .maybeSingle();
+        // Check if we need to update existing entry or create new one
+        const { data: existingImages } = await supabase
+          .from('image1')
+          .select('*')
+          .order('created_at', { ascending: true });
         
-        if (existingRow) {
-          // Update existing row
+        const imageIndex = projectOrder - 1;
+        
+        if (existingImages && existingImages[imageIndex]) {
+          // Update existing image entry
           const { error: updateError } = await supabase
-            .from('project_image')
-            .update({
-              [imageColumn]: imageUrl,
-              project_id: updatedProject.id
-            })
-            .eq('project_order', projectOrder);
+            .from('image1')
+            .update({ images: imageUrl })
+            .eq('id', existingImages[imageIndex].id);
           
           if (updateError) throw updateError;
         } else {
-          // Insert new row
+          // Insert new image entry
           const { error: insertError } = await supabase
-            .from('project_image')
-            .insert({
-              [imageColumn]: imageUrl,
-              project_id: updatedProject.id,
-              project_order: projectOrder
-            });
+            .from('image1')
+            .insert({ images: imageUrl });
           
           if (insertError) throw insertError;
         }
-      } else {
-        // Clear the image if no images provided
-        const imageColumn = `image${projectOrder === 1 ? '' : projectOrder}`;
-        
-        const { error: clearError } = await supabase
-          .from('project_image')
-          .update({
-            [imageColumn]: null
-          })
-          .eq('project_order', projectOrder);
-        
-        if (clearError) throw clearError;
       }
       
       // Remove from editing state
@@ -237,24 +211,14 @@ const ProjectsSection = () => {
     <section id="projects" className="section-padding">
       <div className="container mx-auto">
         <SectionTitle 
-          title="My Projects" 
+          title="Projects" 
           subtitle="A collection of my recent design and development work"
           centered={true}
         />
         
         <div className="flex flex-wrap justify-between items-center mb-8">
-          <div className="flex justify-center mb-4">
-            <Button 
-              onClick={handleOpenCertificates}
-              className="bg-accent hover:bg-accent/90 text-white gap-2 px-6 py-3 rounded-md"
-            >
-              <ExternalLink size={20} />
-              View Certificates & Awards
-            </Button>
-          </div>
-          
           {isAdmin && (
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-2 mb-4 ml-auto">
               <Button
                 onClick={handleAddProject}
                 variant="outline"
@@ -287,14 +251,14 @@ const ProjectsSection = () => {
               <div key={index} className="animate-pulse h-96 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
             ))
           ) : (
-            filteredProjects.map((project, index) => (
+            filteredProjects.map((project) => (
               <div key={project.id} className="animate-fade-in">
                 {editingProjects.has(project.id) && isAdmin ? (
                   <EditableProjectCard 
                     project={project} 
                     onUpdate={updateProject}
                     onCancel={() => toggleEditProject(project.id)}
-                    projectOrder={index + 1}
+                    projectOrder={project.project_order || 1}
                   />
                 ) : (
                   <div className="relative">

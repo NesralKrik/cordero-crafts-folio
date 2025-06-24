@@ -36,6 +36,42 @@ export type Database = {
         }
         Relationships: []
       }
+      image1: {
+        Row: {
+          created_at: string
+          id: number
+          images: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          images?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          images?: string | null
+        }
+        Relationships: []
+      }
+      image2: {
+        Row: {
+          created_at: string
+          id: number
+          images: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          images?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          images?: string | null
+        }
+        Relationships: []
+      }
       photo: {
         Row: {
           created_at: string | null
@@ -78,56 +114,13 @@ export type Database = {
         }
         Relationships: []
       }
-      project_image: {
-        Row: {
-          created_at: string
-          id: number
-          image: string | null
-          image2: string | null
-          image3: string | null
-          image4: string | null
-          image5: string | null
-          project_id: string | null
-          project_order: number | null
-        }
-        Insert: {
-          created_at?: string
-          id?: number
-          image?: string | null
-          image2?: string | null
-          image3?: string | null
-          image4?: string | null
-          image5?: string | null
-          project_id?: string | null
-          project_order?: number | null
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          image?: string | null
-          image2?: string | null
-          image3?: string | null
-          image4?: string | null
-          image5?: string | null
-          project_id?: string | null
-          project_order?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "project_image_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       projects: {
         Row: {
           category: string | null
           created_at: string | null
           description: string | null
           id: string
+          project_order: number | null
           tags: string[]
           title: string
           updated_at: string | null
@@ -137,6 +130,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string
+          project_order?: number | null
           tags: string[]
           title: string
           updated_at?: string | null
@@ -146,6 +140,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           id?: string
+          project_order?: number | null
           tags?: string[]
           title?: string
           updated_at?: string | null
