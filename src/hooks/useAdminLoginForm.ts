@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 // Admin credentials
 const ADMIN_EMAIL = 'kirklarsenc@gmail.com';
-const ADMIN_KEY = 'P@ssw0rd!2305_Xx7#zQr9*b$LmN';
+const ADMIN_KEY = 'P@ss_KEY';
 
 // Schema for admin login
 export const adminLoginSchema = z.object({
