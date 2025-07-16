@@ -13,6 +13,7 @@ export interface Project {
   liveUrl?: string;
   repoUrl?: string;
   category: string;
+  project_order?: number;
 }
 
 export interface ProjectImage {
