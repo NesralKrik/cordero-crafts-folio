@@ -14,15 +14,23 @@ const MusicPlayer = () => {
       audioRef.current = new Audio('/background-music.mp3');
       audioRef.current.loop = true;
       audioRef.current.volume = 0.4;
+      
+      // Handle audio loading errors gracefully
+      audioRef.current.onerror = () => {
+        console.warn('Background music file not found - music player will be disabled');
+        setIsMusicPlaying(false);
+      };
     }
 
     // Handle play/pause
-    if (isMusicPlaying) {
+    if (isMusicPlaying && audioRef.current) {
+      // Check if audio can actually be played before attempting
+      audioRef.current.load();
       const playPromise = audioRef.current.play();
-      // Handle promise to avoid DOMException
+      
       if (playPromise !== undefined) {
         playPromise.catch(error => {
-          console.error('Audio playback error:', error);
+          console.warn('Audio playback not available:', error.message);
           setIsMusicPlaying(false);
         });
       }

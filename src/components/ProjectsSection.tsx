@@ -13,7 +13,8 @@ const ProjectsSection = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingProjects, setEditingProjects] = useState<Set<string>>(new Set());
-  const { isAdmin } = useAuth();
+  // Make admin controls always visible since authentication is bypassed
+  const isAdmin = true;
   const { toast } = useToast();
   
   const categories = ['All', 'Web App', 'UI Design', 'Mobile App'];
