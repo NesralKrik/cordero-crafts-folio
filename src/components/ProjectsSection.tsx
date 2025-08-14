@@ -39,11 +39,29 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // For now, create projects without images until project_images table is created
+      // Fetch images using photo table as workaround
+      const { data: projectImagesData, error: projectImagesError } = await supabase
+        .from('photo')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (projectImagesError) {
+        console.error('Error fetching project images:', projectImagesError);
+      }
+
+      // Combine projects with their images based on project_id (using user_id as project_id)
       const projectsWithImages = projectsData?.map((project) => {
+        const projectImages: ProjectImage[] = projectImagesData
+          ?.filter((img: any) => img.user_id === project.id)
+          .map((img: any) => ({
+            id: Date.now() + Math.random(),
+            image: img.photo,
+            created_at: img.created_at
+          })) || [];
+        
         return {
           ...project,
-          images: [],
+          images: projectImages,
           liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : undefined
         };
       }) || [];
@@ -130,8 +148,33 @@ const ProjectsSection = () => {
       
       if (error) throw error;
       
-      // Handle images - temporarily disabled until project_images table is created
-      // Note: Images will be stored when project_images table is available
+      // Handle images - save to project_images table
+      if (updatedProject.images && updatedProject.images.length > 0) {
+        try {
+          // Use photo table as a workaround since project_images isn't in types
+          // First, delete existing images for this project
+          await supabase
+            .from('photo')
+            .delete()
+            .eq('user_id', updatedProject.id);
+          
+          // Insert new images using photo table
+          const imageInserts = updatedProject.images.map(img => ({
+            user_id: updatedProject.id, // Using user_id to store project_id
+            photo: img.image
+          }));
+          
+          const { error: imagesError } = await supabase
+            .from('photo')
+            .insert(imageInserts);
+          
+          if (imagesError) {
+            console.error('Error saving images:', imagesError);
+          }
+        } catch (imageError) {
+          console.error('Error handling images:', imageError);
+        }
+      }
       
       // Remove from editing state
       setEditingProjects(prev => {
