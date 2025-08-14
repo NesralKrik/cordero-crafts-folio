@@ -212,7 +212,7 @@ const ProjectsSection = () => {
     <section id="projects" className="section-padding">
       <div className="container mx-auto">
         <SectionTitle 
-          title="Projects" 
+          title="My Projects" 
           subtitle="A collection of my recent design and development work"
           centered={true}
         />

@@ -94,10 +94,15 @@ const ResumeSection = () => {
           <SectionTitle 
             title="Education & Awards" 
             subtitle="My academic journey and achievements"
-            className="mb-0"
+            className="mb-0 text-center"
+            centered={true}
           />
           
-          <Button variant="outline" className="btn-secondary" onClick={handleDownloadCV}>
+          <Button 
+            variant="default" 
+            onClick={handleDownloadCV}
+            className="transition-all duration-200 hover:scale-105 hover:shadow-md"
+          >
             <Download size={16} className="mr-2" />
             Download CV
           </Button>

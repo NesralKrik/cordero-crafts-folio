@@ -1,0 +1,163 @@
+import React, { useState, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Upload, X, Eye } from 'lucide-react';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+
+interface MultipleImageUploaderProps {
+  images: string[];
+  onImagesChange: (images: string[]) => void;
+  maxImages?: number;
+}
+
+const MultipleImageUploader = ({ 
+  images, 
+  onImagesChange, 
+  maxImages = 25 
+}: MultipleImageUploaderProps) => {
+  const [uploading, setUploading] = useState(false);
+  const [hoveredImage, setHoveredImage] = useState<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const uploadImageToSupabase = async (file: File): Promise<string> => {
+    const fileName = `${Date.now()}-${file.name}`;
+    
+    const { data, error } = await supabase.storage
+      .from('project-images')
+      .upload(fileName, file);
+    
+    if (error) {
+      throw error;
+    }
+    
+    const { data: { publicUrl } } = supabase.storage
+      .from('project-images')
+      .getPublicUrl(data.path);
+    
+    return publicUrl;
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    
+    if (files.length === 0) return;
+    
+    if (images.length + files.length > maxImages) {
+      toast.error(`Maximum ${maxImages} images allowed. You can upload ${maxImages - images.length} more.`);
+      return;
+    }
+    
+    setUploading(true);
+    
+    try {
+      const uploadPromises = files.map(file => uploadImageToSupabase(file));
+      const uploadedUrls = await Promise.all(uploadPromises);
+      
+      onImagesChange([...images, ...uploadedUrls]);
+      toast.success(`${files.length} image(s) uploaded successfully!`);
+    } catch (error) {
+      console.error('Error uploading images:', error);
+      toast.error('Failed to upload images. Please try again.');
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleRemoveImage = (index: number) => {
+    const newImages = images.filter((_, i) => i !== index);
+    onImagesChange(newImages);
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h4 className="text-sm font-medium">
+          Project Images ({images.length}/{maxImages})
+        </h4>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleUploadClick}
+          disabled={uploading || images.length >= maxImages}
+          className="hover:bg-accent hover:text-accent-foreground transition-colors"
+        >
+          <Upload className="h-4 w-4 mr-2" />
+          {uploading ? 'Uploading...' : 'Upload Images'}
+        </Button>
+      </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
+      {images.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {images.map((imageUrl, index) => (
+            <div
+              key={index}
+              className="relative group aspect-square rounded-lg overflow-hidden border border-border"
+              onMouseEnter={() => setHoveredImage(index)}
+              onMouseLeave={() => setHoveredImage(null)}
+            >
+              <img
+                src={imageUrl}
+                alt={`Project image ${index + 1}`}
+                className={`w-full h-full object-cover transition-transform duration-300 ${
+                  hoveredImage === index ? 'scale-110' : 'scale-100'
+                }`}
+              />
+              
+              {/* Hover overlay */}
+              <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-300 ${
+                hoveredImage === index ? 'opacity-100' : 'opacity-0'
+              }`}>
+                <div className="flex space-x-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => window.open(imageUrl, '_blank')}
+                    className="bg-white/90 text-black hover:bg-white"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleRemoveImage(index)}
+                    className="bg-destructive/90 hover:bg-destructive"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {images.length === 0 && (
+        <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+          <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+          <p className="text-sm text-muted-foreground">
+            No images uploaded yet. Click "Upload Images" to add up to {maxImages} images.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MultipleImageUploader;

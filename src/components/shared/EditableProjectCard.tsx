@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, X, Check, Upload } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import ImageCarouselEditor from './ImageCarouselEditor';
+import MultipleImageUploader from './MultipleImageUploader';
 
 interface EditableProjectCardProps {
   project: Project;
@@ -143,31 +143,18 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
 
         <div className="space-y-2">
           <label className="text-sm font-medium">Project Images</label>
-          <ImageCarouselEditor 
-            images={editedProject.images || []} 
-            onRemoveImage={handleRemoveImage}
+          <MultipleImageUploader 
+            images={editedProject.images?.map(img => img.image) || []} 
+            onImagesChange={(imageUrls) => {
+              const newImages = imageUrls.map((url, index) => ({
+                id: Date.now() + index,
+                image: url,
+                created_at: new Date().toISOString()
+              }));
+              setEditedProject({ ...editedProject, images: newImages });
+            }}
+            maxImages={25}
           />
-          
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex gap-2 items-center"
-              disabled={isUploading}
-              onClick={() => document.getElementById('file-upload')?.click()}
-            >
-              <Upload size={16} />
-              {isUploading ? 'Uploading...' : 'Upload Images'}
-            </Button>
-            <input
-              id="file-upload"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleImageUpload}
-              className="hidden"
-            />
-          </div>
         </div>
         
         <div className="space-y-2">
@@ -215,7 +202,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         
         <div className="flex gap-2">
           <Button
-            className="flex-1 bg-accent hover:bg-accent/90 gap-2"
+            className="flex-1 bg-accent hover:bg-accent/90 gap-2 transition-all duration-200 hover:scale-105 hover:shadow-md"
             onClick={handleSave}
           >
             <Check size={16} />
@@ -224,6 +211,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
           <Button
             variant="outline"
             onClick={onCancel}
+            className="transition-all duration-200 hover:scale-105 hover:shadow-md"
           >
             Cancel
           </Button>

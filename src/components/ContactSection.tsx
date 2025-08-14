@@ -57,19 +57,15 @@ const ContactSection = () => {
     <section id="contact" className="section-padding bg-secondary/30">
       <div className="container mx-auto">
         <SectionTitle 
-          title="Connect With Me" 
-          subtitle="Feel free to reach out for collaborations, questions, or just to say hi!"
+          title="Let's Talk" 
+          subtitle="Looking for a talented developer? Want to discuss a project idea? Send me a message and I'll get back to you as soon as possible."
         />
         
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mt-12">
           <div className="lg:col-span-2 space-y-6">
-            <h3 className="text-xl font-semibold">Let's Talk</h3>
-            <p className="text-muted-foreground">
-              Looking for a talented developer? Want to discuss a project idea? 
-              Send me a message and I'll get back to you as soon as possible.
-            </p>
+            <h3 className="text-xl font-semibold">Contact Information</h3>
             
-            <div className="space-y-4 mt-6">
+            <div className="space-y-4 mt-8">
               <Card>
                 <CardContent className="p-4 flex items-center space-x-3">
                   <div className="bg-accent/10 p-3 rounded-full">
