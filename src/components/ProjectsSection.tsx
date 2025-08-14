@@ -39,33 +39,11 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch all images from image1 table
-      const { data: imagesData, error: imagesError } = await supabase
-        .from('image1')
-        .select('*')
-        .order('created_at', { ascending: true });
-
-      if (imagesError) throw imagesError;
-
-      // Combine projects with their images based on project order
+      // For now, create projects without images until project_images table is created
       const projectsWithImages = projectsData?.map((project) => {
-        const projectImages: ProjectImage[] = [];
-        
-        // For first project, get first image; for second project, get second image, etc.
-        const imageIndex = (project.project_order || 1) - 1;
-        const imageData = imagesData?.[imageIndex];
-        
-        if (imageData?.images) {
-          projectImages.push({
-            id: project.project_order || 1,
-            image: imageData.images,
-            created_at: imageData.created_at
-          });
-        }
-        
         return {
           ...project,
-          images: projectImages,
+          images: [],
           liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : undefined
         };
       }) || [];
@@ -152,37 +130,8 @@ const ProjectsSection = () => {
       
       if (error) throw error;
       
-      // Handle images - save to image1 table based on project order
-      const projectOrder = updatedProject.project_order || 1;
-      
-      if (updatedProject.images && updatedProject.images.length > 0) {
-        const imageUrl = updatedProject.images[0]?.image || null;
-        
-        // Check if we need to update existing entry or create new one
-        const { data: existingImages } = await supabase
-          .from('image1')
-          .select('*')
-          .order('created_at', { ascending: true });
-        
-        const imageIndex = projectOrder - 1;
-        
-        if (existingImages && existingImages[imageIndex]) {
-          // Update existing image entry
-          const { error: updateError } = await supabase
-            .from('image1')
-            .update({ images: imageUrl })
-            .eq('id', existingImages[imageIndex].id);
-          
-          if (updateError) throw updateError;
-        } else {
-          // Insert new image entry
-          const { error: insertError } = await supabase
-            .from('image1')
-            .insert({ images: imageUrl });
-          
-          if (insertError) throw insertError;
-        }
-      }
+      // Handle images - temporarily disabled until project_images table is created
+      // Note: Images will be stored when project_images table is available
       
       // Remove from editing state
       setEditingProjects(prev => {

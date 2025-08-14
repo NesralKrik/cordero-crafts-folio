@@ -202,7 +202,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
         
         <div className="flex gap-2">
           <Button
-            className="flex-1 bg-accent hover:bg-accent/90 gap-2 transition-all duration-200 hover:scale-105 hover:shadow-md"
+            className="flex-1 bg-slate-800 text-white hover:bg-violet-600 gap-2 transition-all duration-200 hover:scale-105 hover:shadow-md"
             onClick={handleSave}
           >
             <Check size={16} />
