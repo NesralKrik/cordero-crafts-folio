@@ -107,7 +107,7 @@ const ResumeSection = () => {
           </Button>
           
           <Button
-            onClick={() => window.open('https://drive.google.com/drive/folders/1MVCDmtRROxEe1r-x0aqrJKpL4KuVWU4B?usp=sharing', '_blank')}
+            onClick={() => window.open('https://drive.google.com/drive/folders/188-cYmdeXqCgnK66VFQ7E5lpiOY9r4dL?usp=drive_link', '_blank')}
             variant="outline"
             className="gap-2"
           >

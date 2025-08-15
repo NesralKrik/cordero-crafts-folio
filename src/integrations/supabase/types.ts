@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
@@ -38,42 +38,6 @@ export type Database = {
           message?: string | null
           name?: string | null
           subject?: string | null
-        }
-        Relationships: []
-      }
-      image1: {
-        Row: {
-          created_at: string
-          id: number
-          images: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: number
-          images?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          images?: string | null
-        }
-        Relationships: []
-      }
-      image2: {
-        Row: {
-          created_at: string
-          id: number
-          images: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: number
-          images?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          images?: string | null
         }
         Relationships: []
       }
@@ -118,6 +82,38 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"] | null
         }
         Relationships: []
+      }
+      project_images: {
+        Row: {
+          created_at: string
+          id: string
+          images: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          images: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          images?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_images_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       projects: {
         Row: {

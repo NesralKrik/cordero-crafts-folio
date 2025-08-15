@@ -39,35 +39,26 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch images - try project_images first, fallback to working solution
-      let projectImagesData: any[] = [];
-      try {
-        const { data, error } = await supabase
-          .from('project_images')
-          .select('*')
-          .order('created_at', { ascending: true });
-        
-        if (error) {
-          console.warn('project_images table access failed:', error);
-          // Fallback to no images for now
-          projectImagesData = [];
-        } else {
-          projectImagesData = data || [];
-        }
-      } catch (err) {
-        console.warn('project_images table not accessible:', err);
-        projectImagesData = [];
+      // Fetch images from project_images table
+      const { data: projectImagesData, error: projectImagesError } = await supabase
+        .from('project_images')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (projectImagesError) {
+        console.error('Error fetching project images:', projectImagesError);
+        throw projectImagesError;
       }
 
       // Combine projects with their images based on project_id
       const projectsWithImages = projectsData?.map((project) => {
-        const projectImages: ProjectImage[] = projectImagesData
-          ?.filter((img: any) => img.project_id === project.id)
+        const projectImages: ProjectImage[] = (projectImagesData || [])
+          .filter((img: any) => img.project_id === project.id)
           .map((img: any) => ({
             id: Date.now() + Math.random(),
             image: img.images,
             created_at: img.created_at
-          })) || [];
+          }));
         
         return {
           ...project,
