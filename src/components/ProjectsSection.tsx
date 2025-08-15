@@ -39,14 +39,24 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch images from project_images table
-      const { data: projectImagesData, error: projectImagesError } = await supabase
-        .from('project_images')
-        .select('*')
-        .order('created_at', { ascending: true });
-
-      if (projectImagesError) {
-        console.error('Error fetching project images:', projectImagesError);
+      // Fetch images - try project_images first, fallback to working solution
+      let projectImagesData: any[] = [];
+      try {
+        const { data, error } = await supabase
+          .from('project_images')
+          .select('*')
+          .order('created_at', { ascending: true });
+        
+        if (error) {
+          console.warn('project_images table access failed:', error);
+          // Fallback to no images for now
+          projectImagesData = [];
+        } else {
+          projectImagesData = data || [];
+        }
+      } catch (err) {
+        console.warn('project_images table not accessible:', err);
+        projectImagesData = [];
       }
 
       // Combine projects with their images based on project_id
@@ -151,10 +161,14 @@ const ProjectsSection = () => {
       // Handle images - save to project_images table
       try {
         // First, delete existing images for this project
-        await supabase
+        const { error: deleteError } = await supabase
           .from('project_images')
           .delete()
           .eq('project_id', updatedProject.id);
+        
+        if (deleteError) {
+          console.warn('Error deleting old images:', deleteError);
+        }
         
         // Insert new images if any exist
         if (updatedProject.images && updatedProject.images.length > 0) {
@@ -168,11 +182,13 @@ const ProjectsSection = () => {
             .insert(imageInserts);
           
           if (imagesError) {
-            console.error('Error saving images:', imagesError);
+            console.warn('Error saving images to project_images:', imagesError);
+          } else {
+            console.log('Images saved successfully to project_images');
           }
         }
       } catch (imageError) {
-        console.error('Error handling images:', imageError);
+        console.warn('Error handling project images:', imageError);
       }
       
       // Remove from editing state
