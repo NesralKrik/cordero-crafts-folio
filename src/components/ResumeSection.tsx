@@ -90,14 +90,13 @@ const ResumeSection = () => {
   return (
     <section id="resume" className="section-padding bg-secondary/30 dark:bg-secondary/5 music:bg-secondary/10">
       <div className="container mx-auto">
-        <div className="flex justify-between items-center mb-10">
-          <SectionTitle 
-            title="Education & Awards" 
-            subtitle="My academic journey and achievements"
-            className="mb-0 text-center"
-            centered={true}
-          />
-          
+        <SectionTitle 
+          title="Education & Awards" 
+          subtitle="My academic journey and achievements"
+          centered={true}
+        />
+        
+        <div className="flex justify-center gap-4 mb-10">
           <Button
             onClick={handleDownloadCV}
             variant="outline"
@@ -105,6 +104,14 @@ const ResumeSection = () => {
           >
             <Download size={16} />
             Download CV
+          </Button>
+          
+          <Button
+            onClick={() => window.open('https://drive.google.com/drive/folders/1MVCDmtRROxEe1r-x0aqrJKpL4KuVWU4B?usp=sharing', '_blank')}
+            variant="outline"
+            className="gap-2"
+          >
+            My Awards and Certificate
           </Button>
         </div>
         

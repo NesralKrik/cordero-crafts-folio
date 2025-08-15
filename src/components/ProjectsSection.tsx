@@ -39,9 +39,9 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch images using photo table (mapped to project_images functionality)
+      // Fetch images from project_images table
       const { data: projectImagesData, error: projectImagesError } = await supabase
-        .from('photo')
+        .from('project_images')
         .select('*')
         .order('created_at', { ascending: true });
 
@@ -49,13 +49,13 @@ const ProjectsSection = () => {
         console.error('Error fetching project images:', projectImagesError);
       }
 
-      // Combine projects with their images based on project_id (using user_id as project_id)
+      // Combine projects with their images based on project_id
       const projectsWithImages = projectsData?.map((project) => {
         const projectImages: ProjectImage[] = projectImagesData
-          ?.filter((img: any) => img.user_id === project.id)
+          ?.filter((img: any) => img.project_id === project.id)
           .map((img: any) => ({
             id: Date.now() + Math.random(),
-            image: img.photo,
+            image: img.images,
             created_at: img.created_at
           })) || [];
         
@@ -148,23 +148,23 @@ const ProjectsSection = () => {
       
       if (error) throw error;
       
-      // Handle images - save to photo table (mapped to project_images functionality)
+      // Handle images - save to project_images table
       try {
         // First, delete existing images for this project
         await supabase
-          .from('photo')
+          .from('project_images')
           .delete()
-          .eq('user_id', updatedProject.id);
+          .eq('project_id', updatedProject.id);
         
         // Insert new images if any exist
         if (updatedProject.images && updatedProject.images.length > 0) {
           const imageInserts = updatedProject.images.map(img => ({
-            user_id: updatedProject.id, // Using user_id to store project_id
-            photo: img.image
+            project_id: updatedProject.id,
+            images: img.image
           }));
           
           const { error: imagesError } = await supabase
-            .from('photo')
+            .from('project_images')
             .insert(imageInserts);
           
           if (imagesError) {

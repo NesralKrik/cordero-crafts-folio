@@ -78,9 +78,6 @@ const MultipleImageUploader = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-medium">
-          Project Images
-        </h4>
         <Button
           type="button"
           variant="outline"
