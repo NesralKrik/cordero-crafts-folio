@@ -98,12 +98,12 @@ const ResumeSection = () => {
             centered={true}
           />
           
-          <Button 
-            variant="default" 
+          <Button
             onClick={handleDownloadCV}
-            className="transition-all duration-200 hover:scale-105 hover:shadow-md"
+            variant="outline"
+            className="gap-2"
           >
-            <Download size={16} className="mr-2" />
+            <Download size={16} />
             Download CV
           </Button>
         </div>

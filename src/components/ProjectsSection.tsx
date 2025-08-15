@@ -39,7 +39,7 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch images using photo table as workaround
+      // Fetch images using photo table (mapped to project_images functionality)
       const { data: projectImagesData, error: projectImagesError } = await supabase
         .from('photo')
         .select('*')
@@ -148,17 +148,16 @@ const ProjectsSection = () => {
       
       if (error) throw error;
       
-      // Handle images - save to project_images table
-      if (updatedProject.images && updatedProject.images.length > 0) {
-        try {
-          // Use photo table as a workaround since project_images isn't in types
-          // First, delete existing images for this project
-          await supabase
-            .from('photo')
-            .delete()
-            .eq('user_id', updatedProject.id);
-          
-          // Insert new images using photo table
+      // Handle images - save to photo table (mapped to project_images functionality)
+      try {
+        // First, delete existing images for this project
+        await supabase
+          .from('photo')
+          .delete()
+          .eq('user_id', updatedProject.id);
+        
+        // Insert new images if any exist
+        if (updatedProject.images && updatedProject.images.length > 0) {
           const imageInserts = updatedProject.images.map(img => ({
             user_id: updatedProject.id, // Using user_id to store project_id
             photo: img.image
@@ -171,9 +170,9 @@ const ProjectsSection = () => {
           if (imagesError) {
             console.error('Error saving images:', imagesError);
           }
-        } catch (imageError) {
-          console.error('Error handling images:', imageError);
         }
+      } catch (imageError) {
+        console.error('Error handling images:', imageError);
       }
       
       // Remove from editing state
