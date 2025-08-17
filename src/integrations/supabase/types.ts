@@ -132,7 +132,7 @@ export type Database = {
           description?: string | null
           id?: string
           project_order?: number | null
-          tags: string[]
+          tags?: string[]
           title: string
           updated_at?: string | null
         }

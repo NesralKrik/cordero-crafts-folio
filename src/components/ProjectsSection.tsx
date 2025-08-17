@@ -91,7 +91,7 @@ const ProjectsSection = () => {
         .insert({
           title: 'New Project',
           description: 'Project description',
-          tags: ['New'],
+          tags: [],
           category: 'Web App',
           project_order: projectOrder
         })
