@@ -63,6 +63,7 @@ const ProjectsSection = () => {
         return {
           ...project,
           images: projectImages,
+          tags: project.tags || [], // Ensure tags is always an array
           liveUrl: project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : undefined
         };
       }) || [];
