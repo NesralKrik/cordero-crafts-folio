@@ -1,7 +1,7 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import ProjectImageCarousel from './ProjectImageCarousel';
 
 export interface Project {
@@ -27,12 +27,19 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  
   const handleLiveDemo = () => {
     const url = project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : project.liveUrl;
     if (url) {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
   };
+
+  // Check if description is long (more than 3 lines approximately)
+  const isLongDescription = project.description.length > 150;
+  const displayDescription = isExpanded ? project.description : project.description.slice(0, 150);
+  const shouldShowToggle = isLongDescription;
 
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
@@ -51,7 +58,30 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
             </span>
           ))}
         </div>
-        <p className="text-muted-foreground mb-4 h-20 overflow-hidden">{project.description}</p>
+        <div className="text-muted-foreground mb-4">
+          <p className={shouldShowToggle && !isExpanded ? 'line-clamp-3' : ''}>
+            {displayDescription}
+            {!isExpanded && isLongDescription && '...'}
+          </p>
+          {shouldShowToggle && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="mt-2 p-0 h-auto text-sm text-primary hover:text-primary/80"
+            >
+              {isExpanded ? (
+                <>
+                  Show less <ChevronUp size={16} className="ml-1" />
+                </>
+              ) : (
+                <>
+                  See more <ChevronDown size={16} className="ml-1" />
+                </>
+              )}
+            </Button>
+          )}
+        </div>
         <Button variant="outline" className="w-full" onClick={handleLiveDemo}>
           <ExternalLink size={16} className="mr-2" />
           Live Demo

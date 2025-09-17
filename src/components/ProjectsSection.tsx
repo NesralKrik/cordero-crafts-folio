@@ -13,8 +13,10 @@ const ProjectsSection = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingProjects, setEditingProjects] = useState<Set<string>>(new Set());
-  // Make admin controls always visible since authentication is bypassed
-  const isAdmin = true;
+  // Check if we're in development environment (Lovable) vs production
+  const isDevelopment = window.location.hostname === 'localhost' || 
+                       window.location.hostname.includes('lovable.app');
+  const isAdmin = isDevelopment;
   const { toast } = useToast();
   
   const categories = ['All', 'Web App', 'UI Design', 'Mobile App'];

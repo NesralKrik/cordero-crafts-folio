@@ -216,13 +216,11 @@ html {
   @apply text-white;
 }
 
-/* Ensure skill headings and section headings use the correct text color in all modes */
-.dark .glass-card h4,
-.dark .skills-item h4 span {
-  @apply text-foreground;
-}
-
-.light .glass-card h4,
-.light .skills-item h4 span {
-  @apply text-foreground;
+@layer utilities {
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
 }
