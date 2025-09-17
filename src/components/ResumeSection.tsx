@@ -103,7 +103,7 @@ const ResumeSection = () => {
             className="gap-2"
           >
             <Download size={16} />
-            Download CV
+            My Resume
           </Button>
           
           <Button

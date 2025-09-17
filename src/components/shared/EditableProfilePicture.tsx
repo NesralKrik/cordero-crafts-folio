@@ -27,6 +27,9 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const { theme } = useTheme();
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  
+  // Only allow editing in development mode
+  const isDevelopment = import.meta.env.DEV;
 
   // Load existing profile picture from database
   useEffect(() => {
@@ -188,17 +191,19 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
         )}
       </Avatar>
       
-      <button
-        onClick={handleEditClick}
-        disabled={isUploading}
-        className="absolute top-0 right-0 bg-accent hover:bg-accent/80 text-white p-1 rounded-full transform translate-x-1/3 -translate-y-1/3 transition-colors"
-      >
-        {isUploading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Pencil className="h-4 w-4" />
-        )}
-      </button>
+      {isDevelopment && (
+        <button
+          onClick={handleEditClick}
+          disabled={isUploading}
+          className="absolute top-0 right-0 bg-accent hover:bg-accent/80 text-white p-1 rounded-full transform translate-x-1/3 -translate-y-1/3 transition-colors"
+        >
+          {isUploading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Pencil className="h-4 w-4" />
+          )}
+        </button>
+      )}
       
       {showSaveButton && (
         <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2 flex gap-2">
