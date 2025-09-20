@@ -211,7 +211,6 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
             onClick={handleSave}
             disabled={isUploading}
             size="sm"
-            className="bg-green-600 hover:bg-green-700"
           >
             {isUploading ? (
               <>
