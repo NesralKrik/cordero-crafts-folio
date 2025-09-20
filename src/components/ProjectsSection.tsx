@@ -5,7 +5,6 @@ import ProjectCard, { Project, ProjectImage } from './shared/ProjectCard';
 import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
 import { Plus, Pencil } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
 
