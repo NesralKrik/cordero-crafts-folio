@@ -68,7 +68,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
               variant="ghost"
               size="sm"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="mt-2 p-0 h-auto text-sm text-primary hover:text-primary/80"
+              className="mt-2 p-0 h-auto text-sm text-primary hover:text-primary/80 hover:bg-transparent"
             >
               {isExpanded ? (
                 <>
