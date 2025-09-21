@@ -40,11 +40,11 @@ const ProjectsSection = () => {
 
       if (projectsError) throw projectsError;
 
-      // Fetch images from project_images table
+      // Fetch images from project_images table ordered by image_order
       const { data: projectImagesData, error: projectImagesError } = await supabase
         .from('project_images')
         .select('*')
-        .order('created_at', { ascending: true });
+        .order('image_order', { ascending: true });
 
       if (projectImagesError) {
         console.error('Error fetching project images:', projectImagesError);
@@ -163,11 +163,12 @@ const ProjectsSection = () => {
           console.warn('Error deleting old images:', deleteError);
         }
         
-        // Insert new images if any exist
+        // Insert new images if any exist with proper ordering
         if (updatedProject.images && updatedProject.images.length > 0) {
-          const imageInserts = updatedProject.images.map(img => ({
+          const imageInserts = updatedProject.images.map((img, index) => ({
             project_id: updatedProject.id,
-            images: img.image
+            images: img.image,
+            image_order: index + 1
           }));
           
           const { error: imagesError } = await supabase
