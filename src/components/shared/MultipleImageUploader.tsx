@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Upload, X, Eye } from 'lucide-react';
+import { Upload, X, Eye, GripVertical } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -17,6 +17,8 @@ const MultipleImageUploader = ({
 }: MultipleImageUploaderProps) => {
   const [uploading, setUploading] = useState(false);
   const [hoveredImage, setHoveredImage] = useState<number | null>(null);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const uploadImageToSupabase = async (file: File): Promise<string> => {
@@ -75,6 +77,52 @@ const MultipleImageUploader = ({
     fileInputRef.current?.click();
   };
 
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/html', '');
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverIndex(index);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, dropIndex: number) => {
+    e.preventDefault();
+    
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const newImages = [...images];
+    const draggedImage = newImages[draggedIndex];
+    
+    // Remove the dragged image from its original position
+    newImages.splice(draggedIndex, 1);
+    
+    // Insert it at the new position
+    newImages.splice(dropIndex, 0, draggedImage);
+    
+    onImagesChange(newImages);
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+    
+    toast.success('Image position updated!');
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -105,21 +153,38 @@ const MultipleImageUploader = ({
           {images.map((imageUrl, index) => (
             <div
               key={index}
-              className="relative group aspect-square rounded-lg overflow-hidden border border-border"
+              draggable
+              onDragStart={(e) => handleDragStart(e, index)}
+              onDragOver={(e) => handleDragOver(e, index)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(e, index)}
+              onDragEnd={handleDragEnd}
+              className={`relative group aspect-square rounded-lg overflow-hidden border transition-all duration-200 cursor-move ${
+                draggedIndex === index 
+                  ? 'border-primary opacity-50 scale-95' 
+                  : dragOverIndex === index 
+                  ? 'border-primary border-2 scale-105' 
+                  : 'border-border hover:border-primary/50'
+              }`}
               onMouseEnter={() => setHoveredImage(index)}
               onMouseLeave={() => setHoveredImage(null)}
             >
+              {/* Drag handle */}
+              <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/50 rounded p-1">
+                <GripVertical className="h-4 w-4 text-white" />
+              </div>
+              
               <img
                 src={imageUrl}
                 alt={`Project image ${index + 1}`}
                 className={`w-full h-full object-cover transition-transform duration-300 ${
-                  hoveredImage === index ? 'scale-110' : 'scale-100'
+                  hoveredImage === index && draggedIndex === null ? 'scale-110' : 'scale-100'
                 }`}
               />
               
               {/* Hover overlay */}
               <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-300 ${
-                hoveredImage === index ? 'opacity-100' : 'opacity-0'
+                hoveredImage === index && draggedIndex === null ? 'opacity-100' : 'opacity-0'
               }`}>
                 <div className="flex space-x-2">
                   <Button
@@ -150,6 +215,9 @@ const MultipleImageUploader = ({
           <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
           <p className="text-sm text-muted-foreground">
             No images uploaded yet. Click "Upload Images" to add up to {maxImages} images.
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Once uploaded, drag images to reorder them.
           </p>
         </div>
       )}
