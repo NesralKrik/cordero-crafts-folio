@@ -105,11 +105,24 @@ const MultipleImageUploader = ({
     const newImages = [...images];
     const draggedImage = newImages[draggedIndex];
     
+    // Calculate the correct insertion index
+    let targetIndex = dropIndex;
+    
+    // If dragging from left to right (higher index), adjust target index
+    if (draggedIndex < dropIndex) {
+      targetIndex = dropIndex;
+    }
+    
     // Remove the dragged image from its original position
     newImages.splice(draggedIndex, 1);
     
-    // Insert it at the new position
-    newImages.splice(dropIndex, 0, draggedImage);
+    // Adjust target index if we removed an item before the target position
+    if (draggedIndex < dropIndex) {
+      targetIndex = dropIndex - 1;
+    }
+    
+    // Insert the dragged image at the correct position
+    newImages.splice(targetIndex, 0, draggedImage);
     
     onImagesChange(newImages);
     setDraggedIndex(null);
