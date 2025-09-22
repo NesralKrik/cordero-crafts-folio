@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Upload, X, Eye, GripVertical } from 'lucide-react';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Upload, Trash2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -182,44 +183,57 @@ const MultipleImageUploader = ({
               onMouseEnter={() => setHoveredImage(index)}
               onMouseLeave={() => setHoveredImage(null)}
             >
-              {/* Drag handle */}
-              <div className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/50 rounded p-1">
-                <GripVertical className="h-4 w-4 text-white" />
-              </div>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <img
+                    src={imageUrl}
+                    alt={`Project image ${index + 1}`}
+                    className={`w-full h-full object-cover transition-transform duration-300 cursor-pointer ${
+                      hoveredImage === index && draggedIndex === null ? 'scale-110' : 'scale-100'
+                    }`}
+                  />
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
+                  <img 
+                    src={imageUrl} 
+                    alt={`Project image ${index + 1}`} 
+                    className="w-full h-full object-contain"
+                  />
+                </DialogContent>
+              </Dialog>
               
-              <img
-                src={imageUrl}
-                alt={`Project image ${index + 1}`}
-                className={`w-full h-full object-cover transition-transform duration-300 ${
-                  hoveredImage === index && draggedIndex === null ? 'scale-110' : 'scale-100'
-                }`}
-              />
-              
-              {/* Hover overlay */}
-              <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-300 ${
+              {/* Delete button - bottom right on hover */}
+              <div className={`absolute bottom-2 right-2 z-10 transition-opacity duration-300 ${
                 hoveredImage === index && draggedIndex === null ? 'opacity-100' : 'opacity-0'
               }`}>
-                <div className="flex space-x-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => window.open(imageUrl, '_blank')}
-                    className="bg-white/90 text-black hover:bg-white"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleRemoveImage(index)}
-                    className="bg-destructive/90 hover:bg-destructive"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => handleRemoveImage(index)}
+                  className="bg-destructive/90 hover:bg-destructive p-2"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           ))}
+          
+          {/* Add more images button */}
+          {images.length < maxImages && (
+            <div
+              className="relative group aspect-square rounded-lg border-2 border-dashed border-border hover:border-primary/50 cursor-pointer transition-all duration-200 bg-background/50 hover:bg-accent/50"
+              onClick={handleUploadClick}
+            >
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center">
+                  <Plus className="h-8 w-8 mx-auto text-muted-foreground group-hover:text-primary transition-colors" />
+                  <p className="text-xs text-muted-foreground group-hover:text-primary transition-colors mt-2">
+                    Add Images
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
