@@ -24,12 +24,13 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [showSaveButton, setShowSaveButton] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const { theme } = useTheme();
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   
-  // Always allow editing in production and development
-  const isDevelopment = true;
+  // Only show edit button in Lovable editor, not in published version
+  const isDevelopment = import.meta.env.DEV;
 
   // Load existing profile picture from database
   useEffect(() => {
@@ -180,7 +181,11 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const displayImage = previewImage || currentImage;
 
   return (
-    <div className="relative">
+    <div 
+      className="relative group"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <Avatar className={`${size} ${theme === 'dark' ? 'border border-slate-700' : 'border border-slate-200'}`}>
         {displayImage ? (
           <AvatarImage src={displayImage} alt={alt} className="object-cover" />
@@ -192,17 +197,21 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
       </Avatar>
       
       {isDevelopment && (
-        <button
-          onClick={handleEditClick}
-          disabled={isUploading}
-          className="absolute top-0 right-0 bg-accent hover:bg-accent/80 text-white p-1 rounded-full transform translate-x-1/3 -translate-y-1/3 transition-colors"
-        >
-          {isUploading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Pencil className="h-4 w-4" />
-          )}
-        </button>
+        <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-300 rounded-full ${
+          isHovered && !showSaveButton ? 'opacity-100' : 'opacity-0'
+        }`}>
+          <button
+            onClick={handleEditClick}
+            disabled={isUploading}
+            className="bg-accent hover:bg-accent/80 text-white p-2 rounded-full transition-colors"
+          >
+            {isUploading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Pencil className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       )}
       
       {showSaveButton && (
