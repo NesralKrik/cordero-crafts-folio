@@ -28,8 +28,8 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   
-  // Only allow editing in development mode
-  const isDevelopment = import.meta.env.DEV;
+  // Always allow editing in production and development
+  const isDevelopment = true;
 
   // Load existing profile picture from database
   useEffect(() => {

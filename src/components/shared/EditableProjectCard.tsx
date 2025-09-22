@@ -31,6 +31,13 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     onUpdate(editedProject);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSave();
+    }
+  };
+
   const handleAddTag = () => {
     if (newTag.trim() && !editedProject.tags.includes(newTag.trim())) {
       setEditedProject({
@@ -118,7 +125,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
 
   return (
     <div className="bg-card rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
-      <div className="p-6 space-y-4">
+      <div className="p-6 space-y-4" onKeyDown={handleKeyDown}>
         <div className="space-y-2">
           <label htmlFor="title" className="text-sm font-medium">Title</label>
           <Input
