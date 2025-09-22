@@ -29,7 +29,8 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   
   // Only show edit button in Lovable editor, not in published version
-  const isDevelopment = import.meta.env.DEV;
+  const isDevelopment = window.location.hostname === 'localhost' || 
+                       window.location.hostname.includes('lovable.app');
 
   // Load existing profile picture from database
   useEffect(() => {
