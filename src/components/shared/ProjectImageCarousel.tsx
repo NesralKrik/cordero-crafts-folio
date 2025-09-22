@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ProjectImage } from './ProjectCard';
 
 interface ProjectImageCarouselProps {
@@ -24,19 +25,30 @@ const ProjectImageCarousel = ({ images, projectTitle }: ProjectImageCarouselProp
       <CarouselContent>
         {images.map((image, index) => (
           <CarouselItem key={image.id}>
-            <div 
-              className="relative h-48 overflow-hidden cursor-pointer"
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <img 
-                src={image.image} 
-                alt={`${projectTitle} - Image ${index + 1}`} 
-                className={`w-full h-full object-cover transition-transform duration-300 ${
-                  hoveredIndex === index ? 'scale-110' : 'scale-100'
-                }`}
-              />
-            </div>
+            <Dialog>
+              <DialogTrigger asChild>
+                <div 
+                  className="relative h-48 overflow-hidden cursor-pointer"
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                >
+                  <img 
+                    src={image.image} 
+                    alt={`${projectTitle} - Image ${index + 1}`} 
+                    className={`w-full h-full object-cover transition-transform duration-300 ${
+                      hoveredIndex === index ? 'scale-110' : 'scale-100'
+                    }`}
+                  />
+                </div>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
+                <img 
+                  src={image.image} 
+                  alt={`${projectTitle} - Image ${index + 1}`} 
+                  className="w-full h-full object-contain"
+                />
+              </DialogContent>
+            </Dialog>
           </CarouselItem>
         ))}
       </CarouselContent>
