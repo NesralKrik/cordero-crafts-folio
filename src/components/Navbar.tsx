@@ -95,7 +95,7 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden backdrop-blur-sm shadow-lg bg-white/95 dark:bg-slate-900/95 text-foreground">
+        <div className="md:hidden backdrop-blur-sm shadow-lg bg-white/95 dark:bg-slate-900/95">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navItems.map((item) => (
               <a
@@ -104,8 +104,8 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   activeSection === item.href.substring(1)
-                    ? 'text-accent bg-slate-100 dark:bg-slate-800'
-                    : 'text-foreground hover:text-accent'
+                    ? 'text-accent bg-slate-800 dark:bg-slate-800 light:bg-slate-100'
+                    : 'hover:text-accent'
                 }`}
               >
                 {item.name}
