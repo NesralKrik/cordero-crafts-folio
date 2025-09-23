@@ -95,7 +95,7 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900/95 backdrop-blur-sm shadow-lg dark:bg-slate-900/95 light:bg-white/95">
+        <div className="md:hidden bg-white/95 backdrop-blur-sm shadow-lg dark:bg-slate-900/95">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navItems.map((item) => (
               <a
