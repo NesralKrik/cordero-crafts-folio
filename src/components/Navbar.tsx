@@ -48,7 +48,7 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-slate-900/90 backdrop-blur-sm shadow-sm dark:bg-slate-900/90 light:bg-transparent light:backdrop-blur-sm' : 'bg-transparent'
+        isScrolled ? 'bg-background/90 backdrop-blur-sm shadow-sm border-b border-border' : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -95,7 +95,7 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white/95 backdrop-blur-sm shadow-lg dark:bg-slate-900/95">
+        <div className="md:hidden bg-background/95 backdrop-blur-sm shadow-lg border-b border-border">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navItems.map((item) => (
               <a
@@ -104,7 +104,7 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3 py-2 rounded-md text-base font-medium ${
                   activeSection === item.href.substring(1)
-                    ? 'text-accent bg-slate-800 dark:bg-slate-800 light:bg-slate-100'
+                    ? 'text-accent bg-secondary'
                     : 'hover:text-accent'
                 }`}
               >
