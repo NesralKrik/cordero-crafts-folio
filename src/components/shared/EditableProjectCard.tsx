@@ -38,6 +38,13 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
     }
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey && e.target instanceof HTMLInputElement) {
+      e.preventDefault();
+      handleSave();
+    }
+  };
+
   const handleAddTag = () => {
     if (newTag.trim() && !editedProject.tags.includes(newTag.trim())) {
       setEditedProject({
@@ -133,6 +140,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="title"
             value={editedProject.title}
             onChange={handleChange}
+            onKeyDown={handleInputKeyDown}
             placeholder="Enter project title"
           />
         </div>
@@ -144,6 +152,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
             name="category"
             value={editedProject.category || ''}
             onChange={handleChange}
+            onKeyDown={handleInputKeyDown}
             placeholder="Enter project category"
           />
         </div>

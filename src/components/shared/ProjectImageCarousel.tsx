@@ -1,7 +1,8 @@
 
 import React, { useState } from 'react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { X } from 'lucide-react';
 import { ProjectImage } from './ProjectCard';
 
 interface ProjectImageCarouselProps {
@@ -42,6 +43,10 @@ const ProjectImageCarousel = ({ images, projectTitle }: ProjectImageCarouselProp
                 </div>
               </DialogTrigger>
               <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
+                <DialogClose className="absolute right-4 top-4 z-10 rounded-sm bg-red-500 text-white p-2 transition-colors hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2">
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Close</span>
+                </DialogClose>
                 <img 
                   src={image.image} 
                   alt={`${projectTitle} - Image ${index + 1}`} 
