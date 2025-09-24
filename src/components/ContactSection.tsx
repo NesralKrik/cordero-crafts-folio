@@ -40,6 +40,23 @@ const ContactSection = () => {
       
       toast.success("Message sent successfully! I'll get back to you soon.");
       
+      // Send email notification
+      try {
+        await supabase.functions.invoke('send-contact-email', {
+          body: {
+            type: 'contact',
+            name: fullName.trim(),
+            email: email.trim(),
+            subject: subject.trim(),
+            message: message.trim()
+          }
+        });
+        console.log("Email notification sent successfully");
+      } catch (emailError) {
+        console.error("Error sending email notification:", emailError);
+        // Don't show error to user since main form submission was successful
+      }
+      
       // Reset form fields
       setFullName('');
       setEmail('');

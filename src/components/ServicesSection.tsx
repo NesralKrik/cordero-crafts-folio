@@ -102,6 +102,23 @@ const ServicesSection = () => {
       
       toast.success("Service request submitted successfully! I'll get back to you soon.");
       
+      // Send email notification
+      try {
+        await supabase.functions.invoke('send-contact-email', {
+          body: {
+            type: 'service',
+            name: name.trim(),
+            email: email.trim(),
+            projectDetails: projectDetails.trim(),
+            attachmentUrl: imageUrl
+          }
+        });
+        console.log("Email notification sent successfully");
+      } catch (emailError) {
+        console.error("Error sending email notification:", emailError);
+        // Don't show error to user since main form submission was successful
+      }
+      
       // Reset form
       setName('');
       setEmail('');
