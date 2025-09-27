@@ -1,73 +1,82 @@
-# Welcome to your Lovable project
+# Nesral – Personal Portfolio Website
 
-## Project info
+**By Kirk Larsen I. Cordero**
 
-**URL**: https://lovable.dev/projects/a46e1705-4b40-454c-a56f-54aad1658ddb
+Welcome to Nesral, my personal website portfolio. As a passionate Computer Science graduate and front-end developer, I created this platform to showcase my work, skills, and services. Nesral reflects my journey, creativity, and dedication to crafting seamless and user-focused digital experiences.
 
-## How can I edit this code?
+## 📌 Table of Contents
 
-There are several ways of editing your application.
+- [About Me](#-about-me)
+- [Features](#-features)
+- [Technologies Used](#-technologies-used)
+- [Projects](#-projects)
+- [Education & Awards](#-education--awards)
+- [Contact](#-contact)
+- [Live Demo](#-live-demo)
 
-**Use Lovable**
+## 👨‍💻 About Me
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/a46e1705-4b40-454c-a56f-54aad1658ddb) and start prompting.
+I'm Kirk Larsen I. Cordero, a resourceful and creative Computer Science graduate with a strong foundation in:
 
-Changes made via Lovable will be committed automatically to this repo.
+- **System Development**
+- **UI/UX Design**
+- **Database Integration**
 
-**Use your preferred IDE**
+I use structured SDLC practices, create user-centric designs, and leverage modern development tools to build intuitive digital products that solve real-world problems.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 🛠️ Features
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- Interactive personal portfolio and resume
+- Showcased web and mobile development projects
+- Request-a-service contact form
+- Responsive design (mobile-first)
+- Integrated social and contact links
 
-Follow these steps:
+## 💻 Technologies Used
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+- **Frontend**: HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS
+- **Backend/Database**: Supabase, PostgreSQL
+- **Design Tools**: Figma, Canva
+- **Utilities**: Microsoft Office Suite, Power BI
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## 🚀 Projects
 
-# Step 3: Install the necessary dependencies.
-npm i
+### 📘 QRLib
+A QR code system that streamlines book circulation and attendance at Norzagaray College Library.  
+**Stack**: React, Tailwind CSS, PostgreSQL, Supabase
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+### 💼 Nesral
+This website itself! A portfolio platform designed to present my skills, education, services, and project highlights.
 
-**Edit a file directly in GitHub**
+*More projects coming soon...*
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 🎓 Education & Awards
 
-**Use GitHub Codespaces**
+**Bachelor of Science in Computer Science**  
+Norzagaray College (2021–2025)  
+GWA (4th Year): 1.42
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Academic Honors
+- **Dean's Lister** (2023–2025)
+- GWA 1.46 (Feb 2024), GWA 1.54 (3rd Year, both semesters)
+- **Academic Excellence Award**
+- **SHS**: General Average 94 (2020)
+- **JHS**: 4th Honors (2017), 8th Honors (2016)
 
-## What technologies are used for this project?
+## 📬 Contact
 
-This project is built with:
+Interested in working together? Have a project in mind? Let's talk!
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- 📧 **Email**: kirklarsenc@gmail.com
+- 📱 **Phone**: 0945-426-2509
+- 💬 **Messenger**: @kirklarsen.cordero.12
+- 📘 **Facebook**: Kirk Larsen Cordero
 
-## How can I deploy this project?
+## 🌐 Live Demo
 
-Simply open [Lovable](https://lovable.dev/projects/a46e1705-4b40-454c-a56f-54aad1658ddb) and click on Share -> Publish.
+Check out the live site here:  
+🔗 **https://nesral.online**
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+© 2025 Kirk Larsen I. Cordero. All rights reserved.
