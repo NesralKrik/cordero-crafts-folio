@@ -24,7 +24,7 @@ const TypingEffect = ({
   useEffect(() => {
     if (texts.length === 0) return;
     
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     
     if (isWaiting) {
       timeout = setTimeout(() => {
