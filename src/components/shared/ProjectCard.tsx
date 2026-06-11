@@ -30,7 +30,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   
   const handleLiveDemo = () => {
-    const url = project.title === 'QRLib' ? 'https://www.ncl-qrlib.com/' : project.liveUrl;
+    const url = project.title === 'QRLib' ? 'https://nclqrlib.com/' : project.liveUrl;
     if (url) {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
