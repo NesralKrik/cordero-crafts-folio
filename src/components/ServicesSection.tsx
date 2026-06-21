@@ -172,7 +172,7 @@ const ServicesSection = () => {
                 </label>
                 <Input 
                   id="name"
-                  placeholder="John Smith" 
+                  placeholder="Nesral" 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required 
@@ -186,7 +186,7 @@ const ServicesSection = () => {
                 <Input 
                   id="email"
                   type="email" 
-                  placeholder="smith@gmaii.com" 
+                  placeholder="nesral@gmail.com" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required 

@@ -166,7 +166,7 @@ const ContactSection = () => {
                   </label>
                   <Input 
                     id="fullName" 
-                    placeholder="John Smith" 
+                    placeholder="Nesral" 
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required 
@@ -180,7 +180,7 @@ const ContactSection = () => {
                   <Input 
                     id="email" 
                     type="email" 
-                    placeholder="smith@gmaii.com" 
+                    placeholder="nesral@gmail.com" 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required 
