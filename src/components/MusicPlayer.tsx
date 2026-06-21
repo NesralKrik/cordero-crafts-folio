@@ -1,49 +1,52 @@
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/useTheme';
 
+// Module-level singleton so multiple <MusicPlayer /> instances
+// (e.g. desktop + mobile navbar) share ONE audio element and never echo.
+let sharedAudio: HTMLAudioElement | null = null;
+
+const getAudio = (): HTMLAudioElement => {
+  if (!sharedAudio) {
+    sharedAudio = new Audio('/background-music.mp3');
+    sharedAudio.loop = true;
+    sharedAudio.volume = 0.4;
+  }
+  return sharedAudio;
+};
+
 const MusicPlayer = () => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { isMusicPlaying, setIsMusicPlaying } = useTheme();
 
   useEffect(() => {
-    // Initialize audio element
-    if (!audioRef.current) {
-      audioRef.current = new Audio('/background-music.mp3');
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.4;
-      
-      // Handle audio loading errors gracefully
-      audioRef.current.onerror = () => {
-        console.warn('Background music file not found - music player will be disabled');
-        setIsMusicPlaying(false);
-      };
-    }
+    const audio = getAudio();
 
-    // Handle play/pause
-    if (isMusicPlaying && audioRef.current) {
-      // Check if audio can actually be played before attempting
-      audioRef.current.load();
-      const playPromise = audioRef.current.play();
-      
-      if (playPromise !== undefined) {
-        playPromise.catch(error => {
-          console.warn('Audio playback not available:', error.message);
-          setIsMusicPlaying(false);
-        });
+    const handleError = () => {
+      console.warn('Background music file not found - music player will be disabled');
+      setIsMusicPlaying(false);
+    };
+    audio.addEventListener('error', handleError);
+
+    if (isMusicPlaying) {
+      if (audio.paused) {
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((error) => {
+            console.warn('Audio playback not available:', error.message);
+            setIsMusicPlaying(false);
+          });
+        }
       }
-    } else if (audioRef.current) {
-      audioRef.current.pause();
+    } else {
+      if (!audio.paused) {
+        audio.pause();
+      }
     }
 
-    // Cleanup on component unmount
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      audio.removeEventListener('error', handleError);
     };
   }, [isMusicPlaying, setIsMusicPlaying]);
 
