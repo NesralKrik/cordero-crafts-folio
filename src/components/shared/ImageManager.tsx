@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2, Upload } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadFileViaEdge } from '@/lib/editClient';
 import { ProjectImage } from './ProjectCard';
 import {
   AlertDialog,
@@ -32,24 +32,7 @@ const ImageManager: React.FC<ImageManagerProps> = ({ images, onImagesChange }) =
   };
 
   const uploadImageToSupabase = async (file: File) => {
-    try {
-      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
-      
-      const { data, error } = await supabase.storage
-        .from('project-images')
-        .upload(filename, file);
-      
-      if (error) throw error;
-      
-      const { data: publicUrlData } = supabase.storage
-        .from('project-images')
-        .getPublicUrl(data.path);
-        
-      return publicUrlData.publicUrl;
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      throw error;
-    }
+    return uploadFileViaEdge('project-images', file);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

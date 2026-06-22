@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Plus, X, Check, Upload } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadFileViaEdge } from '@/lib/editClient';
 import MultipleImageUploader from './MultipleImageUploader';
 
 interface EditableProjectCardProps {
@@ -63,24 +63,7 @@ const EditableProjectCard: React.FC<EditableProjectCardProps> = ({ project, onUp
   };
 
   const uploadImageToSupabase = async (file: File) => {
-    try {
-      const filename = `${Date.now()}-${file.name.replace(/\s/g, '_')}`;
-      
-      const { data, error } = await supabase.storage
-        .from('project-images')
-        .upload(filename, file);
-      
-      if (error) throw error;
-      
-      const { data: publicUrlData } = supabase.storage
-        .from('project-images')
-        .getPublicUrl(data.path);
-        
-      return publicUrlData.publicUrl;
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      throw error;
-    }
+    return uploadFileViaEdge('project-images', file);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

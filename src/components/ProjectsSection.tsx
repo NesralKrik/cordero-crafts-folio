@@ -6,6 +6,7 @@ import EditableProjectCard from './shared/EditableProjectCard';
 import { Button } from '@/components/ui/button';
 import { Plus, Pencil } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { callEditFn } from '@/lib/editClient';
 import { useToast } from '@/components/ui/use-toast';
 
 const ProjectsSection = () => {
@@ -84,40 +85,33 @@ const ProjectsSection = () => {
 
   const handleAddProject = async () => {
     if (!isAdmin) return;
-    
+
     try {
       const projectOrder = projects.length + 1;
-      
-      const { data, error } = await supabase
-        .from('projects')
-        .insert({
+
+      const res = await callEditFn<{ data: { id: string } }>('insert_project', {
+        data: {
           title: 'New Project',
           description: 'Project description',
           tags: [],
           category: 'Web App',
-          project_order: projectOrder
-        })
-        .select('id')
-        .single();
-      
-      if (error) throw error;
-      
-      // Refresh projects after adding
+          project_order: projectOrder,
+        },
+      });
+
       await fetchProjects();
-      
-      // Set the new project to editing mode
-      setEditingProjects(prev => new Set([...prev, data.id]));
-      
+      setEditingProjects((prev) => new Set([...prev, res.data.id]));
+
       toast({
-        title: "Project added",
-        description: "New project has been created successfully."
+        title: 'Project added',
+        description: 'New project has been created successfully.',
       });
     } catch (error: any) {
       console.error('Error adding project:', error);
       toast({
-        title: "Error adding project",
-        description: error.message || "An error occurred while adding the project",
-        variant: "destructive"
+        title: 'Error adding project',
+        description: error.message || 'An error occurred while adding the project',
+        variant: 'destructive',
       });
     }
   };
@@ -136,75 +130,43 @@ const ProjectsSection = () => {
 
   const updateProject = async (updatedProject: Project) => {
     try {
-      // Update project data
-      const projectData = {
-        title: updatedProject.title,
-        description: updatedProject.description,
-        tags: updatedProject.tags,
-        category: updatedProject.category
-      };
-      
-      const { error } = await supabase
-        .from('projects')
-        .update(projectData)
-        .eq('id', updatedProject.id);
-      
-      if (error) throw error;
-      
-      // Handle images - save to project_images table
-      try {
-        // First, delete existing images for this project
-        const { error: deleteError } = await supabase
-          .from('project_images')
-          .delete()
-          .eq('project_id', updatedProject.id);
-        
-        if (deleteError) {
-          console.warn('Error deleting old images:', deleteError);
-        }
-        
-        // Insert new images if any exist with proper ordering
-        if (updatedProject.images && updatedProject.images.length > 0) {
-          const imageInserts = updatedProject.images.map((img, index) => ({
-            project_id: updatedProject.id,
-            images: img.image,
-            image_order: index + 1
-          }));
-          
-          const { error: imagesError } = await supabase
-            .from('project_images')
-            .insert(imageInserts);
-          
-          if (imagesError) {
-            console.warn('Error saving images to project_images:', imagesError);
-          } else {
-            console.log('Images saved successfully to project_images');
-          }
-        }
-      } catch (imageError) {
-        console.warn('Error handling project images:', imageError);
-      }
-      
-      // Remove from editing state
-      setEditingProjects(prev => {
+      await callEditFn('update_project', {
+        id: updatedProject.id,
+        data: {
+          title: updatedProject.title,
+          description: updatedProject.description,
+          tags: updatedProject.tags,
+          category: updatedProject.category,
+        },
+      });
+
+      // Replace images for this project
+      await callEditFn('replace_project_images', {
+        project_id: updatedProject.id,
+        images: (updatedProject.images || []).map((img, index) => ({
+          image: img.image,
+          image_order: index + 1,
+        })),
+      });
+
+      setEditingProjects((prev) => {
         const newSet = new Set(prev);
         newSet.delete(updatedProject.id);
         return newSet;
       });
-      
-      // Refresh projects after update
+
       await fetchProjects();
-      
+
       toast({
-        title: "Project updated",
-        description: "Your project has been updated successfully."
+        title: 'Project updated',
+        description: 'Your project has been updated successfully.',
       });
     } catch (error: any) {
       console.error('Error updating project:', error);
       toast({
-        title: "Error updating project",
-        description: error.message || "An error occurred while updating the project",
-        variant: "destructive"
+        title: 'Error updating project',
+        description: error.message || 'An error occurred while updating the project',
+        variant: 'destructive',
       });
     }
   };
