@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Upload, Trash2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadFileViaEdge } from '@/lib/editClient';
 
 interface MultipleImageUploaderProps {
   images: string[];
@@ -23,21 +23,7 @@ const MultipleImageUploader = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const uploadImageToSupabase = async (file: File): Promise<string> => {
-    const fileName = `${Date.now()}-${file.name}`;
-    
-    const { data, error } = await supabase.storage
-      .from('project-images')
-      .upload(fileName, file);
-    
-    if (error) {
-      throw error;
-    }
-    
-    const { data: { publicUrl } } = supabase.storage
-      .from('project-images')
-      .getPublicUrl(data.path);
-    
-    return publicUrl;
+    return uploadFileViaEdge('project-images', file);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

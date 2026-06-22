@@ -5,6 +5,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { callEditFn, uploadFileViaEdge } from '@/lib/editClient';
 
 interface EditableProfilePictureProps {
   src: string;
@@ -105,61 +106,31 @@ const EditableProfilePicture: React.FC<EditableProfilePictureProps> = ({
     if (!selectedFile) return;
 
     setIsUploading(true);
-    
+
     try {
-      // Convert file to base64 for storing in database
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        const base64String = event.target?.result as string;
-        
-        try {
-          // Save to database
-          const { error } = await supabase
-            .from('photo')
-            .insert({
-              photo: base64String,
-              user_id: null // Since we removed auth, set to null
-            });
+      // Upload to storage via edge function, then save its public URL in `photo`.
+      const publicUrl = await uploadFileViaEdge('profile-pictures', selectedFile);
+      await callEditFn('insert_photo', { photo: publicUrl });
 
-          if (error) {
-            throw error;
-          }
+      setCurrentImage(publicUrl);
+      setPreviewImage(null);
+      setSelectedFile(null);
+      setShowSaveButton(false);
 
-          // Update the current image
-          setCurrentImage(base64String);
-          setPreviewImage(null);
-          setSelectedFile(null);
-          setShowSaveButton(false);
-          
-          // Call onUpdate callback
-          if (onUpdate) {
-            onUpdate(base64String);
-          }
+      if (onUpdate) onUpdate(publicUrl);
 
-          toast({
-            title: "Profile picture updated",
-            description: "Your profile picture has been saved successfully.",
-          });
-        } catch (error) {
-          console.error('Error saving profile picture:', error);
-          toast({
-            title: "Error saving picture",
-            description: "Failed to save your profile picture. Please try again.",
-            variant: "destructive",
-          });
-        } finally {
-          setIsUploading(false);
-        }
-      };
-      
-      reader.readAsDataURL(selectedFile);
-    } catch (error) {
-      console.error('Error processing file:', error);
       toast({
-        title: "Error processing file",
-        description: "Failed to process the selected image.",
-        variant: "destructive",
+        title: 'Profile picture updated',
+        description: 'Your profile picture has been saved successfully.',
       });
+    } catch (error: any) {
+      console.error('Error saving profile picture:', error);
+      toast({
+        title: 'Error saving picture',
+        description: error?.message || 'Failed to save your profile picture. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
       setIsUploading(false);
     }
   };
