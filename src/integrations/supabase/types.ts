@@ -62,6 +62,27 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolio_content: {
+        Row: {
+          content: string | null
+          created_at: string
+          id: number
+          section_key: string | null
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          id?: number
+          section_key?: string | null
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          id?: number
+          section_key?: string | null
+        }
+        Relationships: []
+      }
       project_images: {
         Row: {
           created_at: string
@@ -154,6 +175,30 @@ export type Database = {
           image?: string | null
           name?: string | null
           project?: string | null
+        }
+        Relationships: []
+      }
+      site_content: {
+        Row: {
+          content_key: string
+          content_value: string
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          content_key: string
+          content_value?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          content_key?: string
+          content_value?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
         }
         Relationships: []
       }
