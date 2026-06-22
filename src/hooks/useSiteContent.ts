@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { callEditFn } from '@/lib/editClient';
 
 export type SiteContentMap = Record<string, string>;
 
@@ -56,10 +57,7 @@ export const useSiteContent = () => {
   }, []);
 
   const updateContent = useCallback(async (key: string, value: string) => {
-    const { error } = await supabase
-      .from('site_content')
-      .upsert({ content_key: key, content_value: value }, { onConflict: 'content_key' });
-    if (error) throw error;
+    await callEditFn('update_site_content', { key, value });
     notify({ ...(cache ?? DEFAULTS), [key]: value });
   }, []);
 
