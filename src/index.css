@@ -105,26 +105,16 @@
   }
   
   .nav-link {
-    @apply relative hover:transition-colors duration-300 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:hover:w-full after:transition-all after:duration-300;
+    @apply relative transition-colors duration-300;
     color: hsl(var(--foreground));
   }
-  
+
   .nav-link:hover {
     color: hsl(var(--accent));
   }
-  
-  .nav-link:after {
-    background-color: hsl(var(--accent));
-  }
-  
+
   .active-nav-link {
     color: hsl(var(--accent));
-  }
-
-  /* No underline indicator on the active top-nav link */
-  .active-nav-link:after {
-    width: 0;
-    display: none;
   }
 
   .glass-card {
@@ -208,6 +198,24 @@ html {
   @apply text-white;
 }
 
+/* Light-mode depth: soft shadows for cards & form fields so they stand out
+   against the near-white background. Dark mode keeps its flat look. */
+html:not(.dark) .bg-card,
+html:not(.dark) [data-slot="card"],
+html:not(.dark) .glass-card {
+  box-shadow:
+    0 1px 2px hsl(220 15% 55% / 0.10),
+    0 6px 20px -4px hsl(220 15% 55% / 0.14) !important;
+}
+
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html:not(.dark) textarea,
+html:not(.dark) select,
+html:not(.dark) [role="combobox"],
+html:not(.dark) [data-slot="select-trigger"] {
+  box-shadow: 0 1px 2px hsl(220 15% 55% / 0.12);
+}
+
 @layer utilities {
   .line-clamp-3 {
     overflow: hidden;
@@ -217,22 +225,4 @@ html {
   }
 }
 
-/* Light-mode depth: soft shadows for cards & form fields so they stand out
-   against the near-white background. Dark mode keeps its flat look. */
-:root:not(.dark) [class*="rounded"][class*="bg-card"],
-:root:not(.dark) .glass-card,
-html:not(.dark) .bg-card,
-html:not(.dark) [data-slot="card"] {
-  box-shadow:
-    0 1px 2px hsl(220 13% 70% / 0.08),
-    0 4px 12px hsl(220 13% 70% / 0.08);
-}
-
-html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-html:not(.dark) textarea,
-html:not(.dark) select,
-html:not(.dark) [role="combobox"],
-html:not(.dark) [data-slot="select-trigger"] {
-  box-shadow: 0 1px 2px hsl(220 13% 70% / 0.12);
-}
 
