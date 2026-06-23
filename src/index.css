@@ -120,9 +120,11 @@
   .active-nav-link {
     color: hsl(var(--accent));
   }
-  
+
+  /* No underline indicator on the active top-nav link */
   .active-nav-link:after {
-    width: 100%;
+    width: 0;
+    display: none;
   }
 
   .glass-card {
