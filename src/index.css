@@ -105,26 +105,16 @@
   }
   
   .nav-link {
-    @apply relative hover:transition-colors duration-300 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:hover:w-full after:transition-all after:duration-300;
+    @apply relative transition-colors duration-300;
     color: hsl(var(--foreground));
   }
-  
+
   .nav-link:hover {
     color: hsl(var(--accent));
   }
-  
-  .nav-link:after {
-    background-color: hsl(var(--accent));
-  }
-  
+
   .active-nav-link {
     color: hsl(var(--accent));
-  }
-
-  /* No underline indicator on the active top-nav link */
-  .active-nav-link:after {
-    width: 0;
-    display: none;
   }
 
   .glass-card {
