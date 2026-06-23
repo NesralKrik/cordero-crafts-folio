@@ -9,7 +9,7 @@ const AboutSection = () => {
         <SectionTitle title="About Me" />
 
         <div className="grid md:grid-cols-1 gap-12 items-center max-w-4xl mx-auto">
-          <div className="space-y-6 text-left">
+          <div className="space-y-6 text-justify">
             <EditableText contentKey="about_paragraph_1" as="p" className="text-lg" rows={6} />
             <EditableText contentKey="about_paragraph_2" as="p" className="text-lg" rows={5} />
           </div>
