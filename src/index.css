@@ -198,24 +198,23 @@ html {
   @apply text-white;
 }
 
-@layer utilities {
-  .line-clamp-3 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-}
-
 /* Light-mode depth: soft shadows for cards & form fields so they stand out
    against the near-white background. Dark mode keeps its flat look. */
-:root:not(.dark) [class*="rounded"][class*="bg-card"],
-:root:not(.dark) .glass-card,
 html:not(.dark) .bg-card,
-html:not(.dark) [data-slot="card"] {
+html:not(.dark) [data-slot="card"],
+html:not(.dark) .glass-card {
   box-shadow:
-    0 1px 2px hsl(220 13% 70% / 0.08),
-    0 4px 12px hsl(220 13% 70% / 0.08);
+    0 1px 2px hsl(220 15% 55% / 0.10),
+    0 6px 20px -4px hsl(220 15% 55% / 0.14) !important;
+}
+
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html:not(.dark) textarea,
+html:not(.dark) select,
+html:not(.dark) [role="combobox"],
+html:not(.dark) [data-slot="select-trigger"] {
+  box-shadow: 0 1px 2px hsl(220 15% 55% / 0.12);
+}
 }
 
 html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
