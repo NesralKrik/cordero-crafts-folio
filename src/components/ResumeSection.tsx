@@ -41,6 +41,7 @@ const ResumeSection = () => {
       id: 1,
       title: "Dean's Lister",
       year: "2023 - 2025",
+      institution: "Norzagaray College",
       achievements: [
         "4th Year - GWA: 1.46 (February 2024)",
         "3rd Year 2nd Semester GWA - 1.54 (February 2024)",
@@ -51,12 +52,14 @@ const ResumeSection = () => {
       id: 2,
       title: "Academic Excellence Award",
       year: "",
+      institution: "",
       achievements: []
     },
     {
       id: 3,
       title: "Pulong Buhangin National High School",
       year: "2019 - 2020",
+      institution: "",
       achievements: [
         "Grade 12 - SHS, GAS",
         "4th Quarter General Average - 94 (April 2020)",
@@ -67,6 +70,7 @@ const ResumeSection = () => {
       id: 4,
       title: "Pulong Buhangin National High School",
       year: "2016 - 2017",
+      institution: "",
       achievements: [
         "Grade 9",
         "3rd Quarter 4th Honors (February 2017)",
@@ -156,6 +160,9 @@ const ResumeSection = () => {
                     <div className="absolute -left-[2.35rem] w-5 h-5 rounded-full bg-background border-2 border-accent"></div>
                     <div className="glass-card p-5">
                       <span className="text-sm font-medium text-accent">{recognition.year}</span>
+                      {recognition.institution && (
+                        <p className="text-sm text-muted-foreground mt-0.5">{recognition.institution}</p>
+                      )}
                       <h4 className="text-xl font-medium mt-1">{recognition.title}</h4>
                       {recognition.achievements.length > 0 && (
                         <ul className="mt-2 list-disc pl-5 space-y-1">
