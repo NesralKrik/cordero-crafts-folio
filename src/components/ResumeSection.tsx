@@ -161,7 +161,7 @@ const ResumeSection = () => {
                     <div className="glass-card p-5">
                       <span className="text-sm font-medium text-accent">{recognition.year}</span>
                       {recognition.institution && (
-                        <p className="text-sm text-muted-foreground mt-0.5">{recognition.institution}</p>
+                        <h4 className="text-xl font-medium mt-1">{recognition.institution}</h4>
                       )}
                       <h4 className="text-xl font-medium mt-1">{recognition.title}</h4>
                       {recognition.achievements.length > 0 && (

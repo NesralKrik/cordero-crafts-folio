@@ -13,8 +13,7 @@ const navItems = [
   { name: 'Contact', href: '#contact' },
 ];
 
-const SHOWCASE_SECTIONS = ['home', 'about', 'experience', 'services', 'projects', 'resume', 'contact'];
-const SHOWCASE_PAUSE_MS = 3500;
+const SHOWCASE_SCROLL_SPEED = 0.6; // pixels per frame (~36px/sec at 60fps)
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -24,8 +23,10 @@ const Navbar = () => {
   // Showcase mode state
   const [showcaseActive, setShowcaseActive] = useState(false);
   const [showcasePaused, setShowcasePaused] = useState(false);
-  const showcaseIndexRef = useRef(0);
-  const timerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const positionRef = useRef(0);
+  const activeRef = useRef(false);
+  const pausedRef = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -46,56 +47,145 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const clearShowcaseTimer = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
+  const cancelRaf = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
   };
 
-  const scheduleNext = useCallback(() => {
-    clearShowcaseTimer();
-    timerRef.current = window.setTimeout(() => {
-      const next = showcaseIndexRef.current + 1;
-      if (next >= SHOWCASE_SECTIONS.length) {
-        stopShowcase();
-        return;
-      }
-      showcaseIndexRef.current = next;
-      const el = document.getElementById(SHOWCASE_SECTIONS[next]);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      scheduleNext();
-    }, SHOWCASE_PAUSE_MS);
+  const tick = useCallback(() => {
+    if (!activeRef.current || pausedRef.current) {
+      rafRef.current = null;
+      return;
+    }
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    let next = positionRef.current + SHOWCASE_SCROLL_SPEED;
+    if (next >= maxScroll - 1) {
+      // Reached bottom — loop back to top
+      next = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      positionRef.current = 0;
+      // Resume scrolling after smooth scroll-to-top settles
+      setTimeout(() => {
+        if (activeRef.current && !pausedRef.current) {
+          positionRef.current = window.scrollY;
+          rafRef.current = requestAnimationFrame(tick);
+        }
+      }, 900);
+      rafRef.current = null;
+      return;
+    }
+    positionRef.current = next;
+    window.scrollTo(0, next);
+    rafRef.current = requestAnimationFrame(tick);
   }, []);
 
   const startShowcase = () => {
+    activeRef.current = true;
+    pausedRef.current = false;
     setShowcaseActive(true);
     setShowcasePaused(false);
-    showcaseIndexRef.current = 0;
-    const el = document.getElementById(SHOWCASE_SECTIONS[0]);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
-    scheduleNext();
+    positionRef.current = window.scrollY;
+    cancelRaf();
+    rafRef.current = requestAnimationFrame(tick);
   };
 
   const pauseShowcase = () => {
+    pausedRef.current = true;
     setShowcasePaused(true);
-    clearShowcaseTimer();
+    cancelRaf();
   };
 
   const resumeShowcase = () => {
+    pausedRef.current = false;
     setShowcasePaused(false);
-    scheduleNext();
+    positionRef.current = window.scrollY;
+    cancelRaf();
+    rafRef.current = requestAnimationFrame(tick);
   };
 
   const stopShowcase = () => {
-    clearShowcaseTimer();
+    activeRef.current = false;
+    pausedRef.current = false;
+    cancelRaf();
     setShowcaseActive(false);
     setShowcasePaused(false);
-    showcaseIndexRef.current = 0;
   };
 
-  useEffect(() => () => clearShowcaseTimer(), []);
+  // Auto-pause on intentional interaction with specific elements
+  useEffect(() => {
+    if (!showcaseActive) return;
+
+    const shouldPauseFor = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+
+      // Request Service section (#services): text inputs, textareas, file inputs
+      const inServices = target.closest('#services');
+      if (inServices) {
+        if (target.matches('textarea, input[type="file"]')) return true;
+        if (target instanceof HTMLInputElement) {
+          const t = (target.type || 'text').toLowerCase();
+          if (['text', 'email', 'tel', 'url', 'search', 'number', 'password'].includes(t)) return true;
+        }
+      }
+
+      // Let's Talk section (#contact): text inputs, textareas
+      const inContact = target.closest('#contact');
+      if (inContact) {
+        if (target.matches('textarea')) return true;
+        if (target instanceof HTMLInputElement) {
+          const t = (target.type || 'text').toLowerCase();
+          if (['text', 'email', 'tel', 'url', 'search'].includes(t)) return true;
+        }
+      }
+
+      // Projects section: images, carousel/navigation controls, Live Demo / project links
+      const inProjects = target.closest('#projects');
+      if (inProjects) {
+        if (target.closest('img')) return true;
+        if (target.closest('a[href]:not([href^="#"])')) return true;
+        const btn = target.closest('button');
+        if (btn) {
+          const label = (btn.getAttribute('aria-label') || btn.textContent || '').toLowerCase();
+          if (
+            label.includes('demo') ||
+            label.includes('live') ||
+            label.includes('next') ||
+            label.includes('previous') ||
+            label.includes('prev') ||
+            label.includes('carousel') ||
+            label.includes('image') ||
+            label.includes('slide') ||
+            label.includes('gallery')
+          ) {
+            return true;
+          }
+        }
+        if (target.closest('[role="button"][aria-label*="image" i], [data-carousel], .embla__button')) {
+          return true;
+        }
+      }
+
+      return false;
+    };
+
+    const onFocusIn = (e: FocusEvent) => {
+      if (shouldPauseFor(e.target)) pauseShowcase();
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (shouldPauseFor(e.target)) pauseShowcase();
+    };
+
+    document.addEventListener('focusin', onFocusIn, true);
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn, true);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [showcaseActive]);
+
+  useEffect(() => () => cancelRaf(), []);
 
   return (
     <nav
