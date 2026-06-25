@@ -13,7 +13,7 @@ const navItems = [
   { name: 'Contact', href: '#contact' },
 ];
 
-const SHOWCASE_SCROLL_SPEED = 0.6; // pixels per frame (~36px/sec at 60fps)
+const SHOWCASE_SCROLL_SPEED = 40; // pixels per second
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
