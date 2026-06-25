@@ -130,6 +130,119 @@ export type Database = {
         }
         Relationships: []
       }
+      review_invites: {
+        Row: {
+          client_email: string
+          client_name: string
+          created_at: string
+          id: string
+          invite_token: string
+          project_id: string | null
+          project_title_snapshot: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          client_email: string
+          client_name: string
+          created_at?: string
+          id?: string
+          invite_token?: string
+          project_id?: string | null
+          project_title_snapshot: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          client_email?: string
+          client_name?: string
+          created_at?: string
+          id?: string
+          invite_token?: string
+          project_id?: string | null
+          project_title_snapshot?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_invites_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          client_email: string
+          client_name: string
+          comment: string
+          created_at: string
+          edit_expires_at: string
+          edit_token: string
+          id: string
+          image_urls: string[]
+          invite_id: string | null
+          project_id: string | null
+          project_link: string | null
+          project_title_snapshot: string
+          rating: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          client_email: string
+          client_name: string
+          comment: string
+          created_at?: string
+          edit_expires_at?: string
+          edit_token?: string
+          id?: string
+          image_urls?: string[]
+          invite_id?: string | null
+          project_id?: string | null
+          project_link?: string | null
+          project_title_snapshot: string
+          rating: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          client_email?: string
+          client_name?: string
+          comment?: string
+          created_at?: string
+          edit_expires_at?: string
+          edit_token?: string
+          id?: string
+          image_urls?: string[]
+          invite_id?: string | null
+          project_id?: string | null
+          project_link?: string | null
+          project_title_snapshot?: string
+          rating?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "review_invites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service: {
         Row: {
           created_at: string
@@ -181,12 +294,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "user"
