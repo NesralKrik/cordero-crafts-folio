@@ -7,6 +7,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import AdminLogin from "./pages/AdminLogin";
+import AdminReviews from "./pages/AdminReviews";
+import ReviewForm from "./pages/ReviewForm";
+import ReviewThanks from "./pages/ReviewThanks";
 import { ThemeProvider } from "./hooks/useTheme";
 
 // Create a client
@@ -32,6 +36,11 @@ const App: React.FC = () => {
               <Routes>
                 {/* Direct access to portfolio */}
                 <Route path="/" element={<Index />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/reviews" element={<AdminReviews />} />
+                <Route path="/review/thanks" element={<ReviewThanks />} />
+                <Route path="/review/edit/:editToken" element={<ReviewForm />} />
+                <Route path="/review/:token" element={<ReviewForm />} />
                 {/* Catch-all route */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
