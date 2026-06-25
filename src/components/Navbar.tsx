@@ -24,7 +24,8 @@ const Navbar = () => {
   const [showcaseActive, setShowcaseActive] = useState(false);
   const [showcasePaused, setShowcasePaused] = useState(false);
   const rafRef = useRef<number | null>(null);
-  const positionRef = useRef(0);
+  const lastTsRef = useRef<number | null>(null);
+  const accumRef = useRef(0);
   const activeRef = useRef(false);
   const pausedRef = useRef(false);
 
@@ -52,32 +53,49 @@ const Navbar = () => {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    lastTsRef.current = null;
+    accumRef.current = 0;
   };
 
-  const tick = useCallback(() => {
+  const getScrollEl = (): HTMLElement => {
+    return (document.scrollingElement as HTMLElement) || document.documentElement;
+  };
+
+  const tick = useCallback((ts: number) => {
     if (!activeRef.current || pausedRef.current) {
       rafRef.current = null;
       return;
     }
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    let next = positionRef.current + SHOWCASE_SCROLL_SPEED;
-    if (next >= maxScroll - 1) {
-      // Reached bottom — loop back to top
-      next = 0;
+    if (lastTsRef.current == null) lastTsRef.current = ts;
+    const dt = ts - lastTsRef.current;
+    lastTsRef.current = ts;
+
+    const el = getScrollEl();
+    const maxScroll = (el.scrollHeight || document.documentElement.scrollHeight) - window.innerHeight;
+    const currentTop = window.scrollY || el.scrollTop || 0;
+
+    if (currentTop >= maxScroll - 1) {
+      // Reached bottom — loop back to top using native smooth scroll
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      positionRef.current = 0;
-      // Resume scrolling after smooth scroll-to-top settles
+      rafRef.current = null;
       setTimeout(() => {
         if (activeRef.current && !pausedRef.current) {
-          positionRef.current = window.scrollY;
+          lastTsRef.current = null;
+          accumRef.current = 0;
           rafRef.current = requestAnimationFrame(tick);
         }
-      }, 900);
-      rafRef.current = null;
+      }, 1000);
       return;
     }
-    positionRef.current = next;
-    window.scrollTo(0, next);
+
+    // Accumulate sub-pixel movement so mobile gets integer scroll deltas
+    accumRef.current += (SHOWCASE_SCROLL_SPEED * dt) / 1000;
+    const delta = Math.floor(accumRef.current);
+    if (delta > 0) {
+      accumRef.current -= delta;
+      // Use native scrollBy on the window — works reliably on Android Chrome & iOS Safari
+      window.scrollBy(0, delta);
+    }
     rafRef.current = requestAnimationFrame(tick);
   }, []);
 
@@ -86,7 +104,6 @@ const Navbar = () => {
     pausedRef.current = false;
     setShowcaseActive(true);
     setShowcasePaused(false);
-    positionRef.current = window.scrollY;
     cancelRaf();
     rafRef.current = requestAnimationFrame(tick);
   };
@@ -100,7 +117,6 @@ const Navbar = () => {
   const resumeShowcase = () => {
     pausedRef.current = false;
     setShowcasePaused(false);
-    positionRef.current = window.scrollY;
     cancelRaf();
     rafRef.current = requestAnimationFrame(tick);
   };
