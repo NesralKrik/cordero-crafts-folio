@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { callEditFn } from '@/lib/editClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,10 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/hooks/use-toast';
 import { Send, Mail } from 'lucide-react';
 
-interface Project {
-  id: string;
-  title: string;
-}
+interface Project { id: string; title: string }
 
 const SendReviewInviteModal: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -40,15 +38,16 @@ const SendReviewInviteModal: React.FC = () => {
     if (!projectTitle.trim()) return toast({ title: 'Pick a project', variant: 'destructive' });
     setSending(true);
     try {
-      const { data, error } = await supabase.functions.invoke('send-review-invite', {
-        body: {
+      const data = await callEditFn<{ ok?: boolean; review_url?: string; error?: string }>(
+        'send_review_invite',
+        {
           project_id: projectId || null,
           project_title: projectTitle,
           client_name: clientName,
           client_email: clientEmail,
         },
-      });
-      if (error || (data as any)?.error) throw new Error((data as any)?.error ?? error?.message);
+      );
+      if (data?.error) throw new Error(data.error);
       toast({ title: 'Invite sent!', description: `Email sent to ${clientEmail}` });
       setOpen(false);
       setClientName(''); setClientEmail(''); setProjectId(''); setProjectTitle('');
