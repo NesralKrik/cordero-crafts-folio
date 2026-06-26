@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
       body: JSON.stringify({
-        from: 'Nesral <onboarding@resend.dev>',
+        from: 'Nesral Reviews <reviews@nesral.online>',
         to: [finalEmail],
         subject: 'Thanks for your review!',
         html,

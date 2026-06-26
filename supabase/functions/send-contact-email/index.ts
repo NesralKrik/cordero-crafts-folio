@@ -66,7 +66,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const emailResponse = await resend.emails.send({
-      from: "Portfolio Contact <onboarding@resend.dev>",
+      from: "Nesral <hello@nesral.online>",
       to: ["kirklarsenc@gmail.com"],
       subject: emailSubject,
       html: emailContent,
