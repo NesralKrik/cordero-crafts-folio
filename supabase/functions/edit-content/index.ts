@@ -138,6 +138,60 @@ Deno.serve(async (req) => {
         return json({ ok: true, publicUrl: pub.publicUrl, path: data.path });
       }
 
+
+      case 'send_review_invite': {
+        const project_id = typeof payload.project_id === 'string' ? payload.project_id : null;
+        const project_title = String(payload.project_title ?? '').trim();
+        const client_name = String(payload.client_name ?? '').trim();
+        const client_email = String(payload.client_email ?? '').trim();
+        if (!project_title || project_title.length > 200) return json({ error: 'Invalid project title' }, 400);
+        if (!client_name || client_name.length > 120) return json({ error: 'Invalid client name' }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client_email) || client_email.length > 254) {
+          return json({ error: 'Invalid email' }, 400);
+        }
+        const RESEND_KEY = Deno.env.get('RESEND_API_KEY');
+        if (!RESEND_KEY) return json({ error: 'Email not configured (set RESEND_API_KEY)' }, 500);
+        const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online';
+
+        const { data: invite, error: insErr } = await supabase
+          .from('review_invites')
+          .insert({ project_id, project_title_snapshot: project_title, client_name, client_email })
+          .select('id, invite_token')
+          .single();
+        if (insErr || !invite) return json({ error: insErr?.message ?? 'Insert failed' }, 500);
+
+        const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+        const reviewUrl = `${APP_BASE_URL}/review/${invite.invite_token}`;
+        const html = `
+          <div style="font-family:Arial,sans-serif;background:#ffffff;padding:24px;color:#1a1a1a">
+            <div style="max-width:560px;margin:0 auto;border:1px solid #e5e7eb;border-radius:12px;padding:32px">
+              <h1 style="font-size:20px;margin:0 0 16px 0">Thank you for choosing our service, ${esc(client_name)}!</h1>
+              <p style="font-size:15px;line-height:1.6;margin:0 0 12px 0">Your project <strong>${esc(project_title)}</strong> is complete. I'd really appreciate it if you could share a quick review of your experience.</p>
+              <p style="text-align:center;margin:28px 0">
+                <a href="${reviewUrl}" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600">⭐ Leave a Review</a>
+              </p>
+              <p style="font-size:14px;color:#6b7280;margin:24px 0 0 0">If the button doesn't work, paste this link:<br/><span style="word-break:break-all">${reviewUrl}</span></p>
+              <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0"/>
+              <p style="font-size:14px;margin:0">Best Regards,<br/><strong>Nesral</strong></p>
+            </div>
+          </div>`;
+        const emailRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
+          body: JSON.stringify({
+            from: 'Nesral <onboarding@resend.dev>',
+            to: [client_email],
+            subject: `We'd love your feedback on ${project_title}`,
+            html,
+          }),
+        });
+        if (!emailRes.ok) {
+          const errText = await emailRes.text();
+          return json({ error: 'Email send failed', details: errText, invite_id: invite.id }, 502);
+        }
+        return json({ ok: true, invite_id: invite.id, review_url: reviewUrl });
+      }
+
       default:
         return json({ error: `Unknown action: ${action}` }, 400);
     }

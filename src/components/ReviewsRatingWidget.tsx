@@ -31,17 +31,15 @@ const ReviewsRatingWidget: React.FC = () => {
 
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
-  if (reviews.length === 0) return null;
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button
           className="flex items-center gap-1.5 px-3 h-9 rounded-full bg-accent/10 hover:bg-accent/15 text-accent transition-colors"
-          aria-label={`Average rating ${avg.toFixed(1)} out of 5`}
+          aria-label={`Overall project rating ${avg.toFixed(1)} out of 5`}
         >
           <Star size={14} className="fill-yellow-400 text-yellow-400" />
-          <span className="text-sm font-semibold">{avg.toFixed(1)}</span>
+          <span className="text-sm font-semibold">{reviews.length ? avg.toFixed(1) : '—'}</span>
           <span className="text-xs text-muted-foreground">({reviews.length})</span>
         </button>
       </DialogTrigger>
@@ -49,10 +47,13 @@ const ReviewsRatingWidget: React.FC = () => {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Star size={20} className="fill-yellow-400 text-yellow-400" />
-            Client Reviews — {avg.toFixed(1)} / 5 ({reviews.length})
+            {reviews.length ? `Client Reviews — ${avg.toFixed(1)} / 5 (${reviews.length})` : 'Client Reviews'}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 mt-4">
+          {reviews.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-6">No approved reviews yet. Check back soon!</p>
+          )}
           {reviews.map((r) => (
             <div key={r.id} className="border border-border rounded-lg p-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
