@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.submit-review]
 verify_jwt = false
+
+[functions.service-status-email]
+verify_jwt = false

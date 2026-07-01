@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
-import { Send, Mail } from 'lucide-react';
+import { Send } from 'lucide-react';
 
 interface Project { id: string; title: string }
 
@@ -61,9 +61,7 @@ const SendReviewInviteModal: React.FC = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="gap-2">
-          <Mail size={14} />📩 Send Review Invite
-        </Button>
+        <Button size="sm" variant="outline">Send Invite</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Send a review invite</DialogTitle></DialogHeader>
@@ -87,7 +85,7 @@ const SendReviewInviteModal: React.FC = () => {
             <Input id="cemail" type="email" required value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} />
           </div>
           <Button type="submit" disabled={sending} className="w-full">
-            <Send size={14} className="mr-2" />{sending ? 'Sending…' : '🚀 Send Review Invite'}
+            <Send size={14} className="mr-2" />{sending ? 'Sending…' : 'Send Invite'}
           </Button>
         </form>
       </DialogContent>
