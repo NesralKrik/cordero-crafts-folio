@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      _edge_config: {
+        Row: {
+          key: string
+          value: string
+        }
+        Insert: {
+          key: string
+          value: string
+        }
+        Update: {
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           created_at: string
@@ -245,28 +260,40 @@ export type Database = {
       }
       service: {
         Row: {
+          approval_status: string
+          completed_at: string | null
           created_at: string
           email: string | null
           id: number
           image: string | null
           name: string | null
           project: string | null
+          review_invite_sent: boolean
+          status: string
         }
         Insert: {
+          approval_status?: string
+          completed_at?: string | null
           created_at?: string
           email?: string | null
           id?: number
           image?: string | null
           name?: string | null
           project?: string | null
+          review_invite_sent?: boolean
+          status?: string
         }
         Update: {
+          approval_status?: string
+          completed_at?: string | null
           created_at?: string
           email?: string | null
           id?: number
           image?: string | null
           name?: string | null
           project?: string | null
+          review_invite_sent?: boolean
+          status?: string
         }
         Relationships: []
       }
