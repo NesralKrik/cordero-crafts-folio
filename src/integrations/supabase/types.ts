@@ -191,7 +191,7 @@ export type Database = {
       }
       reviews: {
         Row: {
-          approval_status: string
+          approval_status: Database["public"]["Enums"]["review_approval_status"]
           client_email: string
           client_name: string
           comment: string
@@ -208,7 +208,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          approval_status?: string
+          approval_status?: Database["public"]["Enums"]["review_approval_status"]
           client_email: string
           client_name: string
           comment: string
@@ -225,7 +225,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          approval_status?: string
+          approval_status?: Database["public"]["Enums"]["review_approval_status"]
           client_email?: string
           client_name?: string
           comment?: string
@@ -336,6 +336,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      review_approval_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -464,6 +465,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      review_approval_status: ["pending", "approved", "rejected"],
     },
   },
 } as const
