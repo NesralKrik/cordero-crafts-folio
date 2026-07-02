@@ -206,25 +206,14 @@ const ReviewForm: React.FC = () => {
               </div>
 
               <form onSubmit={submit} className="space-y-5">
-                {/* Project name (locked) */}
-                <div>
-                  <Label className="font-semibold">Project Name</Label>
-                  <div className="relative mt-1.5">
-                    <Input value={ctx.project_title} disabled className="pr-10 bg-muted/50" />
-                    <Lock size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  </div>
+                {/* Context banner: linked project + client, not editable */}
+                <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Review for</p>
+                  <p className="font-semibold">{ctx.project_title}</p>
+                  <p className="text-muted-foreground text-xs mt-0.5">by {ctx.client_name}</p>
                 </div>
 
-                {/* Client name (locked) */}
-                <div>
-                  <Label className="font-semibold">Client Name</Label>
-                  <div className="relative mt-1.5">
-                    <Input value={ctx.client_name} disabled className="pr-10 bg-muted/50" />
-                    <Lock size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  </div>
-                </div>
-
-                {/* Email (still editable, but not shown as prominently) */}
+                {/* Email (kept private, still editable in case client wants updates) */}
                 <div>
                   <Label htmlFor="email" className="text-xs text-muted-foreground">Email (kept private)</Label>
                   <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="mt-1" />
