@@ -22,7 +22,7 @@ const ReviewsRatingWidget: React.FC = () => {
     const { data } = await supabase
       .from('reviews')
       .select('id,project_title_snapshot,client_name,rating,comment,project_link,image_urls,created_at')
-      .eq('status', 'approved')
+      .eq('approval_status', 'approved')
       .order('created_at', { ascending: false });
     setReviews((data ?? []) as Review[]);
   };

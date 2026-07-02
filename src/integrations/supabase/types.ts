@@ -191,6 +191,7 @@ export type Database = {
       }
       reviews: {
         Row: {
+          approval_status: string
           client_email: string
           client_name: string
           comment: string
@@ -204,10 +205,10 @@ export type Database = {
           project_link: string | null
           project_title_snapshot: string
           rating: number
-          status: string
           updated_at: string
         }
         Insert: {
+          approval_status?: string
           client_email: string
           client_name: string
           comment: string
@@ -221,10 +222,10 @@ export type Database = {
           project_link?: string | null
           project_title_snapshot: string
           rating: number
-          status?: string
           updated_at?: string
         }
         Update: {
+          approval_status?: string
           client_email?: string
           client_name?: string
           comment?: string
@@ -238,7 +239,6 @@ export type Database = {
           project_link?: string | null
           project_title_snapshot?: string
           rating?: number
-          status?: string
           updated_at?: string
         }
         Relationships: [
