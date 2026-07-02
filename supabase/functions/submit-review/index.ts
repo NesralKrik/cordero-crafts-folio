@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
       .from('reviews')
       .update({
         rating, comment, project_link, image_urls,
-        status: 'pending', // re-queue for approval on edit
+        approval_status: 'pending', // re-queue for approval on edit
       })
       .eq('id', existing.id);
     if (updErr) return json({ error: updErr.message }, 500);
