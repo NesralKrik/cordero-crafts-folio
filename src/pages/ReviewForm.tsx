@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { toast } from '@/hooks/use-toast';
-import { Star, Info, Upload, X, MessageSquarePlus, Send, Lock, Eye, ShieldAlert } from 'lucide-react';
+import { Star, Info, Upload, X, MessageSquarePlus, Send, ShieldAlert, Link as LinkIcon } from 'lucide-react';
 
 interface ContextData {
   mode: 'create' | 'edit';
@@ -24,7 +25,7 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
   const [hover, setHover] = useState(0);
   return (
     <div>
-      <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
+      <div className="flex gap-2" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -34,11 +35,15 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
             onMouseEnter={() => setHover(n)}
             className="transition-transform hover:scale-110"
           >
-            <Star size={36} className={(hover || value) >= n ? 'fill-violet-500 text-violet-500' : 'text-muted-foreground/30'} />
+            <Star
+              size={40}
+              strokeWidth={1.75}
+              className={(hover || value) >= n ? 'fill-violet-500 text-violet-500' : 'text-violet-500/40'}
+            />
           </button>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground mt-1.5">Click a star to rate</p>
+      <p className="text-xs text-muted-foreground mt-2">Click a star to rate</p>
     </div>
   );
 };
@@ -52,9 +57,9 @@ const ReviewForm: React.FC = () => {
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
-  const [email, setEmail] = useState('');
   const [projectLink, setProjectLink] = useState('');
   const [images, setImages] = useState<string[]>([]);
+  const [consent, setConsent] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -74,7 +79,6 @@ const ReviewForm: React.FC = () => {
             client_name: data.invite.client_name,
             client_email: data.invite.client_email,
           });
-          setEmail(data.invite.client_email);
         } else {
           setCtx({
             mode: 'edit',
@@ -86,11 +90,11 @@ const ReviewForm: React.FC = () => {
             project_link: data.review.project_link,
             image_urls: data.review.image_urls,
           });
-          setEmail(data.review.client_email);
           setRating(data.review.rating);
           setComment(data.review.comment);
           setProjectLink(data.review.project_link ?? '');
           setImages(data.review.image_urls ?? []);
+          setConsent(true);
         }
       } catch (err: any) {
         setError(err?.message ?? 'Failed to load');
@@ -136,10 +140,16 @@ const ReviewForm: React.FC = () => {
     e.preventDefault();
     if (!rating) return toast({ title: 'Please select a star rating', variant: 'destructive' });
     if (!comment.trim()) return toast({ title: 'Please write a comment', variant: 'destructive' });
+    if (images.length === 0) return toast({ title: 'Please upload at least one project image', variant: 'destructive' });
+    if (!consent) return toast({ title: 'Please confirm the public display consent', variant: 'destructive' });
     setSubmitting(true);
     try {
       const payload: any = {
-        rating, comment, project_link: projectLink.trim() || null, image_urls: images, client_email: email,
+        rating,
+        comment,
+        project_link: projectLink.trim() || null,
+        image_urls: images,
+        client_email: ctx?.client_email,
       };
       if (ctx?.mode === 'edit') payload.edit_token = editToken;
       else payload.invite_token = token;
@@ -175,62 +185,45 @@ const ReviewForm: React.FC = () => {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-gradient-to-b from-background to-violet-50/30 dark:to-violet-950/10 p-4 md:p-8">
+      <div className="min-h-screen bg-[#f5f6fa] dark:bg-background p-4 md:p-8">
         <div className="max-w-2xl mx-auto">
-          <Link to="/" className="text-sm text-muted-foreground hover:text-violet-600 transition-colors">← Back to site</Link>
-
-          <div className="bg-card border border-border rounded-2xl shadow-sm mt-4 overflow-hidden">
+          <div className="bg-white dark:bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="text-center pt-8 px-6">
+            <div className="text-center pt-10 px-6">
               <div className="inline-flex items-center gap-2 mb-6">
-                <div className="w-9 h-9 bg-violet-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">N</div>
-                <span className="text-xl font-extrabold tracking-wide">NESRAL</span>
+                <div className="w-9 h-9 bg-violet-600 rounded-lg flex items-center justify-center text-white font-extrabold text-xl">N</div>
+                <span className="text-2xl font-extrabold tracking-[0.15em] text-foreground">NESRAL</span>
               </div>
-              <div className="mx-auto w-12 h-12 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-3">
-                <MessageSquarePlus className="text-violet-600" size={22} />
+              <div className="mx-auto w-14 h-14 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-5">
+                <MessageSquarePlus className="text-violet-600" size={24} />
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
               </h1>
-              <p className="text-muted-foreground text-sm mt-2 max-w-md mx-auto">
-                We'd love to hear about your experience working with us.<br />
-                Your feedback helps us improve and serve you better.
+              <p className="text-muted-foreground text-base mt-3 max-w-md mx-auto leading-relaxed">
+                Your feedback helps me improve<br />and serve you better.
               </p>
+              <hr className="border-t border-border mt-8" />
             </div>
 
-            <div className="px-6 md:px-8 pb-8 mt-6">
-              {/* Public notice */}
-              <div className="flex items-center gap-2 bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900 rounded-lg px-4 py-3 mb-6 text-sm">
-                <Eye size={16} className="text-violet-600 shrink-0" />
-                <span className="text-violet-900 dark:text-violet-200">Your name and review will be displayed publicly on nesral.online.</span>
-              </div>
-
-              <form onSubmit={submit} className="space-y-5">
-                {/* Context banner: linked project + client, not editable */}
-                <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Review for</p>
-                  <p className="font-semibold">{ctx.project_title}</p>
-                  <p className="text-muted-foreground text-xs mt-0.5">by {ctx.client_name}</p>
-                </div>
-
-                {/* Email (kept private, still editable in case client wants updates) */}
-                <div>
-                  <Label htmlFor="email" className="text-xs text-muted-foreground">Email (kept private)</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="mt-1" />
-                </div>
-
+            <div className="px-6 md:px-10 pt-8 pb-10">
+              <form onSubmit={submit} className="space-y-7">
                 {/* Rating */}
                 <div>
-                  <Label className="font-semibold">Your Rating <span className="text-destructive">*</span></Label>
-                  <div className="mt-2">
+                  <Label className="font-bold text-base">
+                    Your Rating <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="mt-3">
                     <StarPicker value={rating} onChange={setRating} />
                   </div>
                 </div>
 
                 {/* Comment */}
                 <div>
-                  <Label htmlFor="comment" className="font-semibold">Comments / Description <span className="text-destructive">*</span></Label>
-                  <div className="relative mt-1.5">
+                  <Label htmlFor="comment" className="font-bold text-base">
+                    Comments / Description <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative mt-2">
                     <Textarea
                       id="comment"
                       required
@@ -238,36 +231,58 @@ const ReviewForm: React.FC = () => {
                       onChange={(e) => setComment(e.target.value.slice(0, 1000))}
                       rows={5}
                       maxLength={1000}
-                      placeholder="Share your thoughts about the project, your experience, and the results…"
+                      placeholder="Share your thoughts about the project, your experience, and the results..."
+                      className="resize-none pr-16"
                     />
                     <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">{commentLen}/1000</span>
                   </div>
                 </div>
 
-                {/* Caution about confidential info */}
-                <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-lg px-4 py-3 text-sm">
-                  <ShieldAlert size={16} className="text-amber-600 shrink-0 mt-0.5" />
-                  <span className="text-amber-900 dark:text-amber-200">Please do not share confidential, private, or sensitive information.</span>
+                {/* Confidential info warning */}
+                <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-xl px-4 py-3.5 text-sm">
+                  <ShieldAlert size={18} className="text-amber-500 shrink-0 mt-0.5" />
+                  <span className="text-amber-900 dark:text-amber-200">
+                    Please do not share confidential, private, or sensitive information.
+                  </span>
                 </div>
 
                 {/* Project link */}
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="link" className="font-semibold">Project Link <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                    <Label htmlFor="link" className="font-bold text-base">
+                      Project Link <span className="text-muted-foreground font-normal">(optional)</span>
+                    </Label>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <button type="button" aria-label="More info"><Info size={14} className="text-muted-foreground" /></button>
+                        <button type="button" aria-label="More info">
+                          <Info size={15} className="text-muted-foreground" />
+                        </button>
                       </TooltipTrigger>
-                      <TooltipContent className="max-w-xs">Please do not share confidential, private, or sensitive information.</TooltipContent>
+                      <TooltipContent className="max-w-xs">
+                        Please do not share confidential, private, or sensitive information.
+                      </TooltipContent>
                     </Tooltip>
                   </div>
-                  <Input id="link" type="url" placeholder="https://your-project-link.com" value={projectLink} onChange={(e) => setProjectLink(e.target.value)} className="mt-1.5" />
+                  <div className="relative mt-2">
+                    <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="link"
+                      type="url"
+                      placeholder="https://your-project-link.com"
+                      value={projectLink}
+                      onChange={(e) => setProjectLink(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
                 </div>
 
                 {/* Images */}
                 <div>
-                  <Label className="font-semibold">Project Image <span className="text-muted-foreground font-normal">(optional)</span></Label>
-                  <div className="mt-1.5">
+                  <Label className="font-bold text-base">
+                    Project Image <span className="text-red-500">*</span>{' '}
+                    <span className="text-muted-foreground font-normal">(Required for authenticity)</span>
+                  </Label>
+                  <div className="mt-2">
                     {images.length > 0 && (
                       <div className="flex flex-wrap gap-2 mb-3">
                         {images.map((url) => (
@@ -289,27 +304,41 @@ const ReviewForm: React.FC = () => {
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
-                        className="w-full border-2 border-dashed border-violet-300 dark:border-violet-800 rounded-xl py-6 flex flex-col items-center justify-center gap-1 text-sm text-muted-foreground hover:bg-violet-50/50 dark:hover:bg-violet-950/20 transition-colors"
+                        className="w-full border-2 border-dashed border-violet-400 dark:border-violet-800 rounded-xl py-10 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 dark:hover:bg-violet-950/20 transition-colors"
                       >
-                        <Upload size={20} className="text-violet-500" />
-                        <span className="font-medium text-foreground">{uploading ? 'Uploading…' : 'Click or drag an image to upload'}</span>
-                        <span className="text-xs">JPG, PNG up to 5MB</span>
+                        <Upload size={22} className="text-violet-500" />
+                        <span className="text-foreground">
+                          {uploading ? 'Uploading…' : 'Click or drag an image to upload'}
+                        </span>
+                        <span className="text-xs text-muted-foreground">JPG, PNG up to 5MB</span>
                       </button>
                     )}
                     <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleUpload} />
                   </div>
                 </div>
 
-                {/* Submit */}
-                <Button type="submit" disabled={submitting} className="w-full bg-violet-600 hover:bg-violet-700 text-white h-12 text-base font-semibold rounded-xl">
-                  <Send size={16} className="mr-2" />
-                  {submitting ? 'Sending…' : ctx.mode === 'edit' ? 'Update Review' : 'Send Review'}
-                </Button>
+                {/* Consent checkbox */}
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="consent"
+                    checked={consent}
+                    onCheckedChange={(v) => setConsent(v === true)}
+                    className="mt-0.5"
+                  />
+                  <label htmlFor="consent" className="text-sm text-foreground leading-relaxed cursor-pointer">
+                    By submitting, you agree that your review may be displayed publicly.
+                  </label>
+                </div>
 
-                <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-                  <Lock size={12} />
-                  Thank you! Your review will be used publicly on our website. We appreciate your time!
-                </p>
+                {/* Submit */}
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-14 text-base font-bold rounded-xl shadow-lg shadow-violet-600/30"
+                >
+                  <Send size={18} className="mr-2" />
+                  {submitting ? 'Sending…' : ctx.mode === 'edit' ? 'Update Review' : 'Submit Review'}
+                </Button>
               </form>
             </div>
           </div>
