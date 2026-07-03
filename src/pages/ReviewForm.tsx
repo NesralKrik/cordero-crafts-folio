@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { toast } from '@/hooks/use-toast';
 import { Star, Info, Upload, X, MessageSquarePlus, Send, ShieldAlert, Link as LinkIcon } from 'lucide-react';
+import NesralLogo from '@/components/shared/NesralLogo';
 
 interface ContextData {
   mode: 'create' | 'edit';
