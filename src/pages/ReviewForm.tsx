@@ -186,28 +186,26 @@ const ReviewForm: React.FC = () => {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-[#f5f6fa] dark:bg-background p-4 md:p-8">
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white dark:bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+      <div className="min-h-screen bg-[#f5f6fa] dark:bg-background p-4 md:p-10">
+        <div className="max-w-[720px] mx-auto">
+          <div className="bg-white dark:bg-card border border-border rounded-[28px] shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="text-center pt-10 px-6">
-              <div className="inline-flex items-center gap-2 mb-6">
-                <div className="w-9 h-9 bg-violet-600 rounded-lg flex items-center justify-center text-white font-extrabold text-xl">N</div>
-                <span className="text-2xl font-extrabold tracking-[0.15em] text-foreground">NESRAL</span>
+            <div className="text-center pt-12 md:pt-14 px-8">
+              <NesralLogo size="md" className="mb-8" />
+              <div className="mx-auto w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-6">
+                <MessageSquarePlus className="text-violet-600" size={28} strokeWidth={2} />
               </div>
-              <div className="mx-auto w-14 h-14 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-5">
-                <MessageSquarePlus className="text-violet-600" size={24} />
-              </div>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">
+              <h1 className="text-[38px] md:text-[44px] leading-[1.1] font-extrabold text-foreground tracking-tight">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
               </h1>
-              <p className="text-muted-foreground text-base mt-3 max-w-md mx-auto leading-relaxed">
+              <p className="text-muted-foreground text-[17px] mt-4 max-w-md mx-auto leading-relaxed">
                 Your feedback helps me improve<br />and serve you better.
               </p>
-              <hr className="border-t border-border mt-8" />
+              <hr className="border-t border-border mt-10" />
             </div>
 
-            <div className="px-6 md:px-10 pt-8 pb-10">
+            <div className="px-8 md:px-12 pt-9 pb-12">
+
               <form onSubmit={submit} className="space-y-7">
                 {/* Rating */}
                 <div>
