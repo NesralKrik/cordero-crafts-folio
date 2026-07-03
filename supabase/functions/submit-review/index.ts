@@ -67,8 +67,10 @@ Deno.serve(async (req) => {
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return json({ error: 'Rating must be 1–5' }, 400);
   if (!comment || comment.length > 2000) return json({ error: 'Comment is required (max 2000 chars)' }, 400);
+  if (image_urls.length === 0) return json({ error: 'At least one project image is required' }, 400);
   if (project_link && (project_link.length > 500 || !/^https?:\/\//i.test(project_link)))
     return json({ error: 'Invalid project link' }, 400);
+
 
   // EDIT mode
   if (body.edit_token) {
