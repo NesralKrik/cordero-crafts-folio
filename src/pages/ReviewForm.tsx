@@ -26,7 +26,7 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
   const [hover, setHover] = useState(0);
   return (
     <div>
-      <div className="flex gap-2" onMouseLeave={() => setHover(0)}>
+      <div className="flex gap-3" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -37,14 +37,14 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
             className="transition-transform hover:scale-110"
           >
             <Star
-              size={40}
+              size={48}
               strokeWidth={1.75}
-              className={(hover || value) >= n ? 'fill-violet-500 text-violet-500' : 'text-violet-500/40'}
+              className={(hover || value) >= n ? 'fill-violet-600 text-violet-600' : 'text-violet-500/60'}
             />
           </button>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground mt-2">Click a star to rate</p>
+      <p className="text-sm text-muted-foreground mt-3">Click a star to rate</p>
     </div>
   );
 };
