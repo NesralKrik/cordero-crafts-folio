@@ -66,6 +66,13 @@ const ReviewForm: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const root = document.documentElement;
+    const hadDark = root.classList.contains('dark');
+    root.classList.remove('dark');
+    return () => { if (hadDark) root.classList.add('dark'); };
+  }, []);
+
+  useEffect(() => {
     const fetchCtx = async () => {
       try {
         const qs = token ? `invite_token=${encodeURIComponent(token)}` : `edit_token=${encodeURIComponent(editToken!)}`;
@@ -231,7 +238,7 @@ const ReviewForm: React.FC = () => {
                       rows={5}
                       maxLength={1000}
                       placeholder="Share your thoughts about the project, your experience, and the results..."
-                      className="resize-none pr-16"
+                      className="resize-none pr-16 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
                     />
                     <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">{commentLen}/1000</span>
                   </div>
@@ -270,7 +277,7 @@ const ReviewForm: React.FC = () => {
                       placeholder="https://your-project-link.com"
                       value={projectLink}
                       onChange={(e) => setProjectLink(e.target.value)}
-                      className="pl-9"
+                      className="pl-9 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
                     />
                   </div>
                 </div>

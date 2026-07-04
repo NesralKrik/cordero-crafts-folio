@@ -13,6 +13,13 @@ const ReviewThanks: React.FC = () => {
     ? expiresAt.toLocaleDateString('en-US', { month: 'long', day: '2-digit', year: 'numeric' })
     : null;
 
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const hadDark = root.classList.contains('dark');
+    root.classList.remove('dark');
+    return () => { if (hadDark) root.classList.add('dark'); };
+  }, []);
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f5f6fa] dark:bg-background p-4 md:p-10">
       <div className="w-full max-w-[720px] bg-white dark:bg-card border border-border rounded-[28px] shadow-sm p-10 md:p-16 text-center">
