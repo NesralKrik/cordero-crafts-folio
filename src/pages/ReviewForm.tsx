@@ -277,7 +277,7 @@ const ReviewForm: React.FC = () => {
                       placeholder="https://your-project-link.com"
                       value={projectLink}
                       onChange={(e) => setProjectLink(e.target.value)}
-                      className="pl-9"
+                      className="pl-9 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
                     />
                   </div>
                 </div>
