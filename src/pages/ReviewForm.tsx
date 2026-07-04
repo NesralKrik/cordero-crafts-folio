@@ -240,7 +240,7 @@ const ReviewForm: React.FC = () => {
                       placeholder="Share your thoughts about the project, your experience, and the results..."
                       className="resize-none pr-16 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
                     />
-                    <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">{commentLen}/1000</span>
+                    <span className="absolute bottom-2 right-3 text-xs text-[#6B7280]">{commentLen}/1000</span>
                   </div>
                 </div>
 
@@ -261,7 +261,7 @@ const ReviewForm: React.FC = () => {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button type="button" aria-label="More info">
-                          <Info size={15} className="text-muted-foreground" />
+                          <Info size={15} className="text-[#6B7280]" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
@@ -270,7 +270,7 @@ const ReviewForm: React.FC = () => {
                     </Tooltip>
                   </div>
                   <div className="relative mt-2">
-                    <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                     <Input
                       id="link"
                       type="url"
