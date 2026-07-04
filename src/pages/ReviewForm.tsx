@@ -44,7 +44,7 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
           </button>
         ))}
       </div>
-      <p className="text-sm text-muted-foreground mt-3">Click a star to rate</p>
+      <p className="text-sm text-[#6B7280] mt-3">Click a star to rate</p>
     </div>
   );
 };
@@ -193,19 +193,19 @@ const ReviewForm: React.FC = () => {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-[#f5f6fa] dark:bg-background p-4 md:p-10">
-        <div className="max-w-[720px] mx-auto">
-          <div className="bg-white dark:bg-card border border-border rounded-[28px] shadow-sm overflow-hidden">
+        <div className="min-h-screen bg-[#f5f6fa] p-4 md:p-10">
+          <div className="max-w-[720px] mx-auto">
+            <div className="bg-white border border-[#e5e7eb] rounded-[28px] shadow-sm overflow-hidden">
             {/* Header */}
             <div className="text-center pt-12 md:pt-14 px-8">
               <NesralLogo size="md" className="mb-8" />
               <div className="mx-auto w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-6">
                 <MessageSquarePlus className="text-violet-600" size={28} strokeWidth={2} />
               </div>
-              <h1 className="text-[38px] md:text-[44px] leading-[1.1] font-extrabold text-foreground tracking-tight">
+              <h1 className="text-[38px] md:text-[44px] leading-[1.1] font-extrabold text-[#111827] tracking-tight">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
               </h1>
-              <p className="text-muted-foreground text-[17px] mt-4 max-w-md mx-auto leading-relaxed">
+              <p className="text-[#6B7280] text-[17px] mt-4 max-w-md mx-auto leading-relaxed">
                 Your feedback helps me improve<br />and serve you better.
               </p>
               <hr className="border-t border-border mt-10" />
@@ -216,7 +216,7 @@ const ReviewForm: React.FC = () => {
               <form onSubmit={submit} className="space-y-7">
                 {/* Rating */}
                 <div>
-                  <Label className="font-bold text-base">
+                  <Label className="font-bold text-base text-[#111827]">
                     Your Rating <span className="text-red-500">*</span>
                   </Label>
                   <div className="mt-3">
@@ -226,7 +226,7 @@ const ReviewForm: React.FC = () => {
 
                 {/* Comment */}
                 <div>
-                  <Label htmlFor="comment" className="font-bold text-base">
+                  <Label htmlFor="comment" className="font-bold text-base text-[#111827]">
                     Comments / Description <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative mt-2">
@@ -240,14 +240,14 @@ const ReviewForm: React.FC = () => {
                       placeholder="Share your thoughts about the project, your experience, and the results..."
                       className="resize-none pr-16 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
                     />
-                    <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">{commentLen}/1000</span>
+                    <span className="absolute bottom-2 right-3 text-xs text-[#6B7280]">{commentLen}/1000</span>
                   </div>
                 </div>
 
                 {/* Confidential info warning */}
-                <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-xl px-4 py-3.5 text-sm">
+                <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3.5 text-sm">
                   <ShieldAlert size={18} className="text-amber-500 shrink-0 mt-0.5" />
-                  <span className="text-amber-900 dark:text-amber-200">
+                  <span className="text-amber-900">
                     Please do not share confidential, private, or sensitive information.
                   </span>
                 </div>
@@ -255,13 +255,13 @@ const ReviewForm: React.FC = () => {
                 {/* Project link */}
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="link" className="font-bold text-base">
-                      Project Link <span className="text-muted-foreground font-normal">(optional)</span>
+                    <Label htmlFor="link" className="font-bold text-base text-[#111827]">
+                      Project Link <span className="text-[#6B7280] font-normal">(optional)</span>
                     </Label>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button type="button" aria-label="More info">
-                          <Info size={15} className="text-muted-foreground" />
+                          <Info size={15} className="text-[#6B7280]" />
                         </button>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
@@ -270,7 +270,7 @@ const ReviewForm: React.FC = () => {
                     </Tooltip>
                   </div>
                   <div className="relative mt-2">
-                    <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                     <Input
                       id="link"
                       type="url"
@@ -284,9 +284,9 @@ const ReviewForm: React.FC = () => {
 
                 {/* Images */}
                 <div>
-                  <Label className="font-bold text-base">
+                  <Label className="font-bold text-base text-[#111827]">
                     Project Image <span className="text-red-500">*</span>{' '}
-                    <span className="text-muted-foreground font-normal">(Required for authenticity)</span>
+                    <span className="text-[#6B7280] font-normal">(Required for authenticity)</span>
                   </Label>
                   <div className="mt-2">
                     {images.length > 0 && (
@@ -310,13 +310,13 @@ const ReviewForm: React.FC = () => {
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
-                        className="w-full border-2 border-dashed border-violet-400 dark:border-violet-800 rounded-xl py-10 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 dark:hover:bg-violet-950/20 transition-colors"
+                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-10 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
                       >
                         <Upload size={22} className="text-violet-500" />
-                        <span className="text-foreground">
+                        <span className="text-[#111827]">
                           {uploading ? 'Uploading…' : 'Click or drag an image to upload'}
                         </span>
-                        <span className="text-xs text-muted-foreground">JPG, PNG up to 5MB</span>
+                        <span className="text-xs text-[#6B7280]">JPG, PNG up to 5MB</span>
                       </button>
                     )}
                     <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleUpload} />
@@ -331,7 +331,7 @@ const ReviewForm: React.FC = () => {
                     onCheckedChange={(v) => setConsent(v === true)}
                     className="mt-0.5"
                   />
-                  <label htmlFor="consent" className="text-sm text-foreground leading-relaxed cursor-pointer">
+                  <label htmlFor="consent" className="text-sm text-[#111827] leading-relaxed cursor-pointer">
                     By submitting, you agree that your review may be displayed publicly.
                   </label>
                 </div>
