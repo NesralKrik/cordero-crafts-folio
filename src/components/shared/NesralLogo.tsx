@@ -17,7 +17,7 @@ const NesralLogo: React.FC<Props> = ({ size = 'md', className = '' }) => {
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <img src={mark} alt="Nesral" className={`${s.img} object-contain`} loading="lazy" width={512} height={512} />
-      <span className={`${s.text} font-extrabold tracking-[0.18em] text-foreground leading-none`}>NESRAL</span>
+      <span className={`${s.text} font-extrabold tracking-[0.18em] text-[#111827] leading-none`}>NESRAL</span>
     </div>
   );
 };
