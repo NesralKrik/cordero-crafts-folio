@@ -66,6 +66,13 @@ const ReviewForm: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const root = document.documentElement;
+    const hadDark = root.classList.contains('dark');
+    root.classList.remove('dark');
+    return () => { if (hadDark) root.classList.add('dark'); };
+  }, []);
+
+  useEffect(() => {
     const fetchCtx = async () => {
       try {
         const qs = token ? `invite_token=${encodeURIComponent(token)}` : `edit_token=${encodeURIComponent(editToken!)}`;
