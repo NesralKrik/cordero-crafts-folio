@@ -238,7 +238,7 @@ const ReviewForm: React.FC = () => {
                       rows={5}
                       maxLength={1000}
                       placeholder="Share your thoughts about the project, your experience, and the results..."
-                      className="resize-none pr-16"
+                      className="resize-none pr-16 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
                     />
                     <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">{commentLen}/1000</span>
                   </div>
