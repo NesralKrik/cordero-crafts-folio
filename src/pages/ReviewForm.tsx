@@ -339,7 +339,7 @@ const ReviewForm: React.FC = () => {
                     id="consent"
                     checked={consent}
                     onCheckedChange={(v) => setConsent(v === true)}
-                    className="mt-0.5"
+                    className="mt-0.5 h-5 w-5 rounded-[6px] border-2 border-[#d1d5db] bg-white data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600 data-[state=checked]:text-white"
                   />
                   <label htmlFor="consent" className="text-sm text-[#111827] leading-relaxed cursor-pointer">
                     By submitting, you agree that your review may be displayed publicly.
