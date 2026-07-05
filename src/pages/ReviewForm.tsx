@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { toast } from '@/hooks/use-toast';
-import { Star, Info, Upload, X, MessageSquarePlus, Send, ShieldAlert, Link as LinkIcon } from 'lucide-react';
+import { Star, Info, Upload, X, MessageSquare, Send, ShieldAlert, Link as LinkIcon, Sparkles } from 'lucide-react';
 import NesralLogo from '@/components/shared/NesralLogo';
 
 interface ContextData {
