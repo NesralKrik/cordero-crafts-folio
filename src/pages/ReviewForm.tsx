@@ -199,8 +199,18 @@ const ReviewForm: React.FC = () => {
             {/* Header */}
             <div className="text-center pt-12 md:pt-14 px-8">
               <NesralLogo size="md" className="mb-8" />
-              <div className="mx-auto w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-6">
-                <MessageSquarePlus className="text-violet-600" size={28} strokeWidth={2} />
+              <div className="relative mx-auto w-16 h-16 flex items-center justify-center mb-6">
+                {/* Sparkles decoration */}
+                <Sparkles className="absolute -left-10 top-1 text-violet-300" size={14} strokeWidth={2} />
+                <Sparkles className="absolute -left-14 top-8 text-violet-200" size={10} strokeWidth={2} />
+                <Sparkles className="absolute -left-8 top-14 text-violet-300" size={12} strokeWidth={2} />
+                <Sparkles className="absolute -right-10 top-1 text-violet-300" size={14} strokeWidth={2} />
+                <Sparkles className="absolute -right-14 top-8 text-violet-200" size={10} strokeWidth={2} />
+                <Sparkles className="absolute -right-8 top-14 text-violet-300" size={12} strokeWidth={2} />
+                <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center relative">
+                  <MessageSquare className="text-violet-600" size={28} strokeWidth={2} fill="currentColor" fillOpacity={0.08} />
+                  <Star className="absolute text-violet-600 fill-violet-600" size={11} strokeWidth={2} style={{ top: 20, left: 26 }} />
+                </div>
               </div>
               <h1 className="text-[38px] md:text-[44px] leading-[1.1] font-extrabold text-[#111827] tracking-tight">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
