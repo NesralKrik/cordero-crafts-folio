@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Pencil, CalendarClock } from 'lucide-react';
+import { CheckCircle2, Pencil, CalendarClock, Sparkles } from 'lucide-react';
 import NesralLogo from '@/components/shared/NesralLogo';
 
 const ReviewThanks: React.FC = () => {
