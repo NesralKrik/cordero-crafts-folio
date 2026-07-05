@@ -27,8 +27,16 @@ const ReviewThanks: React.FC = () => {
         <NesralLogo size="lg" className="mb-14" />
 
         {/* Check icon */}
-        <div className="mx-auto w-24 h-24 rounded-full border-2 border-green-200 bg-green-50 dark:bg-green-950/20 flex items-center justify-center mb-10">
-          <CheckCircle2 size={52} className="text-green-500" strokeWidth={2.25} />
+        <div className="relative mx-auto w-24 h-24 flex items-center justify-center mb-10">
+          <Sparkles className="absolute -left-16 top-2 text-violet-300" size={18} strokeWidth={2} />
+          <Sparkles className="absolute -left-24 top-10 text-violet-200" size={12} strokeWidth={2} />
+          <Sparkles className="absolute -left-12 top-20 text-violet-300" size={14} strokeWidth={2} />
+          <Sparkles className="absolute -right-16 top-2 text-violet-300" size={18} strokeWidth={2} />
+          <Sparkles className="absolute -right-24 top-10 text-violet-200" size={12} strokeWidth={2} />
+          <Sparkles className="absolute -right-12 top-20 text-violet-300" size={14} strokeWidth={2} />
+          <div className="w-24 h-24 rounded-full border-2 border-green-200 bg-green-50 dark:bg-green-950/20 flex items-center justify-center">
+            <CheckCircle2 size={52} className="text-green-500" strokeWidth={2.25} />
+          </div>
         </div>
 
         {/* Heading */}
