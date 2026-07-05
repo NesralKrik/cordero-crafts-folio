@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { toast } from '@/hooks/use-toast';
-import { Star, Info, Upload, X, MessageSquarePlus, Send, ShieldAlert, Link as LinkIcon } from 'lucide-react';
+import { Star, Info, Upload, X, MessageSquare, Send, ShieldAlert, Link as LinkIcon, Sparkles } from 'lucide-react';
 import NesralLogo from '@/components/shared/NesralLogo';
 
 interface ContextData {
@@ -199,8 +199,18 @@ const ReviewForm: React.FC = () => {
             {/* Header */}
             <div className="text-center pt-12 md:pt-14 px-8">
               <NesralLogo size="md" className="mb-8" />
-              <div className="mx-auto w-16 h-16 rounded-full bg-violet-100 dark:bg-violet-950/40 flex items-center justify-center mb-6">
-                <MessageSquarePlus className="text-violet-600" size={28} strokeWidth={2} />
+              <div className="relative mx-auto w-16 h-16 flex items-center justify-center mb-6">
+                {/* Sparkles decoration */}
+                <Sparkles className="absolute -left-10 top-1 text-violet-300" size={14} strokeWidth={2} />
+                <Sparkles className="absolute -left-14 top-8 text-violet-200" size={10} strokeWidth={2} />
+                <Sparkles className="absolute -left-8 top-14 text-violet-300" size={12} strokeWidth={2} />
+                <Sparkles className="absolute -right-10 top-1 text-violet-300" size={14} strokeWidth={2} />
+                <Sparkles className="absolute -right-14 top-8 text-violet-200" size={10} strokeWidth={2} />
+                <Sparkles className="absolute -right-8 top-14 text-violet-300" size={12} strokeWidth={2} />
+                <div className="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center relative">
+                  <MessageSquare className="text-violet-600" size={28} strokeWidth={2} fill="currentColor" fillOpacity={0.08} />
+                  <Star className="absolute text-violet-600 fill-violet-600" size={11} strokeWidth={2} style={{ top: 20, left: 26 }} />
+                </div>
               </div>
               <h1 className="text-[38px] md:text-[44px] leading-[1.1] font-extrabold text-[#111827] tracking-tight">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
@@ -329,7 +339,7 @@ const ReviewForm: React.FC = () => {
                     id="consent"
                     checked={consent}
                     onCheckedChange={(v) => setConsent(v === true)}
-                    className="mt-0.5"
+                    className="mt-0.5 h-5 w-5 rounded-[6px] border-2 border-[#d1d5db] bg-white data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600 data-[state=checked]:text-white"
                   />
                   <label htmlFor="consent" className="text-sm text-[#111827] leading-relaxed cursor-pointer">
                     By submitting, you agree that your review may be displayed publicly.

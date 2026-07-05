@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.service-status-email]
 verify_jwt = false
+
+[functions.review-status-email]
+verify_jwt = false

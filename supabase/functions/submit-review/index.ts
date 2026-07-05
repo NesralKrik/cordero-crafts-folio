@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
     if (editToken) {
       const { data: review } = await admin
         .from('reviews')
-        .select('id, project_id, project_title_snapshot, client_name, client_email, rating, comment, project_link, image_urls, edit_expires_at, status')
+        .select('id, project_id, project_title_snapshot, client_name, client_email, rating, comment, project_link, image_urls, edit_expires_at, approval_status')
         .eq('edit_token', editToken)
         .maybeSingle();
       if (!review) return json({ error: 'Invalid edit link' }, 404);
