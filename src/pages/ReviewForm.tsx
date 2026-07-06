@@ -225,7 +225,7 @@ const ReviewForm: React.FC = () => {
             <div className="px-5 sm:px-8 md:px-12 pt-6 sm:pt-9 pb-8 sm:pb-12">
 
 
-              <form onSubmit={submit} className="space-y-7">
+              <form onSubmit={submit} className="space-y-5 sm:space-y-7">
                 {/* Rating */}
                 <div>
                   <Label className="font-bold text-base text-[#111827]">
