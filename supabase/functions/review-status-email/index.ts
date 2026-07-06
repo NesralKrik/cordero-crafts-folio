@@ -63,22 +63,39 @@ Deno.serve(async (req) => {
     ? `Your review for ${review.project_title_snapshot} is now live`
     : `Update on your review for ${review.project_title_snapshot}`;
 
+  const logoUrl = `${APP_BASE_URL}/nesral-mark.png`;
+  const sparkle = (size: number, opacity: number) =>
+    `<span style="display:inline-block;color:#c4b5fd;opacity:${opacity};font-size:${size}px;line-height:1">&#10022;</span>`;
+
   const html = `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${heading}</title></head>
   <body style="margin:0;padding:0;background:#f4f4f7">
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f4f4f7;padding:32px 16px">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:16px">
         <tr><td style="padding:36px 40px 8px 40px;text-align:center">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
-            <td valign="middle" style="padding-right:10px">
-              <div style="display:inline-block;width:38px;height:38px;background:#4f46e5;color:#ffffff;font-weight:800;font-size:22px;font-family:Arial,sans-serif;text-align:center;line-height:38px;border-radius:8px">N</div>
+            <td valign="middle" style="padding-right:12px">
+              <img src="${logoUrl}" alt="Nesral" width="44" height="44" style="display:block;width:44px;height:44px;border:0;outline:none"/>
             </td>
             <td valign="middle"><span style="font-size:26px;font-weight:800;letter-spacing:2px;color:#111827;font-family:Arial,sans-serif">NESRAL</span></td>
           </tr></table>
         </td></tr>
 
         <tr><td align="center" style="padding:18px 40px 0 40px">
-          <div style="display:inline-block;width:64px;height:64px;border-radius:999px;border:2px solid ${isApproved ? '#bbf7d0' : '#fecaca'};background:${isApproved ? '#f0fdf4' : '#fef2f2'};text-align:center;line-height:60px;font-size:28px;color:${isApproved ? '#16a34a' : '#dc2626'}">${isApproved ? '&#10003;' : '&#10005;'}</div>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+            <td valign="middle" style="padding-right:14px;text-align:right;width:70px">
+              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
+              ${sparkle(11, 0.7)}
+            </td>
+            <td valign="middle">
+              <div style="display:inline-block;width:64px;height:64px;border-radius:999px;border:2px solid ${isApproved ? '#bbf7d0' : '#fecaca'};background:${isApproved ? '#f0fdf4' : '#fef2f2'};text-align:center;line-height:60px;font-size:28px;color:${isApproved ? '#16a34a' : '#dc2626'}">${isApproved ? '&#10003;' : '&#10005;'}</div>
+            </td>
+            <td valign="middle" style="padding-left:14px;text-align:left;width:70px">
+              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
+              ${sparkle(11, 0.7)}
+            </td>
+          </tr></table>
         </td></tr>
+
 
         <tr><td align="center" style="padding:16px 40px 0 40px">
           <h1 style="font-size:28px;line-height:1.2;margin:0;color:#111827;font-weight:800">${heading}</h1>
