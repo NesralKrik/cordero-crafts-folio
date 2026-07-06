@@ -352,7 +352,7 @@ const ReviewForm: React.FC = () => {
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-14 text-base font-bold rounded-xl shadow-lg shadow-violet-600/30"
+                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-12 sm:h-14 text-sm sm:text-base font-bold rounded-xl shadow-lg shadow-violet-600/30"
                 >
                   <Send size={18} className="mr-2" />
                   {submitting ? 'Sending…' : ctx.mode === 'edit' ? 'Update Review' : 'Submit Review'}
