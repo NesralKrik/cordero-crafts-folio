@@ -322,7 +322,7 @@ const ReviewForm: React.FC = () => {
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
-                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-10 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
+                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-7 sm:py-10 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
                       >
                         <Upload size={22} className="text-violet-500" />
                         <span className="text-[#111827]">
