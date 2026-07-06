@@ -267,6 +267,9 @@ interface ShellArgs {
 }
 
 function shell(a: ShellArgs) {
+  const logoUrl = `${Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online'}/nesral-mark.png`;
+  const sparkle = (size: number, opacity: number) =>
+    `<span style="display:inline-block;color:#c4b5fd;opacity:${opacity};font-size:${size}px;line-height:1">&#10022;</span>`;
   return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Nesral</title></head>
   <body style="margin:0;padding:0;background:#f4f4f7">
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f4f4f7;padding:32px 16px">
@@ -274,8 +277,8 @@ function shell(a: ShellArgs) {
         <tr><td style="padding:36px 40px 8px 40px;text-align:center">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
             <tr>
-              <td valign="middle" style="padding-right:10px">
-                <div style="display:inline-block;width:38px;height:38px;background:#4f46e5;color:#ffffff;font-weight:800;font-size:22px;font-family:Arial,sans-serif;text-align:center;line-height:38px;border-radius:8px">N</div>
+              <td valign="middle" style="padding-right:12px">
+                <img src="${logoUrl}" alt="Nesral" width="44" height="44" style="display:block;width:44px;height:44px;border:0;outline:none"/>
               </td>
               <td valign="middle">
                 <span style="font-size:26px;font-weight:800;letter-spacing:2px;color:#111827;font-family:Arial,sans-serif">NESRAL</span>
@@ -285,8 +288,21 @@ function shell(a: ShellArgs) {
         </td></tr>
 
         <tr><td align="center" style="padding:20px 40px 0 40px">
-          <div style="display:inline-block;width:64px;height:64px;border-radius:999px;background:#f5f3ff;text-align:center;line-height:64px;font-size:28px">${a.icon}</div>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+            <td valign="middle" style="padding-right:14px;text-align:right;width:70px">
+              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
+              ${sparkle(11, 0.7)}
+            </td>
+            <td valign="middle">
+              <div style="display:inline-block;width:64px;height:64px;border-radius:999px;background:#f5f3ff;text-align:center;line-height:64px;font-size:28px">${a.icon}</div>
+            </td>
+            <td valign="middle" style="padding-left:14px;text-align:left;width:70px">
+              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
+              ${sparkle(11, 0.7)}
+            </td>
+          </tr></table>
         </td></tr>
+
 
         <tr><td style="padding:20px 40px 0 40px">
           <h1 style="font-size:30px;line-height:1.2;margin:0;color:#111827;font-weight:800;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
