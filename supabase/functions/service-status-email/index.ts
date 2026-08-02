@@ -8,6 +8,7 @@
 // language) so mailbox providers prefer the Primary inbox over Promotions.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { renderEmail, linkFallback } from '../_shared/email-shell.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -249,7 +250,6 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
 // ────────────────────────────────────────────────────────────────────────────
 
 const p = 'font-size:15px;line-height:1.65;margin:0 0 14px 0;color:#374151;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Arial,sans-serif';
-const btn = 'display:inline-block;background:#4f46e5;color:#ffffff !important;text-decoration:none;padding:14px 34px;border-radius:12px;font-weight:700;font-size:16px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Arial,sans-serif;box-shadow:0 6px 20px rgba(79,70,229,0.35)';
 
 const iconCheck = '&#10003;';
 const iconClose = '&#10005;';
@@ -264,107 +264,29 @@ interface ShellArgs {
   nameAccent: string;
   statusRow: { icon: string; html: string };
   body: string;
+  statusPill?: string;
+  project?: string;
+  button?: { href: string; label: string; icon?: string };
+  extraHtml?: string;
+  tone?: 'success' | 'danger' | 'neutral';
 }
 
 function shell(a: ShellArgs) {
-  const logoUrl = `${Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online'}/nesral-mark.png`;
-  const sparkle = (size: number, opacity: number) =>
-    `<span style="display:inline-block;color:#c4b5fd;opacity:${opacity};font-size:${size}px;line-height:1">&#10022;</span>`;
-  return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Nesral</title></head>
-  <body style="margin:0;padding:0;background:#f4f4f7">
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f4f4f7;padding:32px 16px">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:16px">
-        <tr><td style="padding:36px 40px 8px 40px;text-align:center">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
-            <tr>
-              <td valign="middle" style="padding-right:12px">
-                <img src="${logoUrl}" alt="Nesral" width="44" height="44" style="display:block;width:44px;height:44px;border:0;outline:none"/>
-              </td>
-              <td valign="middle">
-                <span style="font-size:26px;font-weight:800;letter-spacing:2px;color:#111827;font-family:Arial,sans-serif">NESRAL</span>
-              </td>
-            </tr>
-          </table>
-        </td></tr>
-
-        <tr><td align="center" style="padding:20px 40px 0 40px">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
-            <td valign="middle" style="padding-right:14px;text-align:right;width:70px">
-              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
-              ${sparkle(11, 0.7)}
-            </td>
-            <td valign="middle">
-              <div style="display:inline-block;width:64px;height:64px;border-radius:999px;background:#f5f3ff;text-align:center;line-height:64px;font-size:28px">${a.icon}</div>
-            </td>
-            <td valign="middle" style="padding-left:14px;text-align:left;width:70px">
-              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
-              ${sparkle(11, 0.7)}
-            </td>
-          </tr></table>
-        </td></tr>
-
-
-        <tr><td style="padding:20px 40px 0 40px">
-          <h1 style="font-size:30px;line-height:1.2;margin:0;color:#111827;font-weight:800;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
-            ${a.heading} <span style="color:#4f46e5">${a.nameAccent}</span>
-          </h1>
-        </td></tr>
-
-        <tr><td style="padding:24px 40px 0 40px">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-            <tr>
-              <td width="52" valign="middle" style="padding-right:14px">
-                <div style="width:44px;height:44px;border-radius:10px;background:#f5f3ff;color:#4f46e5;text-align:center;line-height:44px;font-size:18px;font-weight:700">${a.statusRow.icon}</div>
-              </td>
-              <td valign="middle" style="font-size:17px;color:#374151;line-height:1.5">
-                ${a.statusRow.html}
-              </td>
-            </tr>
-          </table>
-          <hr style="border:none;border-top:1px solid #eeecf3;margin:22px 0 22px 0"/>
-        </td></tr>
-
-        <tr><td style="padding:0 40px 12px 40px">${a.body}</td></tr>
-
-        <tr><td style="padding:20px 40px 24px 40px">
-          <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 20px 0"/>
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-            <tr>
-              <td width="50%" valign="middle" style="padding-right:12px">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td valign="middle" style="padding-right:10px">
-                      <div style="width:36px;height:36px;border-radius:999px;background:#f5f3ff;color:#4f46e5;text-align:center;line-height:36px;font-size:16px">&#9993;</div>
-                    </td>
-                    <td valign="middle" style="font-size:13px;color:#111827;line-height:1.4">
-                      <strong>Need help?</strong><br/>
-                      <a href="mailto:nesralart@gmail.com" style="color:#4f46e5;text-decoration:none">nesralart@gmail.com</a>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td width="50%" valign="middle" style="border-left:1px solid #eeecf3;padding-left:16px">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td valign="middle" style="padding-right:10px">
-                      <div style="width:36px;height:36px;border-radius:999px;background:#f5f3ff;color:#4f46e5;text-align:center;line-height:36px;font-size:16px">&#127760;</div>
-                    </td>
-                    <td valign="middle" style="font-size:13px;color:#111827;line-height:1.4">
-                      <strong>Visit our website</strong><br/>
-                      <a href="https://nesral.online" style="color:#4f46e5;text-decoration:none">nesral.online</a>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </td></tr>
-
-        <tr><td style="background:#f5f3ff;border-top:1px solid #eeecf3;padding:14px 40px;text-align:center;font-size:13px;color:#4b5563;border-bottom-left-radius:16px;border-bottom-right-radius:16px">
-          <span style="color:#4f46e5">&#9825;</span> Thank you for helping us grow and improve!
-        </td></tr>
-      </table>
-      <p style="text-align:center;font-size:11px;color:#9ca3af;margin:14px 0 0 0">You are receiving this because you submitted a request on nesral.online.</p>
-    </div>
-  </body></html>`;
+  const baseUrl = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online';
+  const rows = [];
+  if (a.project) rows.push({ icon: '&#128188;', label: 'Project', valueHtml: a.project });
+  if (a.statusPill) rows.push({ icon: '&#128340;', label: 'Status', valueHtml: a.statusPill });
+  return renderEmail({
+    baseUrl,
+    title: 'Nesral',
+    tone: a.tone ?? 'success',
+    iconGlyph: a.statusRow.icon,
+    heading: a.heading,
+    subline: a.nameAccent,
+    bodyHtml: a.statusRow.html,
+    rows,
+    extraHtml: `<div style="text-align:center">${a.body}</div>${a.extraHtml ?? ''}`,
+    button: a.button,
+    disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+  });
 }
