@@ -5,6 +5,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders as baseCorsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { renderEmail, linkFallback } from '../_shared/email-shell.ts';
 
 const corsHeaders = {
   ...baseCorsHeaders,
@@ -162,38 +163,46 @@ Deno.serve(async (req) => {
 
         const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
         const reviewUrl = `${APP_BASE_URL}/review/${invite.invite_token}`;
-        const html = `
-          <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f9fafb;padding:32px 16px">
-            <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden">
-              <div style="padding:24px 32px 8px 32px">
-                <span style="display:inline-block;width:36px;height:36px;background:#7c3aed;border-radius:8px;text-align:center;line-height:36px;color:#fff;font-weight:700;font-size:20px;vertical-align:middle">N</span>
-                <span style="font-size:20px;font-weight:800;letter-spacing:0.5px;color:#111827;margin-left:8px;vertical-align:middle">NESRAL</span>
-              </div>
-              <div style="padding:16px 32px 32px 32px">
-                <h1 style="font-size:22px;line-height:1.35;margin:0 0 16px 0;color:#111827;font-weight:700">Thank you for choosing our service, <span style="color:#7c3aed">${esc(client_name)}</span>! 🎉</h1>
-                <p style="font-size:15px;line-height:1.65;margin:0 0 14px 0;color:#374151">Your project <strong>${esc(project_title)}</strong> is now complete.</p>
-                <p style="font-size:15px;line-height:1.65;margin:0 0 14px 0;color:#374151">I'd really appreciate it if you could take a moment to share a quick review of your experience working with me.</p>
-                <p style="text-align:center;margin:32px 0">
-                  <a href="${reviewUrl}" style="display:inline-block;background:#7c3aed;color:#ffffff !important;text-decoration:none;padding:14px 28px;border-radius:10px;font-weight:600;font-size:15px;box-shadow:0 4px 12px rgba(124,58,237,0.25)">⭐ Leave a Review</a>
-                </p>
-                <div style="background:#f5f3ff;border:1px solid #ede9fe;border-radius:10px;padding:14px 16px;margin:20px 0">
-                  <p style="margin:0;font-size:13px;color:#6b21a8">🔗 If the button doesn't work, copy and paste this link in your browser:</p>
-                  <p style="margin:6px 0 0 0;word-break:break-all"><a href="${reviewUrl}" style="color:#7c3aed;font-size:13px">${reviewUrl}</a></p>
-                </div>
-                <hr style="border:none;border-top:1px solid #e5e7eb;margin:28px 0"/>
-                <p style="font-size:14px;color:#374151;margin:0">Best regards,<br/><strong style="color:#7c3aed">Nesral</strong></p>
-              </div>
-            </div>
-            <p style="text-align:center;font-size:12px;color:#9ca3af;margin:16px 0 0 0">© Nesral · <a href="https://nesral.online" style="color:#9ca3af">nesral.online</a></p>
-          </div>`;
+        const first = esc(client_name.split(' ')[0]);
+        const html = renderEmail({
+          baseUrl: APP_BASE_URL,
+          title: 'Leave a Review',
+          tone: 'success',
+          heading: 'Thank you for choosing our service,',
+          subline: `Hi, ${first}! &#127881;`,
+          bodyHtml: `Your project <strong style="color:#111827">${esc(project_title)}</strong> is now complete. I'd really appreciate it if you could take a moment to share a quick review of your experience working with me.`,
+          rows: [
+            { icon: '&#128188;', label: 'Project', valueHtml: esc(project_title) },
+            {
+              icon: '&#128340;',
+              label: 'Status',
+              valueHtml:
+                '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Completed</span>',
+            },
+          ],
+          button: { href: reviewUrl, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
+          afterButtonHtml: linkFallback(reviewUrl),
+          disclaimer: 'You received this because you worked with Nesral on nesral.online.',
+        });
         const emailRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
           body: JSON.stringify({
-            from: 'Nesral Reviews <reviews@nesral.online>',
+            from: 'Kirk at Nesral <hello@nesral.online>',
             to: [client_email],
+            reply_to: 'nesralart@gmail.com',
             subject: `We'd love your feedback on ${project_title}`,
             html,
+            text: `Hi ${client_name.split(' ')[0]},\n\nYour project "${project_title}" is complete. If you have a moment, I'd love a quick review:\n${reviewUrl}\n\nThanks again,\n— Kirk (Nesral)`,
+            headers: {
+              'Auto-Submitted': 'auto-generated',
+              'X-Auto-Response-Suppress': 'All',
+              'Precedence': 'transactional',
+            },
+            tags: [
+              { name: 'category', value: 'transactional' },
+              { name: 'event', value: 'review-invite' },
+            ],
           }),
         });
         if (!emailRes.ok) {
