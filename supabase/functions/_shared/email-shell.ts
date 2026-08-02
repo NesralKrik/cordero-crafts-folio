@@ -24,6 +24,7 @@ export interface EmailShellArgs {
   bodyHtml?: string;
   rows?: EmailRow[];
   extraHtml?: string;
+  afterButtonHtml?: string;
   button?: { href: string; label: string; icon?: string };
   footerNote?: string;
   disclaimer?: string;
@@ -112,6 +113,7 @@ export function renderEmail(a: EmailShellArgs): string {
         ${rowsHtml}
         ${a.extraHtml ? `<tr><td style="padding:18px 40px 0 40px">${a.extraHtml}</td></tr>` : ''}
         ${buttonHtml}
+        ${a.afterButtonHtml ? `<tr><td style="padding:14px 40px 0 40px">${a.afterButtonHtml}</td></tr>` : ''}
 
         <tr><td style="padding:16px 40px 24px 40px">
           <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 16px 0"/>

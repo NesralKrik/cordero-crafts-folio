@@ -208,7 +208,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           `,
           project,
           statusPill: '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Completed</span>',
-          extraHtml: linkFallback(url),
+          afterButtonHtml: linkFallback(url),
           button: { href: url, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
         }),
         text: `Hi ${ctx.firstName},\n\nYour project "${ctx.projectTitle}" is complete. If you have a moment, I'd love a quick review:\n${url}\n\nThanks again,\n— Kirk (Nesral)`,
@@ -264,6 +264,7 @@ interface ShellArgs {
   project?: string;
   button?: { href: string; label: string; icon?: string };
   extraHtml?: string;
+  afterButtonHtml?: string;
   tone?: 'success' | 'danger' | 'neutral';
 }
 
@@ -282,6 +283,7 @@ function shell(a: ShellArgs) {
     bodyHtml: a.statusRow.html,
     rows,
     extraHtml: `<div style="text-align:center">${a.body}</div>${a.extraHtml ?? ''}`,
+    afterButtonHtml: a.afterButtonHtml,
     button: a.button,
     disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
   });
