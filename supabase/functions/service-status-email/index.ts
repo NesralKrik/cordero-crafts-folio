@@ -145,6 +145,8 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
             <p style="${p}">I'll personally review the details you shared and get back to you shortly with next steps.</p>
             <p style="${p}">If you'd like to add anything to your request, simply reply to this email.</p>
           `,
+          project,
+          statusPill: '<span style="display:inline-block;background:#fef3c7;color:#b45309;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Under Review</span>',
         }),
         text: `Hi ${ctx.firstName},\n\nI've received your request for "${ctx.projectTitle}" and will review it shortly. If you'd like to add anything, just reply to this email.\n\n— Kirk (Nesral)\n${'https://nesral.online'}`,
       };
@@ -163,6 +165,8 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
             <p style="${p}">I'll start working on it shortly and keep you posted on progress.</p>
             <p style="${p}">If you have any references or additional details you'd like me to consider, feel free to reply directly to this email.</p>
           `,
+          project,
+          statusPill: '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Approved</span>',
         }),
         text: `Hi ${ctx.firstName},\n\nYour request for "${ctx.projectTitle}" has been approved. I'll start on it shortly and keep you posted.\n\n— Kirk (Nesral)`,
       };
@@ -181,6 +185,9 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
             <p style="${p}">Thank you for reaching out and considering me for this work. I truly appreciate your interest.</p>
             <p style="${p}">Please don't hesitate to contact me again in the future if you have other website or software development needs.</p>
           `,
+          tone: 'danger',
+          project,
+          statusPill: '<span style="display:inline-block;background:#fee2e2;color:#b91c1c;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Not Accepted</span>',
         }),
         text: `Hi ${ctx.firstName},\n\nAfter review, I'm unable to take on "${ctx.projectTitle}" at this time. Thank you for reaching out — please feel welcome to contact me again in the future.\n\n— Kirk (Nesral)`,
       };
@@ -198,25 +205,11 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           },
           body: `
             <p style="${p}">I'd really appreciate it if you could take a moment to share a quick review of your experience working with me.</p>
-            <p style="text-align:center;margin:28px 0 20px 0">
-              <a href="${url}" style="${btn}">
-                <span style="color:#facc15;margin-right:8px">&#9733;</span>Leave a Review
-              </a>
-            </p>
-            <div style="background:#f5f3ff;border:1px solid #ede9fe;border-radius:12px;padding:14px 16px;margin:8px 0 4px 0">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-                <tr>
-                  <td width="36" valign="top" style="padding-right:12px">
-                    <div style="width:36px;height:36px;border-radius:999px;background:#ede9fe;text-align:center;line-height:36px;font-size:16px;color:#7c3aed">&#128279;</div>
-                  </td>
-                  <td valign="top" style="font-size:13px;color:#374151;line-height:1.55">
-                    If the button doesn't work, copy and paste this link in your browser:
-                    <div style="margin-top:6px;word-break:break-all"><a href="${url}" style="color:#7c3aed;text-decoration:none">${url}</a></div>
-                  </td>
-                </tr>
-              </table>
-            </div>
           `,
+          project,
+          statusPill: '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Completed</span>',
+          extraHtml: linkFallback(url),
+          button: { href: url, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
         }),
         text: `Hi ${ctx.firstName},\n\nYour project "${ctx.projectTitle}" is complete. If you have a moment, I'd love a quick review:\n${url}\n\nThanks again,\n— Kirk (Nesral)`,
       };
@@ -235,6 +228,9 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           body: `
             <p style="${p}">Thank you again for your interest in Nesral. If you ever need website or software development services in the future, I'd be more than happy to hear from you.</p>
           `,
+          tone: 'danger',
+          project,
+          statusPill: '<span style="display:inline-block;background:#fee2e2;color:#b91c1c;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Cancelled</span>',
         }),
         text: `Hi ${ctx.firstName},\n\nYour request for "${ctx.projectTitle}" has been cancelled. Thanks again for your interest — feel welcome to reach out anytime.\n\n— Kirk (Nesral)`,
       };
