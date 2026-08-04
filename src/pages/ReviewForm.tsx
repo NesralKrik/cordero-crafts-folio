@@ -193,36 +193,36 @@ const ReviewForm: React.FC = () => {
 
   return (
     <TooltipProvider>
-        <div className="min-h-screen bg-[#f5f6fa] p-3 sm:p-6 md:p-10">
-          <div className="max-w-[720px] mx-auto">
-            <div className="bg-white border border-[#e5e7eb] rounded-2xl sm:rounded-[28px] shadow-sm overflow-hidden">
+        <div className="min-h-screen bg-[#f5f6fa] p-4 sm:p-6">
+          <div className="max-w-[560px] mx-auto">
+            <div className="bg-white border border-[#e5e7eb] rounded-2xl sm:rounded-[24px] shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="text-center pt-8 sm:pt-12 md:pt-14 px-5 sm:px-8">
-              <NesralLogo size="sm" className="mb-6 sm:hidden" />
-              <NesralLogo size="md" className="mb-8 hidden sm:inline-flex" />
-              <div className="relative mx-auto w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center mb-5 sm:mb-6">
+            <div className="text-center pt-7 sm:pt-9 px-5 sm:px-7">
+              <NesralLogo size="sm" className="mb-5" />
+              <div className="relative mx-auto w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center mb-4">
                 {/* Sparkles decoration */}
-                <Sparkles className="absolute -left-8 sm:-left-10 top-1 text-violet-300" size={12} strokeWidth={2} />
-                <Sparkles className="absolute -left-11 sm:-left-14 top-7 sm:top-8 text-violet-200" size={9} strokeWidth={2} />
-                <Sparkles className="absolute -left-6 sm:-left-8 top-12 sm:top-14 text-violet-300" size={11} strokeWidth={2} />
-                <Sparkles className="absolute -right-8 sm:-right-10 top-1 text-violet-300" size={12} strokeWidth={2} />
-                <Sparkles className="absolute -right-11 sm:-right-14 top-7 sm:top-8 text-violet-200" size={9} strokeWidth={2} />
-                <Sparkles className="absolute -right-6 sm:-right-8 top-12 sm:top-14 text-violet-300" size={11} strokeWidth={2} />
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-violet-100 flex items-center justify-center relative">
-                  <MessageSquare className="text-violet-600 w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2} fill="currentColor" fillOpacity={0.08} />
-                  <Star className="absolute text-violet-600 fill-violet-600 w-2.5 h-2.5 sm:w-[11px] sm:h-[11px]" strokeWidth={2} style={{ bottom: '30%', right: '30%' }} />
+                <Sparkles className="absolute -left-7 top-0.5 text-violet-300" size={10} strokeWidth={2} />
+                <Sparkles className="absolute -left-10 top-6 text-violet-200" size={8} strokeWidth={2} />
+                <Sparkles className="absolute -left-5 top-10 text-violet-300" size={9} strokeWidth={2} />
+                <Sparkles className="absolute -right-7 top-0.5 text-violet-300" size={10} strokeWidth={2} />
+                <Sparkles className="absolute -right-10 top-6 text-violet-200" size={8} strokeWidth={2} />
+                <Sparkles className="absolute -right-5 top-10 text-violet-300" size={9} strokeWidth={2} />
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-violet-100 flex items-center justify-center relative">
+                  <MessageSquare className="text-violet-600 w-5 h-5" strokeWidth={2} fill="currentColor" fillOpacity={0.08} />
+                  <Star className="absolute text-violet-600 fill-violet-600 w-2 h-2" strokeWidth={2} style={{ bottom: '32%', right: '32%' }} />
                 </div>
               </div>
-              <h1 className="text-[26px] sm:text-[36px] md:text-[44px] leading-[1.1] font-extrabold text-[#111827] tracking-tight">
+              <h1 className="text-[24px] sm:text-[30px] leading-[1.15] font-extrabold text-[#111827] tracking-tight">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
               </h1>
-              <p className="text-[#6B7280] text-[14px] sm:text-[16px] md:text-[17px] mt-3 sm:mt-4 max-w-md mx-auto leading-relaxed">
+              <p className="text-[#6B7280] text-[13.5px] sm:text-[14.5px] mt-2 max-w-sm mx-auto leading-relaxed">
                 Your feedback helps me improve<br />and serve you better.
               </p>
-              <hr className="border-t border-border mt-6 sm:mt-10" />
+              <hr className="border-t border-border mt-5 sm:mt-6" />
             </div>
 
-            <div className="px-5 sm:px-8 md:px-12 pt-6 sm:pt-9 pb-8 sm:pb-12">
+            <div className="px-5 sm:px-7 pt-5 sm:pt-6 pb-7 sm:pb-9">
+
 
 
               <form onSubmit={submit} className="space-y-5 sm:space-y-7">
