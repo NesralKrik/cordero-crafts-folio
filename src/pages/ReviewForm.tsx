@@ -26,7 +26,7 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
   const [hover, setHover] = useState(0);
   return (
     <div>
-      <div className="flex gap-2 sm:gap-3" onMouseLeave={() => setHover(0)}>
+      <div className="flex gap-1.5 sm:gap-2" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -38,12 +38,12 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
           >
             <Star
               strokeWidth={1.75}
-              className={`w-9 h-9 sm:w-12 sm:h-12 ${(hover || value) >= n ? 'fill-violet-600 text-violet-600' : 'text-violet-500/60'}`}
+              className={`w-8 h-8 sm:w-9 sm:h-9 ${(hover || value) >= n ? 'fill-violet-600 text-violet-600' : 'text-violet-500/60'}`}
             />
           </button>
         ))}
       </div>
-      <p className="text-xs sm:text-sm text-[#6B7280] mt-2 sm:mt-3">Click a star to rate</p>
+      <p className="text-xs text-[#6B7280] mt-2">Click a star to rate</p>
     </div>
   );
 };
@@ -225,10 +225,10 @@ const ReviewForm: React.FC = () => {
 
 
 
-              <form onSubmit={submit} className="space-y-5 sm:space-y-7">
+              <form onSubmit={submit} className="space-y-4 sm:space-y-5">
                 {/* Rating */}
                 <div>
-                  <Label className="font-bold text-base text-[#111827]">
+                  <Label className="font-bold text-[14px] text-[#111827]">
                     Your Rating <span className="text-red-500">*</span>
                   </Label>
                   <div className="mt-3">
@@ -238,7 +238,7 @@ const ReviewForm: React.FC = () => {
 
                 {/* Comment */}
                 <div>
-                  <Label htmlFor="comment" className="font-bold text-base text-[#111827]">
+                  <Label htmlFor="comment" className="font-bold text-[14px] text-[#111827]">
                     Comments / Description <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative mt-2">
@@ -247,7 +247,7 @@ const ReviewForm: React.FC = () => {
                       required
                       value={comment}
                       onChange={(e) => setComment(e.target.value.slice(0, 1000))}
-                      rows={5}
+                      rows={4}
                       maxLength={1000}
                       placeholder="Share your thoughts about the project, your experience, and the results..."
                       className="resize-none pr-16 bg-white text-[#111827] placeholder:text-[#6B7280] border-input"
@@ -267,7 +267,7 @@ const ReviewForm: React.FC = () => {
                 {/* Project link */}
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="link" className="font-bold text-base text-[#111827]">
+                    <Label htmlFor="link" className="font-bold text-[14px] text-[#111827]">
                       Project Link <span className="text-[#6B7280] font-normal">(optional)</span>
                     </Label>
                     <Tooltip>
@@ -296,7 +296,7 @@ const ReviewForm: React.FC = () => {
 
                 {/* Images */}
                 <div>
-                  <Label className="font-bold text-base text-[#111827]">
+                  <Label className="font-bold text-[14px] text-[#111827]">
                     Project Image <span className="text-red-500">*</span>{' '}
                     <span className="text-[#6B7280] font-normal">(Required for authenticity)</span>
                   </Label>
@@ -305,7 +305,7 @@ const ReviewForm: React.FC = () => {
                       <div className="flex flex-wrap gap-2 mb-3">
                         {images.map((url) => (
                           <div key={url} className="relative">
-                            <img src={url} alt="" className="h-20 w-20 object-cover rounded-lg border border-border" />
+                            <img src={url} alt="" className="h-16 w-16 object-cover rounded-lg border border-border" />
                             <button
                               type="button"
                               onClick={() => setImages((p) => p.filter((u) => u !== url))}
@@ -322,7 +322,7 @@ const ReviewForm: React.FC = () => {
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
-                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-7 sm:py-10 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
+                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-6 sm:py-7 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
                       >
                         <Upload size={22} className="text-violet-500" />
                         <span className="text-[#111827]">
@@ -352,7 +352,7 @@ const ReviewForm: React.FC = () => {
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-12 sm:h-14 text-sm sm:text-base font-bold rounded-xl shadow-lg shadow-violet-600/30"
+                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-11 sm:h-12 text-sm font-bold rounded-xl shadow-lg shadow-violet-600/30"
                 >
                   <Send size={18} className="mr-2" />
                   {submitting ? 'Sending…' : ctx.mode === 'edit' ? 'Update Review' : 'Submit Review'}
