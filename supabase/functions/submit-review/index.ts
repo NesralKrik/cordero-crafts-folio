@@ -142,8 +142,9 @@ Deno.serve(async (req) => {
       baseUrl: APP_BASE_URL,
       title: 'Review received',
       tone: 'success',
-      heading: 'Review Received',
-      subline: `Thanks, ${firstEsc}! &#127881;`,
+      heading: 'Review',
+      statusLine: 'Received &#127881;',
+      greeting: firstEsc,
       bodyHtml: `We've received your review for <strong style="color:#111827">${projectEsc}</strong>.<br/>It's now pending approval.`,
       rows: [
         { icon: '&#128188;', label: 'Project', valueHtml: projectEsc },

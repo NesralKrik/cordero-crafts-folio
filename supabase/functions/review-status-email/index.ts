@@ -68,8 +68,10 @@ Deno.serve(async (req) => {
     baseUrl: APP_BASE_URL,
     title: heading,
     tone: isApproved ? 'success' : 'danger',
-    heading,
-    subline: `Hi, ${firstEsc}! ${isApproved ? '&#127881;' : ''}`,
+    heading: isApproved ? 'Your Review is' : 'Review',
+    statusLine: isApproved ? 'Approved &#9989;' : 'Not Published',
+    greeting: firstEsc,
+    art: isApproved ? 'green' : 'red',
     bodyHtml: message,
     rows: [
       { icon: '&#128188;', label: 'Project', valueHtml: projectEsc },
