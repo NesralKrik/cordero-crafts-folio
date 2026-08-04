@@ -1,6 +1,8 @@
-// Shared branded email shell — master design reference is the "Review Approved"
-// email: NESRAL logo header, sparkle-flanked status circle, big heading with a
-// violet accent subline, bordered info card, full-width button, split footer.
+// Shared branded email shell — implements the approved Nesral email design:
+// tinted header band with the NESRAL logo + "We Build. You Grow." tagline,
+// a big two-tone heading with a coloured status word, an envelope illustration,
+// violet greeting, body copy, a tinted note card, optional CTA button and the
+// "Best regards, Nesral Team" sign-off.
 
 export function escapeHtml(s: string) {
   return String(s).replace(/[&<>"']/g, (c) =>
@@ -14,49 +16,63 @@ export interface EmailRow {
   valueHtml: string; // pre-escaped HTML
 }
 
+export type EmailTone = 'success' | 'danger' | 'neutral';
+
 export interface EmailShellArgs {
   baseUrl: string;
   title: string;
-  tone?: 'success' | 'danger' | 'neutral';
-  iconGlyph?: string;
+  tone?: EmailTone;
+  /** Illustration variant; defaults from tone. */
+  art?: 'violet' | 'green' | 'red' | 'rocket';
+  /** First (dark) part of the headline, e.g. "Project Request" */
   heading: string;
+  /** Second (coloured) part of the headline, e.g. "Rejected" */
+  statusLine?: string;
+  /** Legacy alias for statusLine. */
   subline?: string;
+  /** "Hi {greeting}," line in violet. */
+  greeting?: string;
   bodyHtml?: string;
   rows?: EmailRow[];
+  /** Tinted callout card content. */
+  noteHtml?: string;
+  noteIcon?: string;
   extraHtml?: string;
   afterButtonHtml?: string;
   button?: { href: string; label: string; icon?: string };
   footerNote?: string;
   disclaimer?: string;
+  /** Optional custom sign-off, defaults to "Best regards, Nesral Team". */
+  signOff?: string;
 }
 
 const TONES = {
-  success: { border: '#bbf7d0', bg: '#f0fdf4', color: '#16a34a', glyph: '&#10003;' },
-  danger: { border: '#fecaca', bg: '#fef2f2', color: '#dc2626', glyph: '&#10005;' },
-  neutral: { border: '#ddd6fe', bg: '#f5f3ff', color: '#4f46e5', glyph: '&#10003;' },
-};
+  success: { color: '#16a34a', band: '#f3fbf5', note: '#f0fdf4', noteBorder: '#bbf7d0', noteIconBg: '#22c55e', art: 'green' },
+  danger: { color: '#ef4356', band: '#fff5f7', note: '#fff1f3', noteBorder: '#fecdd3', noteIconBg: '#f43f5e', art: 'red' },
+  neutral: { color: '#7c3aed', band: '#f8f5ff', note: '#f5f3ff', noteBorder: '#e9d5ff', noteIconBg: '#7c3aed', art: 'violet' },
+} as const;
 
-const sparkle = (size: number, opacity: number) =>
-  `<span style="display:inline-block;color:#c4b5fd;opacity:${opacity};font-size:${size}px;line-height:1">&#10022;</span>`;
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 
 export function renderEmail(a: EmailShellArgs): string {
-  const tone = TONES[a.tone ?? 'success'];
-  const glyph = a.iconGlyph ?? tone.glyph;
+  const tone = TONES[a.tone ?? 'neutral'];
+  const status = a.statusLine ?? a.subline ?? '';
   const logoUrl = `${a.baseUrl}/nesral-mark.png`;
+  const artUrl = `${a.baseUrl}/email/envelope-${a.art ?? tone.art}.png`;
 
   const rowsHtml = (a.rows ?? []).length
-    ? `<tr><td style="padding:24px 40px 0 40px">
+    ? `<tr><td style="padding:6px 36px 0 36px">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #eeecf3;border-radius:14px">
           ${(a.rows ?? [])
             .map(
-              (r, i, arr) => `<tr><td style="padding:18px 20px;${i < arr.length - 1 ? 'border-bottom:1px solid #eeecf3' : ''}">
+              (r, i, arr) => `<tr><td style="padding:14px 18px;${i < arr.length - 1 ? 'border-bottom:1px solid #eeecf3' : ''}">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                <td width="52" valign="middle" style="padding-right:14px">
-                  <div style="width:44px;height:44px;border-radius:999px;background:#f5f3ff;color:#4f46e5;text-align:center;line-height:44px;font-size:18px">${r.icon}</div>
+                <td width="48" valign="middle" style="padding-right:12px">
+                  <div style="width:38px;height:38px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:38px;font-size:16px">${r.icon}</div>
                 </td>
                 <td valign="middle">
-                  <div style="font-size:13px;color:#6b7280">${r.label}</div>
-                  <div style="font-size:17px;color:#111827;font-weight:700;margin-top:2px">${r.valueHtml}</div>
+                  <div style="font-size:12.5px;color:#6b7280">${r.label}</div>
+                  <div style="font-size:15.5px;color:#111827;font-weight:700;margin-top:2px">${r.valueHtml}</div>
                 </td>
               </tr></table>
             </td></tr>`
@@ -66,9 +82,22 @@ export function renderEmail(a: EmailShellArgs): string {
       </td></tr>`
     : '';
 
+  const noteHtml = a.noteHtml
+    ? `<tr><td style="padding:6px 36px 0 36px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${tone.note};border:1px solid ${tone.noteBorder};border-radius:14px">
+          <tr>
+            <td width="56" valign="top" style="padding:16px 0 16px 16px">
+              <div style="width:34px;height:34px;border-radius:999px;background:${tone.noteIconBg};color:#ffffff;text-align:center;line-height:34px;font-size:16px;font-weight:700">${a.noteIcon ?? '&#8505;'}</div>
+            </td>
+            <td valign="middle" style="padding:16px;font-size:14.5px;color:#374151;line-height:1.6">${a.noteHtml}</td>
+          </tr>
+        </table>
+      </td></tr>`
+    : '';
+
   const buttonHtml = a.button
-    ? `<tr><td style="padding:18px 40px 8px 40px">
-        <a href="${a.button.href}" style="display:block;background:#4f46e5;color:#ffffff !important;text-decoration:none;text-align:center;padding:16px 24px;border-radius:12px;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(79,70,229,0.35)">
+    ? `<tr><td style="padding:18px 36px 0 36px">
+        <a href="${a.button.href}" style="display:block;background:#7c3aed;color:#ffffff !important;text-decoration:none;text-align:center;padding:15px 24px;border-radius:12px;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(124,58,237,0.32)">
           ${a.button.icon ? `<span style="margin-right:8px">${a.button.icon}</span>` : ''}${a.button.label}
         </a>
       </td></tr>`
@@ -76,75 +105,82 @@ export function renderEmail(a: EmailShellArgs): string {
 
   return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${a.title}</title></head>
   <body style="margin:0;padding:0;background:#f4f4f7">
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f4f4f7;padding:32px 16px">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:16px">
-        <tr><td style="padding:36px 40px 8px 40px;text-align:center">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
-            <td valign="middle" style="padding-right:12px">
-              <img src="${logoUrl}" alt="Nesral" width="44" height="44" style="display:block;width:44px;height:44px;border:0;outline:none"/>
-            </td>
-            <td valign="middle"><span style="font-size:26px;font-weight:800;letter-spacing:2px;color:#111827;font-family:Arial,sans-serif">NESRAL</span></td>
-          </tr></table>
-        </td></tr>
+    <div style="font-family:${FONT};background:#f4f4f7;padding:28px 14px">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:18px;overflow:hidden">
 
-        <tr><td align="center" style="padding:18px 40px 0 40px">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
-            <td valign="middle" style="padding-right:14px;text-align:right;width:70px">
-              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
-              ${sparkle(11, 0.7)}
-            </td>
+        <!-- Header band -->
+        <tr><td style="background:${tone.band};padding:22px 36px 6px 36px">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
             <td valign="middle">
-              <div style="display:inline-block;width:64px;height:64px;border-radius:999px;border:2px solid ${tone.border};background:${tone.bg};text-align:center;line-height:60px;font-size:28px;color:${tone.color}">${glyph}</div>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                <td valign="middle" style="padding-right:10px">
+                  <img src="${logoUrl}" alt="Nesral" width="34" height="34" style="display:block;width:34px;height:34px;border:0;outline:none"/>
+                </td>
+                <td valign="middle"><span style="font-size:22px;font-weight:800;letter-spacing:1.5px;color:#111827;font-family:Arial,sans-serif">NESRAL</span></td>
+              </tr></table>
             </td>
-            <td valign="middle" style="padding-left:14px;text-align:left;width:70px">
-              ${sparkle(16, 0.9)} &nbsp; ${sparkle(10, 0.6)}<br/>
-              ${sparkle(11, 0.7)}
+            <td valign="middle" align="right" style="font-size:13px;color:#4b5563">We Build. You Grow.</td>
+          </tr></table>
+        </td></tr>
+
+        <!-- Headline + illustration -->
+        <tr><td style="background:${tone.band};padding:10px 36px 26px 36px">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+            <td valign="middle" style="padding-right:12px">
+              <h1 style="margin:0;font-size:30px;line-height:1.18;color:#111827;font-weight:800">${a.heading}</h1>
+              ${status ? `<div style="margin:2px 0 0 0;font-size:30px;line-height:1.18;font-weight:800;color:${tone.color}">${status}</div>` : ''}
+              <div style="margin-top:14px;width:44px;height:4px;border-radius:999px;background:${tone.color}"></div>
+            </td>
+            <td valign="middle" align="right" width="200">
+              <img src="${artUrl}" alt="" width="190" height="152" style="display:block;width:190px;max-width:190px;height:auto;border:0;outline:none"/>
             </td>
           </tr></table>
         </td></tr>
 
-        <tr><td align="center" style="padding:16px 40px 0 40px">
-          <h1 style="font-size:28px;line-height:1.2;margin:0;color:#111827;font-weight:800">${a.heading}</h1>
-          ${a.subline ? `<p style="margin:8px 0 0 0;font-size:16px;color:#4f46e5;font-weight:600">${a.subline}</p>` : ''}
+        <!-- Body -->
+        ${a.greeting ? `<tr><td style="padding:26px 36px 0 36px"><p style="margin:0;font-size:15.5px;color:#111827">Hi <span style="color:#7c3aed;font-weight:700">${a.greeting}</span>,</p></td></tr>` : ''}
+        ${a.bodyHtml ? `<tr><td style="padding:14px 36px 0 36px"><div style="font-size:15px;color:#374151;line-height:1.65">${a.bodyHtml}</div></td></tr>` : ''}
+        ${rowsHtml}
+        ${noteHtml}
+        ${a.extraHtml ? `<tr><td style="padding:14px 36px 0 36px">${a.extraHtml}</td></tr>` : ''}
+        ${buttonHtml}
+        ${a.afterButtonHtml ? `<tr><td style="padding:14px 36px 0 36px">${a.afterButtonHtml}</td></tr>` : ''}
+
+        <tr><td style="padding:20px 36px 4px 36px">
+          <p style="margin:0;font-size:15px;color:#374151;line-height:1.6">${a.signOff ?? 'Best regards,'}<br/><span style="color:#7c3aed;font-weight:700">Nesral Team</span></p>
         </td></tr>
 
-        ${a.bodyHtml ? `<tr><td align="center" style="padding:14px 40px 0 40px"><p style="margin:0;font-size:15px;color:#4b5563;line-height:1.55">${a.bodyHtml}</p></td></tr>` : ''}
-
-        ${rowsHtml}
-        ${a.extraHtml ? `<tr><td style="padding:18px 40px 0 40px">${a.extraHtml}</td></tr>` : ''}
-        ${buttonHtml}
-        ${a.afterButtonHtml ? `<tr><td style="padding:14px 40px 0 40px">${a.afterButtonHtml}</td></tr>` : ''}
-
-        <tr><td style="padding:16px 40px 24px 40px">
+        <!-- Footer -->
+        <tr><td style="padding:18px 36px 22px 36px">
           <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 16px 0"/>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
             <td width="50%" valign="middle" style="padding-right:12px">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                 <td valign="middle" style="padding-right:10px">
-                  <div style="width:36px;height:36px;border-radius:999px;background:#f5f3ff;color:#4f46e5;text-align:center;line-height:36px;font-size:16px">&#9993;</div>
+                  <div style="width:34px;height:34px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:34px;font-size:15px">&#9993;</div>
                 </td>
-                <td valign="middle" style="font-size:13px;color:#111827;line-height:1.4">
+                <td valign="middle" style="font-size:12.5px;color:#111827;line-height:1.4">
                   <strong>Need help?</strong><br/>
-                  <a href="mailto:nesralart@gmail.com" style="color:#4f46e5;text-decoration:none">nesralart@gmail.com</a>
+                  <a href="mailto:nesralart@gmail.com" style="color:#7c3aed;text-decoration:none">nesralart@gmail.com</a>
                 </td>
               </tr></table>
             </td>
             <td width="50%" valign="middle" style="border-left:1px solid #eeecf3;padding-left:16px">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                 <td valign="middle" style="padding-right:10px">
-                  <div style="width:36px;height:36px;border-radius:999px;background:#f5f3ff;color:#4f46e5;text-align:center;line-height:36px;font-size:16px">&#127760;</div>
+                  <div style="width:34px;height:34px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:34px;font-size:15px">&#127760;</div>
                 </td>
-                <td valign="middle" style="font-size:13px;color:#111827;line-height:1.4">
+                <td valign="middle" style="font-size:12.5px;color:#111827;line-height:1.4">
                   <strong>Visit our website</strong><br/>
-                  <a href="https://nesral.online" style="color:#4f46e5;text-decoration:none">nesral.online</a>
+                  <a href="https://nesral.online" style="color:#7c3aed;text-decoration:none">nesral.online</a>
                 </td>
               </tr></table>
             </td>
           </tr></table>
         </td></tr>
 
-        <tr><td style="background:#f5f3ff;border-top:1px solid #eeecf3;padding:14px 40px;text-align:center;font-size:13px;color:#4b5563;border-bottom-left-radius:16px;border-bottom-right-radius:16px">
-          <span style="color:#4f46e5">&#9825;</span> ${a.footerNote ?? 'Thank you for helping us grow and improve!'}
+        <tr><td style="background:#f8f5ff;border-top:1px solid #eeecf3;padding:13px 36px;text-align:center;font-size:12.5px;color:#4b5563">
+          <span style="color:#7c3aed">&#9825;</span> ${a.footerNote ?? 'Thank you for helping us grow and improve!'}
         </td></tr>
       </table>
       <p style="text-align:center;font-size:11px;color:#9ca3af;margin:14px 0 0 0">${a.disclaimer ?? 'You received this because you contacted Nesral on nesral.online.'}</p>
@@ -152,16 +188,16 @@ export function renderEmail(a: EmailShellArgs): string {
   </body></html>`;
 }
 
-// Violet "copy this link" fallback block, matching the master card styling.
+// Violet "copy this link" fallback block, matching the card styling.
 export function linkFallback(url: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:14px">
     <tr>
       <td width="52" valign="top" style="padding:16px 0 16px 16px">
-        <div style="width:36px;height:36px;border-radius:999px;background:#ede9fe;text-align:center;line-height:36px;font-size:16px;color:#4f46e5">&#128279;</div>
+        <div style="width:34px;height:34px;border-radius:999px;background:#ede9fe;text-align:center;line-height:34px;font-size:15px;color:#7c3aed">&#128279;</div>
       </td>
       <td valign="middle" style="padding:16px;font-size:13px;color:#4b5563;line-height:1.55">
         If the button doesn't work, copy and paste this link in your browser:
-        <div style="margin-top:6px;word-break:break-all"><a href="${url}" style="color:#4f46e5;text-decoration:none">${url}</a></div>
+        <div style="margin-top:6px;word-break:break-all"><a href="${url}" style="color:#7c3aed;text-decoration:none">${url}</a></div>
       </td>
     </tr>
   </table>`;

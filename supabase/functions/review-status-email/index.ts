@@ -68,8 +68,10 @@ Deno.serve(async (req) => {
     baseUrl: APP_BASE_URL,
     title: heading,
     tone: isApproved ? 'success' : 'danger',
-    heading,
-    subline: `Hi, ${firstEsc}! ${isApproved ? '&#127881;' : ''}`,
+    heading: isApproved ? 'Your Review is' : 'Review',
+    statusLine: isApproved ? 'Approved &#9989;' : 'Not Published',
+    greeting: firstEsc,
+    art: isApproved ? 'green' : 'red',
     bodyHtml: message,
     rows: [
       { icon: '&#128188;', label: 'Project', valueHtml: projectEsc },
@@ -87,7 +89,7 @@ Deno.serve(async (req) => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
     body: JSON.stringify({
-      from: 'Kirk at Nesral <hello@nesral.online>',
+      from: 'Nesral <hello@nesral.online>',
       to: [review.client_email],
       reply_to: 'nesralart@gmail.com',
       subject,

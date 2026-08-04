@@ -167,9 +167,11 @@ Deno.serve(async (req) => {
         const html = renderEmail({
           baseUrl: APP_BASE_URL,
           title: 'Leave a Review',
-          tone: 'success',
-          heading: 'Thank you for choosing our service,',
-          subline: `Hi, ${first}! &#127881;`,
+          tone: 'neutral',
+          art: 'violet',
+          heading: 'Thank you for<br/>choosing Nesral,',
+          statusLine: `${first}! &#127881;`,
+          greeting: first,
           bodyHtml: `Your project <strong style="color:#111827">${esc(project_title)}</strong> is now complete. I'd really appreciate it if you could take a moment to share a quick review of your experience working with me.`,
           rows: [
             { icon: '&#128188;', label: 'Project', valueHtml: esc(project_title) },
@@ -188,7 +190,7 @@ Deno.serve(async (req) => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
           body: JSON.stringify({
-            from: 'Kirk at Nesral <hello@nesral.online>',
+            from: 'Nesral <hello@nesral.online>',
             to: [client_email],
             reply_to: 'nesralart@gmail.com',
             subject: `We'd love your feedback on ${project_title}`,
