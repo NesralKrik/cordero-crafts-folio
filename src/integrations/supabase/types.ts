@@ -260,7 +260,7 @@ export type Database = {
       }
       service: {
         Row: {
-          approval_status: string
+          approval_status: Database["public"]["Enums"]["service_approval_status"]
           completed_at: string | null
           created_at: string
           email: string | null
@@ -269,10 +269,10 @@ export type Database = {
           name: string | null
           project: string | null
           review_invite_sent: boolean
-          status: string
+          status: Database["public"]["Enums"]["service_progress_status"]
         }
         Insert: {
-          approval_status?: string
+          approval_status?: Database["public"]["Enums"]["service_approval_status"]
           completed_at?: string | null
           created_at?: string
           email?: string | null
@@ -281,10 +281,10 @@ export type Database = {
           name?: string | null
           project?: string | null
           review_invite_sent?: boolean
-          status?: string
+          status?: Database["public"]["Enums"]["service_progress_status"]
         }
         Update: {
-          approval_status?: string
+          approval_status?: Database["public"]["Enums"]["service_approval_status"]
           completed_at?: string | null
           created_at?: string
           email?: string | null
@@ -293,7 +293,7 @@ export type Database = {
           name?: string | null
           project?: string | null
           review_invite_sent?: boolean
-          status?: string
+          status?: Database["public"]["Enums"]["service_progress_status"]
         }
         Relationships: []
       }
@@ -337,6 +337,12 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user"
       review_approval_status: "pending" | "approved" | "rejected"
+      service_approval_status: "pending" | "approved" | "rejected"
+      service_progress_status:
+        | "pending"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -466,6 +472,13 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user"],
       review_approval_status: ["pending", "approved", "rejected"],
+      service_approval_status: ["pending", "approved", "rejected"],
+      service_progress_status: [
+        "pending",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ],
     },
   },
 } as const
