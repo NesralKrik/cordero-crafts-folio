@@ -5,11 +5,44 @@ import { supabase } from '@/integrations/supabase/client';
 
 const STORAGE_KEY = 'NESRAL_EDIT_SECRET';
 
-export const isEditableEnv =
-  typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' ||
-    window.location.hostname.includes('lovable.app') ||
-    window.location.hostname.includes('lovable.dev'));
+const ADMIN_FLAG_KEY = 'NESRAL_ADMIN_MODE';
+
+// Hostnames Lovable serves previews/editor from vary between sessions
+// (id-preview--*.lovable.app, *.lovableproject.com, *.sandbox.lovable.dev, ...),
+// which made admin-only UI appear/disappear. Match all of them, plus allow an
+// explicit opt-in via ?admin=1 (persisted) for any other environment.
+const isEditableHost = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  const hostMatch =
+    h === 'localhost' ||
+    h === '127.0.0.1' ||
+    h.endsWith('.local') ||
+    h.includes('lovable.app') ||
+    h.includes('lovable.dev') ||
+    h.includes('lovableproject.com') ||
+    h.includes('lovable.page');
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1') {
+      window.localStorage.setItem(ADMIN_FLAG_KEY, '1');
+      return true;
+    }
+    if (params.get('admin') === '0') {
+      window.localStorage.removeItem(ADMIN_FLAG_KEY);
+      return hostMatch;
+    }
+    if (window.localStorage.getItem(ADMIN_FLAG_KEY) === '1') return true;
+  } catch {
+    /* storage blocked — fall back to host match */
+  }
+
+  return hostMatch;
+};
+
+export const isEditableEnv = isEditableHost();
+
 
 export const getEditSecret = (): string | null => {
   if (typeof window === 'undefined') return null;
