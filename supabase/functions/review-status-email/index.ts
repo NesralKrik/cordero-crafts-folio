@@ -2,7 +2,7 @@
 // Called by the notify_review_event() DB trigger.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { renderEmail } from '../_shared/email-shell.ts';
+import { renderEmail } from '../_shared/email-shell-classic.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -68,10 +68,8 @@ Deno.serve(async (req) => {
     baseUrl: APP_BASE_URL,
     title: heading,
     tone: isApproved ? 'success' : 'danger',
-    heading: isApproved ? 'Your Review is' : 'Review',
-    statusLine: isApproved ? 'Approved &#9989;' : 'Not Published',
-    greeting: firstEsc,
-    art: isApproved ? 'green' : 'red',
+    heading,
+    subline: `Hi, ${firstEsc}! ${isApproved ? '&#127881;' : ''}`,
     bodyHtml: message,
     rows: [
       { icon: '&#128188;', label: 'Project', valueHtml: projectEsc },

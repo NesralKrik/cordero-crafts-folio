@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { renderEmail } from '../_shared/email-shell.ts';
+import { renderEmail } from '../_shared/email-shell-classic.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -142,9 +142,8 @@ Deno.serve(async (req) => {
       baseUrl: APP_BASE_URL,
       title: 'Review received',
       tone: 'success',
-      heading: 'Review',
-      statusLine: 'Received &#127881;',
-      greeting: firstEsc,
+      heading: 'Review Received',
+      subline: `Thanks, ${firstEsc}! &#127881;`,
       bodyHtml: `We've received your review for <strong style="color:#111827">${projectEsc}</strong>.<br/>It's now pending approval.`,
       rows: [
         { icon: '&#128188;', label: 'Project', valueHtml: projectEsc },
