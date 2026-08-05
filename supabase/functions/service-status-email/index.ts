@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
     body: JSON.stringify({
       from: 'Nesral <hello@nesral.online>',
-      to: [svc.email],
+      to: [recipient],
       reply_to: 'nesralart@gmail.com',
       subject: built.subject,
       html: built.html,
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     const details = await res.text();
     return json({ error: 'Email send failed', details }, 502);
   }
-  return json({ ok: true, event, sent_to: svc.email });
+  return json({ ok: true, event, sent_to: recipient });
 });
 
 interface Ctx {
