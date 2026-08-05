@@ -72,6 +72,14 @@ const ServicesSection = () => {
       toast.error("Please fill in all required fields.");
       return;
     }
+
+    // Require a full address with a valid TLD (e.g. name@gmail.com) so status
+    // emails can actually be delivered later.
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email.trim())) {
+      toast.error("Please enter a valid email address (e.g. you@gmail.com).");
+      return;
+    }
+    
     
     setIsSubmitting(true);
     

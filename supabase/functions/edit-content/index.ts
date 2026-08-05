@@ -5,7 +5,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders as baseCorsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { renderEmail, linkFallback } from '../_shared/email-shell.ts';
+import { renderEmail, linkFallback } from '../_shared/email-shell-classic.ts';
 
 const corsHeaders = {
   ...baseCorsHeaders,
@@ -167,11 +167,9 @@ Deno.serve(async (req) => {
         const html = renderEmail({
           baseUrl: APP_BASE_URL,
           title: 'Leave a Review',
-          tone: 'neutral',
-          art: 'violet',
-          heading: 'Thank you for<br/>choosing Nesral,',
-          statusLine: `${first}! &#127881;`,
-          greeting: first,
+          tone: 'success',
+          heading: 'Thank you for choosing our service,',
+          subline: `Hi, ${first}! &#127881;`,
           bodyHtml: `Your project <strong style="color:#111827">${esc(project_title)}</strong> is now complete. I'd really appreciate it if you could take a moment to share a quick review of your experience working with me.`,
           rows: [
             { icon: '&#128188;', label: 'Project', valueHtml: esc(project_title) },

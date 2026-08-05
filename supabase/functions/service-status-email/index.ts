@@ -49,6 +49,10 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (error || !svc) return json({ error: 'Service not found' }, 404);
   if (!svc.email) return json({ error: 'Service has no email' }, 400);
+  const recipient = String(svc.email).trim();
+  if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(recipient)) {
+    return json({ error: `Invalid recipient email address: "${recipient}"` }, 400);
+  }
 
   const clientName = svc.name || 'there';
   const projectTitle = svc.project?.slice(0, 200) || 'your project';
@@ -80,7 +84,7 @@ Deno.serve(async (req) => {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
     body: JSON.stringify({
       from: 'Nesral <hello@nesral.online>',
-      to: [svc.email],
+      to: [recipient],
       reply_to: 'nesralart@gmail.com',
       subject: built.subject,
       html: built.html,
@@ -104,7 +108,7 @@ Deno.serve(async (req) => {
     const details = await res.text();
     return json({ error: 'Email send failed', details }, 502);
   }
-  return json({ ok: true, event, sent_to: svc.email });
+  return json({ ok: true, event, sent_to: recipient });
 });
 
 interface Ctx {
