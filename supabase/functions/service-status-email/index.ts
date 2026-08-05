@@ -49,6 +49,10 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (error || !svc) return json({ error: 'Service not found' }, 404);
   if (!svc.email) return json({ error: 'Service has no email' }, 400);
+  const recipient = String(svc.email).trim();
+  if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(recipient)) {
+    return json({ error: `Invalid recipient email address: "${recipient}"` }, 400);
+  }
 
   const clientName = svc.name || 'there';
   const projectTitle = svc.project?.slice(0, 200) || 'your project';
