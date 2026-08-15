@@ -100,8 +100,8 @@ Deno.serve(async (req) => {
         'Precedence': 'transactional',
         'List-Unsubscribe': `<mailto:nesralart@gmail.com?subject=unsubscribe>, <${APP_BASE_URL}/unsubscribe>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        'Message-ID': `<review-${event}.${review.id}@nesral.online>`,
       },
+
       tags: [
         { name: 'category', value: 'transactional' },
         { name: 'event', value: `review-${event}` },
