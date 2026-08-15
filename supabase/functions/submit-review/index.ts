@@ -179,36 +179,45 @@ Deno.serve(async (req) => {
     });
     const text = `Hi ${firstName},\n\nWe've received your review for "${invite.project_title_snapshot}". It's now pending approval.\n\nNeed to make changes? You can edit your review within the next 48 hours (until ${availableUntil}):\n${editUrl}\n\nThanks,\n— Nesral`;
 
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
-      body: JSON.stringify({
-        from: 'Nesral <hello@nesral.online>',
-        to: [finalEmail],
-        reply_to: 'nesralart@gmail.com',
-        subject: `Review received — ${invite.project_title_snapshot}`,
-        html,
-        text,
-        headers: {
-          'X-Entity-Ref-ID': String(inserted.id),
-          'Auto-Submitted': 'auto-generated',
-          'X-Auto-Response-Suppress': 'All',
-          'Precedence': 'transactional',
-          'List-Unsubscribe': `<mailto:nesralart@gmail.com?subject=unsubscribe>, <${APP_BASE_URL}/unsubscribe>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-          'Message-ID': `<review.${inserted.id}@nesral.online>`,
-        },
-        tags: [
-          { name: 'category', value: 'transactional' },
-          { name: 'event', value: 'review-received' },
-        ],
-      }),
-    }).catch(() => {});
+    try {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
+        body: JSON.stringify({
+          from: 'Nesral <hello@nesral.online>',
+          to: [finalEmail],
+          reply_to: 'nesralart@gmail.com',
+          subject: `Review received — ${invite.project_title_snapshot}`,
+          html,
+          text,
+          headers: {
+            'X-Entity-Ref-ID': String(inserted.id),
+            'Auto-Submitted': 'auto-generated',
+            'X-Auto-Response-Suppress': 'All',
+            'Precedence': 'transactional',
+            'List-Unsubscribe': `<mailto:nesralart@gmail.com?subject=unsubscribe>, <${APP_BASE_URL}/unsubscribe>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+          },
+          tags: [
+            { name: 'category', value: 'transactional' },
+            { name: 'event', value: 'review-received' },
+          ],
+        }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) console.error('[submit-review] Resend failed', res.status, JSON.stringify(out));
+      else console.log('[submit-review] confirmation email sent', JSON.stringify(out), 'to', finalEmail);
+    } catch (e) {
+      console.error('[submit-review] Resend threw', String(e));
+    }
+  } else {
+    console.error('[submit-review] RESEND_API_KEY missing — confirmation email skipped');
   }
 
 
   return json({ ok: true, review_id: inserted.id, edit_token: inserted.edit_token, edit_expires_at: inserted.edit_expires_at });
 });
+
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
