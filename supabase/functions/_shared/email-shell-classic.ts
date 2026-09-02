@@ -61,18 +61,18 @@ export function renderEmail(a: EmailShellArgs): string {
   const artUrl = `${a.baseUrl}/email/envelope-${a.art ?? tone.art}.png`;
 
   const rowsHtml = (a.rows ?? []).length
-    ? `<tr><td class="p" style="padding:6px 24px 0 24px">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #eeecf3;border-radius:12px">
+    ? `<tr><td style="padding:6px 36px 0 36px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #eeecf3;border-radius:14px">
           ${(a.rows ?? [])
             .map(
-              (r, i, arr) => `<tr><td style="padding:11px 14px;${i < arr.length - 1 ? 'border-bottom:1px solid #eeecf3' : ''}">
+              (r, i, arr) => `<tr><td style="padding:14px 18px;${i < arr.length - 1 ? 'border-bottom:1px solid #eeecf3' : ''}">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                <td width="42" valign="middle" style="padding-right:10px">
-                  <div style="width:32px;height:32px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:32px;font-size:14px">${r.icon}</div>
+                <td width="48" valign="middle" style="padding-right:12px">
+                  <div style="width:38px;height:38px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:38px;font-size:16px">${r.icon}</div>
                 </td>
                 <td valign="middle">
-                  <div style="font-size:11.5px;color:#6b7280">${r.label}</div>
-                  <div style="font-size:14px;color:#111827;font-weight:700;margin-top:2px">${r.valueHtml}</div>
+                  <div style="font-size:12.5px;color:#6b7280">${r.label}</div>
+                  <div style="font-size:15.5px;color:#111827;font-weight:700;margin-top:2px">${r.valueHtml}</div>
                 </td>
               </tr></table>
             </td></tr>`
@@ -83,110 +83,94 @@ export function renderEmail(a: EmailShellArgs): string {
     : '';
 
   const noteHtml = a.noteHtml
-    ? `<tr><td class="p" style="padding:6px 24px 0 24px">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${tone.note};border:1px solid ${tone.noteBorder};border-radius:12px">
+    ? `<tr><td style="padding:6px 36px 0 36px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${tone.note};border:1px solid ${tone.noteBorder};border-radius:14px">
           <tr>
-            <td width="48" valign="top" style="padding:13px 0 13px 13px">
-              <div style="width:28px;height:28px;border-radius:999px;background:${tone.noteIconBg};color:#ffffff;text-align:center;line-height:28px;font-size:14px;font-weight:700">${a.noteIcon ?? '&#8505;'}</div>
+            <td width="56" valign="top" style="padding:16px 0 16px 16px">
+              <div style="width:34px;height:34px;border-radius:999px;background:${tone.noteIconBg};color:#ffffff;text-align:center;line-height:34px;font-size:16px;font-weight:700">${a.noteIcon ?? '&#8505;'}</div>
             </td>
-            <td valign="middle" style="padding:13px;font-size:13.5px;color:#374151;line-height:1.55">${a.noteHtml}</td>
+            <td valign="middle" style="padding:16px;font-size:14.5px;color:#374151;line-height:1.6">${a.noteHtml}</td>
           </tr>
         </table>
       </td></tr>`
     : '';
 
   const buttonHtml = a.button
-    ? `<tr><td class="p" style="padding:14px 24px 0 24px">
-        <a href="${a.button.href}" style="display:block;background:#7c3aed;color:#ffffff !important;text-decoration:none;text-align:center;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14.5px;box-shadow:0 4px 14px rgba(124,58,237,0.28)">
+    ? `<tr><td style="padding:18px 36px 0 36px">
+        <a href="${a.button.href}" style="display:block;background:#7c3aed;color:#ffffff !important;text-decoration:none;text-align:center;padding:15px 24px;border-radius:12px;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(124,58,237,0.32)">
           ${a.button.icon ? `<span style="margin-right:8px">${a.button.icon}</span>` : ''}${a.button.label}
         </a>
       </td></tr>`
     : '';
 
-  // Consistent, responsive image frame used by every template.
-  const artBlock = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right" style="background:#ffffff;border:1px solid ${tone.noteBorder};border-radius:14px;box-shadow:0 3px 12px rgba(17,24,39,0.06)">
-      <tr><td class="artcell" align="center" valign="middle" style="padding:10px;width:132px;height:110px">
-        <img class="art" src="${artUrl}" alt="" width="112" height="90" style="display:block;width:112px;max-width:112px;height:auto;border:0;outline:none"/>
-      </td></tr>
-    </table>`;
-
-  return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${a.title}</title>
-  <style>
-    @media only screen and (max-width:600px){
-      .p{padding-left:16px !important;padding-right:16px !important}
-      .h1,.h2{font-size:20px !important;line-height:1.2 !important}
-      .art{width:84px !important;max-width:84px !important}
-      .artcell{width:100px !important;height:84px !important;padding:8px !important}
-      .artwrap{width:110px !important}
-      .tagline{display:none !important}
-      .wrap{padding:14px 8px !important}
-    }
-  </style></head>
+  return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${a.title}</title></head>
   <body style="margin:0;padding:0;background:#f4f4f7">
-    <div class="wrap" style="font-family:${FONT};background:#f4f4f7;padding:20px 12px">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:16px;overflow:hidden">
+    <div style="font-family:${FONT};background:#f4f4f7;padding:28px 14px">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:18px;overflow:hidden">
 
         <!-- Header band -->
-        <tr><td class="p" style="background:${tone.band};padding:16px 24px 4px 24px">
+        <tr><td style="background:${tone.band};padding:22px 36px 6px 36px">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
             <td valign="middle">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                <td valign="middle" style="padding-right:8px">
-                  <img src="${logoUrl}" alt="Nesral" width="28" height="28" style="display:block;width:28px;height:28px;border:0;outline:none"/>
+                <td valign="middle" style="padding-right:10px">
+                  <img src="${logoUrl}" alt="Nesral" width="34" height="34" style="display:block;width:34px;height:34px;border:0;outline:none"/>
                 </td>
-                <td valign="middle"><span style="font-size:18px;font-weight:800;letter-spacing:1.3px;color:#111827;font-family:Arial,sans-serif">NESRAL</span></td>
+                <td valign="middle"><span style="font-size:22px;font-weight:800;letter-spacing:1.5px;color:#111827;font-family:Arial,sans-serif">NESRAL</span></td>
               </tr></table>
             </td>
-            <td class="tagline" valign="middle" align="right" style="font-size:12px;color:#4b5563">We Build. You Grow.</td>
+            <td valign="middle" align="right" style="font-size:13px;color:#4b5563">We Build. You Grow.</td>
           </tr></table>
         </td></tr>
 
         <!-- Headline + illustration -->
-        <tr><td class="p" style="background:${tone.band};padding:8px 24px 20px 24px">
+        <tr><td style="background:${tone.band};padding:10px 36px 26px 36px">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-            <td valign="middle" style="padding-right:10px">
-              <h1 class="h1" style="margin:0;font-size:23px;line-height:1.2;color:#111827;font-weight:800">${a.heading}</h1>
-              ${status ? `<div class="h2" style="margin:2px 0 0 0;font-size:23px;line-height:1.2;font-weight:800;color:${tone.color}">${status}</div>` : ''}
-              <div style="margin-top:10px;width:38px;height:3px;border-radius:999px;background:${tone.color}"></div>
+            <td valign="middle" style="padding-right:12px">
+              <h1 style="margin:0;font-size:30px;line-height:1.18;color:#111827;font-weight:800">${a.heading}</h1>
+              ${status ? `<div style="margin:2px 0 0 0;font-size:30px;line-height:1.18;font-weight:800;color:${tone.color}">${status}</div>` : ''}
+              <div style="margin-top:14px;width:44px;height:4px;border-radius:999px;background:${tone.color}"></div>
             </td>
-            <td class="artwrap" valign="middle" align="right" width="146">${artBlock}</td>
+            <td valign="middle" align="right" width="200">
+              <img src="${artUrl}" alt="" width="190" height="152" style="display:block;width:190px;max-width:190px;height:auto;border:0;outline:none"/>
+            </td>
           </tr></table>
         </td></tr>
 
         <!-- Body -->
-        ${a.greeting ? `<tr><td class="p" style="padding:18px 24px 0 24px"><p style="margin:0;font-size:14.5px;color:#111827">Hi <span style="color:#7c3aed;font-weight:700">${a.greeting}</span>,</p></td></tr>` : ''}
-        ${a.bodyHtml ? `<tr><td class="p" style="padding:10px 24px 0 24px"><div style="font-size:14px;color:#374151;line-height:1.6">${a.bodyHtml}</div></td></tr>` : ''}
+        ${a.greeting ? `<tr><td style="padding:26px 36px 0 36px"><p style="margin:0;font-size:15.5px;color:#111827">Hi <span style="color:#7c3aed;font-weight:700">${a.greeting}</span>,</p></td></tr>` : ''}
+        ${a.bodyHtml ? `<tr><td style="padding:14px 36px 0 36px"><div style="font-size:15px;color:#374151;line-height:1.65">${a.bodyHtml}</div></td></tr>` : ''}
         ${rowsHtml}
         ${noteHtml}
-        ${a.extraHtml ? `<tr><td class="p" style="padding:12px 24px 0 24px">${a.extraHtml}</td></tr>` : ''}
+        ${a.extraHtml ? `<tr><td style="padding:14px 36px 0 36px">${a.extraHtml}</td></tr>` : ''}
         ${buttonHtml}
-        ${a.afterButtonHtml ? `<tr><td class="p" style="padding:12px 24px 0 24px">${a.afterButtonHtml}</td></tr>` : ''}
+        ${a.afterButtonHtml ? `<tr><td style="padding:14px 36px 0 36px">${a.afterButtonHtml}</td></tr>` : ''}
 
-        <tr><td class="p" style="padding:16px 24px 4px 24px">
-          <p style="margin:0;font-size:14px;color:#374151;line-height:1.55">${a.signOff ?? 'Best regards,'}<br/><span style="color:#7c3aed;font-weight:700">Nesral Team</span></p>
+        <tr><td style="padding:20px 36px 4px 36px">
+          <p style="margin:0;font-size:15px;color:#374151;line-height:1.6">${a.signOff ?? 'Best regards,'}<br/><span style="color:#7c3aed;font-weight:700">Nesral Team</span></p>
         </td></tr>
 
         <!-- Footer -->
-        <tr><td class="p" style="padding:14px 24px 18px 24px">
-          <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 12px 0"/>
+        <tr><td style="padding:18px 36px 22px 36px">
+          <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 16px 0"/>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-            <td width="50%" valign="middle" style="padding-right:8px">
+            <td width="50%" valign="middle" style="padding-right:12px">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                <td valign="middle" style="padding-right:8px">
-                  <div style="width:28px;height:28px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:28px;font-size:13px">&#9993;</div>
+                <td valign="middle" style="padding-right:10px">
+                  <div style="width:34px;height:34px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:34px;font-size:15px">&#9993;</div>
                 </td>
-                <td valign="middle" style="font-size:11.5px;color:#111827;line-height:1.4">
+                <td valign="middle" style="font-size:12.5px;color:#111827;line-height:1.4">
                   <strong>Need help?</strong><br/>
                   <a href="mailto:nesralart@gmail.com" style="color:#7c3aed;text-decoration:none">nesralart@gmail.com</a>
                 </td>
               </tr></table>
             </td>
-            <td width="50%" valign="middle" style="border-left:1px solid #eeecf3;padding-left:12px">
+            <td width="50%" valign="middle" style="border-left:1px solid #eeecf3;padding-left:16px">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                <td valign="middle" style="padding-right:8px">
-                  <div style="width:28px;height:28px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:28px;font-size:13px">&#127760;</div>
+                <td valign="middle" style="padding-right:10px">
+                  <div style="width:34px;height:34px;border-radius:999px;background:#f5f3ff;color:#7c3aed;text-align:center;line-height:34px;font-size:15px">&#127760;</div>
                 </td>
-                <td valign="middle" style="font-size:11.5px;color:#111827;line-height:1.4">
+                <td valign="middle" style="font-size:12.5px;color:#111827;line-height:1.4">
                   <strong>Visit our website</strong><br/>
                   <a href="https://nesral.online" style="color:#7c3aed;text-decoration:none">nesral.online</a>
                 </td>
@@ -195,23 +179,23 @@ export function renderEmail(a: EmailShellArgs): string {
           </tr></table>
         </td></tr>
 
-        <tr><td class="p" style="background:#f8f5ff;border-top:1px solid #eeecf3;padding:11px 24px;text-align:center;font-size:11.5px;color:#4b5563">
+        <tr><td style="background:#f8f5ff;border-top:1px solid #eeecf3;padding:13px 36px;text-align:center;font-size:12.5px;color:#4b5563">
           <span style="color:#7c3aed">&#9825;</span> ${a.footerNote ?? 'Thank you for helping us grow and improve!'}
         </td></tr>
       </table>
-      <p style="text-align:center;font-size:11px;color:#9ca3af;margin:12px 0 0 0">${a.disclaimer ?? 'You received this because you contacted Nesral on nesral.online.'}</p>
+      <p style="text-align:center;font-size:11px;color:#9ca3af;margin:14px 0 0 0">${a.disclaimer ?? 'You received this because you contacted Nesral on nesral.online.'}</p>
     </div>
   </body></html>`;
 }
 
 // Violet "copy this link" fallback block, matching the card styling.
 export function linkFallback(url: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:12px">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:14px">
     <tr>
-      <td width="46" valign="top" style="padding:13px 0 13px 13px">
-        <div style="width:28px;height:28px;border-radius:999px;background:#ede9fe;text-align:center;line-height:28px;font-size:13px;color:#7c3aed">&#128279;</div>
+      <td width="52" valign="top" style="padding:16px 0 16px 16px">
+        <div style="width:34px;height:34px;border-radius:999px;background:#ede9fe;text-align:center;line-height:34px;font-size:15px;color:#7c3aed">&#128279;</div>
       </td>
-      <td valign="middle" style="padding:13px;font-size:12.5px;color:#4b5563;line-height:1.5">
+      <td valign="middle" style="padding:16px;font-size:13px;color:#4b5563;line-height:1.55">
         If the button doesn't work, copy and paste this link in your browser:
         <div style="margin-top:6px;word-break:break-all"><a href="${url}" style="color:#7c3aed;text-decoration:none">${url}</a></div>
       </td>
