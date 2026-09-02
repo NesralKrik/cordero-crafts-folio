@@ -5,7 +5,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders as baseCorsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { renderEmail, linkFallback } from '../_shared/email-shell-classic.ts';
+
 
 const corsHeaders = {
   ...baseCorsHeaders,
@@ -163,42 +163,49 @@ Deno.serve(async (req) => {
 
         const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
         const reviewUrl = `${APP_BASE_URL}/review/${invite.invite_token}`;
-        const first = esc(client_name.split(' ')[0]);
-        const html = renderEmail({
-          baseUrl: APP_BASE_URL,
-          title: 'Leave a Review',
-          tone: 'success',
-          heading: 'Thank you for choosing our service,',
-          subline: `Hi, ${first}! &#127881;`,
-          bodyHtml: `Your project <strong style="color:#111827">${esc(project_title)}</strong> is now complete. I'd really appreciate it if you could take a moment to share a quick review of your experience working with me.`,
-          rows: [
-            { icon: '&#128188;', label: 'Project', valueHtml: esc(project_title) },
-            {
-              icon: '&#128340;',
-              label: 'Status',
-              valueHtml:
-                '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px">&bull; Completed</span>',
-            },
-          ],
-          button: { href: reviewUrl, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
-          afterButtonHtml: linkFallback(reviewUrl),
-          disclaimer: 'You received this because you worked with Nesral on nesral.online.',
-        });
+        const firstName = client_name.split(' ')[0];
+        const first = esc(firstName);
+        const safeTitle = esc(project_title);
+
+        // Minimal, personal template to land in the Primary inbox.
+        const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Review request</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#111827;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+    <tr>
+      <td align="center" style="padding:28px 16px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="max-width:560px;width:100%;text-align:left;">
+          <tr><td style="padding-bottom:18px;"><span style="font-size:17px;font-weight:800;letter-spacing:1.2px;color:#111827;">NESRAL</span></td></tr>
+          <tr>
+            <td style="font-size:15px;line-height:1.55;color:#374151;">
+              <p style="margin:0 0 10px 0;">Hi ${first},</p>
+              <p style="margin:0 0 16px 0;">Your project <strong style="color:#111827;">${safeTitle}</strong> is now complete. If you have a moment, I'd appreciate a quick review of your experience working with me.</p>
+              <p style="margin:0 0 22px 0;"><a href="${reviewUrl}" style="color:#7c3aed;text-decoration:underline;font-weight:600;">Leave a review here &rarr;</a></p>
+              <p style="margin:0;">Thanks,<br/>Kirk (Nesral)</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
         const emailRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
           body: JSON.stringify({
-            from: 'Nesral <hello@nesral.online>',
+            from: 'Kirk (Nesral) <hello@nesral.online>',
             to: [client_email],
             reply_to: 'nesralart@gmail.com',
-            subject: `We'd love your feedback on ${project_title}`,
+            subject: `Your project ${project_title} is complete — quick review?`,
             html,
-            text: `Hi ${client_name.split(' ')[0]},\n\nYour project "${project_title}" is complete. If you have a moment, I'd love a quick review:\n${reviewUrl}\n\nThanks again,\n— Kirk (Nesral)`,
-            headers: {
-              'Auto-Submitted': 'auto-generated',
-              'X-Auto-Response-Suppress': 'All',
-              'Precedence': 'transactional',
-            },
+            text: `Hi ${firstName},\n\nYour project "${project_title}" is now complete. If you have a moment, I'd appreciate a quick review of your experience working with me.\n\n${reviewUrl}\n\nThanks,\nKirk (Nesral)`,
             tags: [
               { name: 'category', value: 'transactional' },
               { name: 'event', value: 'review-invite' },
