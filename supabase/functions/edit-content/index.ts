@@ -194,15 +194,17 @@ Deno.serve(async (req) => {
             subject: `We'd love your feedback on ${project_title}`,
             html,
             text: `Hi ${client_name.split(' ')[0]},\n\nYour project "${project_title}" is complete. If you have a moment, I'd love a quick review:\n${reviewUrl}\n\nThanks again,\n— Kirk (Nesral)`,
+            // Bulk/marketing signals so Gmail files this under the Promotions tab.
             headers: {
-              'Auto-Submitted': 'auto-generated',
-              'X-Auto-Response-Suppress': 'All',
-              'Precedence': 'transactional',
+              'Precedence': 'bulk',
+              'List-Unsubscribe': '<mailto:nesralart@gmail.com?subject=unsubscribe>',
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
             },
             tags: [
-              { name: 'category', value: 'transactional' },
+              { name: 'category', value: 'promotional' },
               { name: 'event', value: 'review-invite' },
             ],
+
           }),
         });
         if (!emailRes.ok) {
