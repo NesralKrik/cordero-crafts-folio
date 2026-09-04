@@ -124,7 +124,7 @@ export function renderEmail(a: EmailShellArgs): string {
         </td></tr>
 
         <!-- Headline + illustration -->
-        <tr><td style="background:${tone.band};padding:8px 24px 18px 24px">
+        <tr><td style="background:${tone.band};padding:8px 28px 18px 28px">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
             <td valign="middle" style="padding-right:10px">
               <h1 style="margin:0;font-size:22px;line-height:1.2;color:#111827;font-weight:800">${a.heading}</h1>
