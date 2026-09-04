@@ -38,7 +38,7 @@ const StarPicker: React.FC<{ value: number; onChange: (n: number) => void }> = (
           >
             <Star
               strokeWidth={1.75}
-              className={`w-8 h-8 sm:w-9 sm:h-9 ${(hover || value) >= n ? 'fill-violet-600 text-violet-600' : 'text-violet-500/60'}`}
+              className={`w-7 h-7 sm:w-8 sm:h-8 ${(hover || value) >= n ? 'fill-violet-600 text-violet-600' : 'text-violet-500/60'}`}
             />
           </button>
         ))}
@@ -194,11 +194,11 @@ const ReviewForm: React.FC = () => {
   return (
     <TooltipProvider>
         <div className="min-h-screen bg-[#f5f6fa] p-4 sm:p-6">
-          <div className="max-w-[560px] mx-auto">
-            <div className="bg-white border border-[#e5e7eb] rounded-2xl sm:rounded-[24px] shadow-sm overflow-hidden">
+          <div className="max-w-[440px] mx-auto">
+            <div className="bg-white border border-[#e5e7eb] rounded-2xl shadow-sm overflow-hidden">
             {/* Header */}
-            <div className="text-center pt-7 sm:pt-9 px-5 sm:px-7">
-              <NesralLogo size="sm" className="mb-5" />
+            <div className="text-center pt-6 sm:pt-7 px-4 sm:px-6">
+              <NesralLogo size="sm" className="mb-4" />
               <div className="relative mx-auto w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center mb-4">
                 {/* Sparkles decoration */}
                 <Sparkles className="absolute -left-7 top-0.5 text-violet-300" size={10} strokeWidth={2} />
@@ -212,23 +212,23 @@ const ReviewForm: React.FC = () => {
                   <Star className="absolute text-violet-600 fill-violet-600 w-2 h-2" strokeWidth={2} style={{ bottom: '32%', right: '32%' }} />
                 </div>
               </div>
-              <h1 className="text-[24px] sm:text-[30px] leading-[1.15] font-extrabold text-[#111827] tracking-tight">
+              <h1 className="text-[20px] sm:text-[24px] leading-[1.15] font-extrabold text-[#111827] tracking-tight">
                 {ctx.mode === 'edit' ? 'Edit your review' : 'Share Your Experience'}
               </h1>
-              <p className="text-[#6B7280] text-[13.5px] sm:text-[14.5px] mt-2 max-w-sm mx-auto leading-relaxed">
+              <p className="text-[#6B7280] text-[12.5px] sm:text-[13.5px] mt-1.5 max-w-sm mx-auto leading-relaxed">
                 Your feedback helps me improve<br />and serve you better.
               </p>
-              <hr className="border-t border-border mt-5 sm:mt-6" />
+              <hr className="border-t border-border mt-4 sm:mt-5" />
             </div>
 
-            <div className="px-5 sm:px-7 pt-5 sm:pt-6 pb-7 sm:pb-9">
+            <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-6 sm:pb-7">
 
 
 
-              <form onSubmit={submit} className="space-y-4 sm:space-y-5">
+              <form onSubmit={submit} className="space-y-3.5 sm:space-y-4">
                 {/* Rating */}
                 <div>
-                  <Label className="font-bold text-[14px] text-[#111827]">
+                  <Label className="font-bold text-[13px] text-[#111827]">
                     Your Rating <span className="text-red-500">*</span>
                   </Label>
                   <div className="mt-3">
@@ -238,7 +238,7 @@ const ReviewForm: React.FC = () => {
 
                 {/* Comment */}
                 <div>
-                  <Label htmlFor="comment" className="font-bold text-[14px] text-[#111827]">
+                  <Label htmlFor="comment" className="font-bold text-[13px] text-[#111827]">
                     Comments / Description <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative mt-2">
@@ -257,7 +257,7 @@ const ReviewForm: React.FC = () => {
                 </div>
 
                 {/* Confidential info warning */}
-                <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3.5 text-sm">
+                <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-3 text-[13px]">
                   <ShieldAlert size={18} className="text-amber-500 shrink-0 mt-0.5" />
                   <span className="text-amber-900">
                     Please do not share confidential, private, or sensitive information.
@@ -267,7 +267,7 @@ const ReviewForm: React.FC = () => {
                 {/* Project link */}
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="link" className="font-bold text-[14px] text-[#111827]">
+                    <Label htmlFor="link" className="font-bold text-[13px] text-[#111827]">
                       Project Link <span className="text-[#6B7280] font-normal">(optional)</span>
                     </Label>
                     <Tooltip>
@@ -296,7 +296,7 @@ const ReviewForm: React.FC = () => {
 
                 {/* Images */}
                 <div>
-                  <Label className="font-bold text-[14px] text-[#111827]">
+                  <Label className="font-bold text-[13px] text-[#111827]">
                     Project Image <span className="text-red-500">*</span>{' '}
                     <span className="text-[#6B7280] font-normal">(Required for authenticity)</span>
                   </Label>
@@ -322,7 +322,7 @@ const ReviewForm: React.FC = () => {
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
-                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-6 sm:py-7 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
+                        className="w-full border-2 border-dashed border-violet-400 rounded-xl py-5 sm:py-6 flex flex-col items-center justify-center gap-2 text-sm hover:bg-violet-50/50 transition-colors"
                       >
                         <Upload size={22} className="text-violet-500" />
                         <span className="text-[#111827]">
@@ -343,7 +343,7 @@ const ReviewForm: React.FC = () => {
                     onCheckedChange={(v) => setConsent(v === true)}
                     className="mt-0.5 h-5 w-5 rounded-[6px] border-2 border-[#d1d5db] bg-white data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600 data-[state=checked]:text-white"
                   />
-                  <label htmlFor="consent" className="text-sm text-[#111827] leading-relaxed cursor-pointer">
+                  <label htmlFor="consent" className="text-[13px] text-[#111827] leading-relaxed cursor-pointer">
                     By submitting, you agree that your review may be displayed publicly.
                   </label>
                 </div>
@@ -352,7 +352,7 @@ const ReviewForm: React.FC = () => {
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-11 sm:h-12 text-sm font-bold rounded-xl shadow-lg shadow-violet-600/30"
+                  className="w-full bg-violet-600 hover:bg-violet-700 text-white h-10 sm:h-11 text-[13.5px] font-bold rounded-xl shadow-lg shadow-violet-600/30"
                 >
                   <Send size={18} className="mr-2" />
                   {submitting ? 'Sending…' : ctx.mode === 'edit' ? 'Update Review' : 'Submit Review'}

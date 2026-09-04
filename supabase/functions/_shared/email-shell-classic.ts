@@ -124,18 +124,23 @@ export function renderEmail(a: EmailShellArgs): string {
         </td></tr>
 
         <!-- Headline + illustration -->
-        <tr><td style="background:${tone.band};padding:8px 28px 20px 28px">
+        <tr><td style="background:${tone.band};padding:8px 28px 18px 28px">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-            <td valign="middle" style="padding-right:12px">
-              <h1 style="margin:0;font-size:25px;line-height:1.18;color:#111827;font-weight:800">${a.heading}</h1>
-              ${status ? `<div style="margin:2px 0 0 0;font-size:25px;line-height:1.18;font-weight:800;color:${tone.color}">${status}</div>` : ''}
-              <div style="margin-top:11px;width:38px;height:4px;border-radius:999px;background:${tone.color}"></div>
+            <td valign="middle" style="padding-right:10px">
+              <h1 style="margin:0;font-size:22px;line-height:1.2;color:#111827;font-weight:800">${a.heading}</h1>
+              ${status ? `<div style="margin:2px 0 0 0;font-size:22px;line-height:1.2;font-weight:800;color:${tone.color}">${status}</div>` : ''}
+              <div style="margin-top:10px;width:34px;height:4px;border-radius:999px;background:${tone.color}"></div>
             </td>
-            <td valign="middle" align="right" width="160">
-              <img src="${artUrl}" alt="" width="152" height="122" style="display:block;width:152px;max-width:152px;height:auto;border:0;outline:none"/>
+            <td valign="middle" align="right" width="150">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right" style="background:#ffffff;border:1px solid ${tone.noteBorder};border-radius:12px">
+                <tr><td align="center" valign="middle" style="padding:10px 14px">
+                  <img src="${artUrl}" alt="" width="112" height="90" style="display:block;width:112px;max-width:112px;height:auto;border:0;outline:none"/>
+                </td></tr>
+              </table>
             </td>
           </tr></table>
         </td></tr>
+
 
         <!-- Body -->
         ${a.greeting ? `<tr><td style="padding:20px 28px 0 28px"><p style="margin:0;font-size:14.5px;color:#111827">Hi <span style="color:#7c3aed;font-weight:700">${a.greeting}</span>,</p></td></tr>` : ''}
