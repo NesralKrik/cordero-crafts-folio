@@ -4,7 +4,7 @@
 // (submitted / approved / in_progress / rejected / completed / cancelled).
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { renderEmail, linkFallback } from '../_shared/email-shell.ts';
+import { renderEmail, linkFallback } from '../_shared/email-shell-classic.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
