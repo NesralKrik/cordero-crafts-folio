@@ -138,21 +138,21 @@ export function renderEmail(a: EmailShellArgs): string {
         </td></tr>
 
         <!-- Body -->
-        ${a.greeting ? `<tr><td style="padding:26px 36px 0 36px"><p style="margin:0;font-size:15.5px;color:#111827">Hi <span style="color:#7c3aed;font-weight:700">${a.greeting}</span>,</p></td></tr>` : ''}
-        ${a.bodyHtml ? `<tr><td style="padding:14px 36px 0 36px"><div style="font-size:15px;color:#374151;line-height:1.65">${a.bodyHtml}</div></td></tr>` : ''}
+        ${a.greeting ? `<tr><td style="padding:20px 28px 0 28px"><p style="margin:0;font-size:14.5px;color:#111827">Hi <span style="color:#7c3aed;font-weight:700">${a.greeting}</span>,</p></td></tr>` : ''}
+        ${a.bodyHtml ? `<tr><td style="padding:11px 28px 0 28px"><div style="font-size:14px;color:#374151;line-height:1.6">${a.bodyHtml}</div></td></tr>` : ''}
         ${rowsHtml}
         ${noteHtml}
-        ${a.extraHtml ? `<tr><td style="padding:14px 36px 0 36px">${a.extraHtml}</td></tr>` : ''}
+        ${a.extraHtml ? `<tr><td style="padding:11px 28px 0 28px">${a.extraHtml}</td></tr>` : ''}
         ${buttonHtml}
-        ${a.afterButtonHtml ? `<tr><td style="padding:14px 36px 0 36px">${a.afterButtonHtml}</td></tr>` : ''}
+        ${a.afterButtonHtml ? `<tr><td style="padding:11px 28px 0 28px">${a.afterButtonHtml}</td></tr>` : ''}
 
-        <tr><td style="padding:20px 36px 4px 36px">
-          <p style="margin:0;font-size:15px;color:#374151;line-height:1.6">${a.signOff ?? 'Best regards,'}<br/><span style="color:#7c3aed;font-weight:700">Nesral Team</span></p>
+        <tr><td style="padding:16px 28px 4px 28px">
+          <p style="margin:0;font-size:14px;color:#374151;line-height:1.55">${a.signOff ?? 'Best regards,'}<br/><span style="color:#7c3aed;font-weight:700">Nesral Team</span></p>
         </td></tr>
 
         <!-- Footer -->
-        <tr><td style="padding:18px 36px 22px 36px">
-          <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 16px 0"/>
+        <tr><td style="padding:14px 28px 18px 28px">
+          <hr style="border:none;border-top:1px solid #eeecf3;margin:0 0 12px 0"/>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
             <td width="50%" valign="middle" style="padding-right:12px">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -179,7 +179,7 @@ export function renderEmail(a: EmailShellArgs): string {
           </tr></table>
         </td></tr>
 
-        <tr><td style="background:#f8f5ff;border-top:1px solid #eeecf3;padding:13px 36px;text-align:center;font-size:12.5px;color:#4b5563">
+        <tr><td style="background:#f8f5ff;border-top:1px solid #eeecf3;padding:11px 28px;text-align:center;font-size:12px;color:#4b5563">
           <span style="color:#7c3aed">&#9825;</span> ${a.footerNote ?? 'Thank you for helping us grow and improve!'}
         </td></tr>
       </table>
@@ -190,14 +190,14 @@ export function renderEmail(a: EmailShellArgs): string {
 
 // Violet "copy this link" fallback block, matching the card styling.
 export function linkFallback(url: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:14px">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f9f7ff;border:1px solid #ede9fe;border-radius:12px">
     <tr>
-      <td width="52" valign="top" style="padding:16px 0 16px 16px">
-        <div style="width:34px;height:34px;border-radius:999px;background:#ede9fe;text-align:center;line-height:34px;font-size:15px;color:#7c3aed">&#128279;</div>
+      <td width="46" valign="top" style="padding:12px 0 12px 12px">
+        <div style="width:30px;height:30px;border-radius:999px;background:#ede9fe;text-align:center;line-height:30px;font-size:13px;color:#7c3aed">&#128279;</div>
       </td>
-      <td valign="middle" style="padding:16px;font-size:13px;color:#4b5563;line-height:1.55">
+      <td valign="middle" style="padding:12px;font-size:12.5px;color:#4b5563;line-height:1.5">
         If the button doesn't work, copy and paste this link in your browser:
-        <div style="margin-top:6px;word-break:break-all"><a href="${url}" style="color:#7c3aed;text-decoration:none">${url}</a></div>
+        <div style="margin-top:5px;word-break:break-all"><a href="${url}" style="color:#7c3aed;text-decoration:none">${url}</a></div>
       </td>
     </tr>
   </table>`;
