@@ -105,7 +105,7 @@ export function renderEmail(a: EmailShellArgs): string {
 
   return `<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${a.title}</title></head>
   <body style="margin:0;padding:0;background:#f4f4f7">
-    <div style="font-family:${FONT};background:#f4f4f7;padding:22px 12px">
+    <div style="font-family:${FONT};background:#f4f4f7;padding:16px 10px">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #ececf1;border-radius:16px;overflow:hidden">
 
         <!-- Header band -->
