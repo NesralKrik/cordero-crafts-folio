@@ -77,8 +77,6 @@ Deno.serve(async (req) => {
   const built = buildEmail(event, { baseUrl: APP_BASE_URL, clientName, projectTitle, reviewUrl });
   if (!built.subject) return json({ error: `Unknown event: ${event}` }, 400);
 
-  const messageId = `${event}.${service_id}@nesral.online`;
-
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
@@ -96,7 +94,6 @@ Deno.serve(async (req) => {
         'Precedence': 'transactional',
         'List-Unsubscribe': `<mailto:nesralart@gmail.com?subject=unsubscribe>, <${APP_BASE_URL}/unsubscribe>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        'Message-ID': `<${messageId}>`,
       },
       tags: [
         { name: 'category', value: 'transactional' },
@@ -252,8 +249,11 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
             <p style="${P}">Your project <strong style="color:#111827">${project}</strong> is now complete. It was a pleasure working with you!</p>
             <p style="${P}">We'd really appreciate it if you could take a moment to share a quick review of your experience.</p>
           `,
+          noteHtml: `Your feedback helps us grow and improve. It only takes a minute — thank you!`,
+          noteIcon: '&#9733;',
           button: { href: url, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
           afterButtonHtml: linkFallback(url),
+          footerNote: 'Thank you for helping us grow and improve!',
           disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
         }),
         text: `Hi ${ctx.clientName},\n\nYour project "${ctx.projectTitle}" is complete. If you have a moment, we'd love a quick review:\n${url}\n\nBest regards,\nNesral Team`,

@@ -198,7 +198,7 @@ const ReviewForm: React.FC = () => {
             <div className="bg-white border border-[#e5e7eb] rounded-2xl shadow-sm overflow-hidden">
             {/* Header */}
             <div className="text-center pt-6 sm:pt-7 px-4 sm:px-6">
-              <NesralLogo size="sm" className="mb-4" />
+              <NesralLogo size="xs" className="mb-4" />
               <div className="relative mx-auto w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center mb-4">
                 {/* Sparkles decoration */}
                 <Sparkles className="absolute -left-7 top-0.5 text-violet-300" size={10} strokeWidth={2} />
