@@ -77,8 +77,6 @@ Deno.serve(async (req) => {
   const built = buildEmail(event, { baseUrl: APP_BASE_URL, clientName, projectTitle, reviewUrl });
   if (!built.subject) return json({ error: `Unknown event: ${event}` }, 400);
 
-  const messageId = `${event}.${service_id}@nesral.online`;
-
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
@@ -96,7 +94,6 @@ Deno.serve(async (req) => {
         'Precedence': 'transactional',
         'List-Unsubscribe': `<mailto:nesralart@gmail.com?subject=unsubscribe>, <${APP_BASE_URL}/unsubscribe>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        'Message-ID': `<${messageId}>`,
       },
       tags: [
         { name: 'category', value: 'transactional' },

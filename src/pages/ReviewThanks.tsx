@@ -24,8 +24,7 @@ const ReviewThanks: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-[#f5f6fa] dark:bg-background p-4 sm:p-6">
       <div className="w-full max-w-[440px] bg-white dark:bg-card border border-border rounded-2xl shadow-sm p-6 sm:p-8 text-center">
         {/* Logo */}
-        <NesralLogo size="sm" className="mb-5 sm:mb-6 sm:hidden" />
-        <NesralLogo size="md" className="mb-6 hidden sm:inline-flex" />
+        <NesralLogo size="xs" className="mb-5 sm:mb-6" />
 
         {/* Check icon */}
         <div className="relative mx-auto w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center mb-5">
