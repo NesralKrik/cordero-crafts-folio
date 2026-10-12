@@ -97,7 +97,20 @@ export async function callEditFn<T = any>(
     ({ data, error } = await invoke(retrySecret));
   }
 
-  if (error) throw error;
+  if (error) {
+    // Turn non-2xx responses into a readable Error instead of a raw failure.
+    let message = (error as any)?.message ?? 'Request failed';
+    try {
+      const ctx = (error as any).context;
+      if (ctx && typeof ctx.json === 'function') {
+        const body = await ctx.json();
+        if (body?.error) message = body.error;
+      }
+    } catch {
+      /* ignore parse errors */
+    }
+    throw new Error(message);
+  }
   if (data && (data as any).error) throw new Error((data as any).error);
   return data as T;
 }
