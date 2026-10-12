@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
         }
         const RESEND_KEY = Deno.env.get('RESEND_API_KEY');
         if (!RESEND_KEY) return json({ error: 'Email not configured (set RESEND_API_KEY)' }, 500);
-        const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online';
+        const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.cloud';
 
         const { data: invite, error: insErr } = await supabase
           .from('review_invites')
@@ -182,13 +182,13 @@ Deno.serve(async (req) => {
           ],
           button: { href: reviewUrl, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
           afterButtonHtml: linkFallback(reviewUrl),
-          disclaimer: 'You received this because you worked with Nesral on nesral.online.',
+          disclaimer: 'You received this because you worked with Nesral on nesral.cloud.',
         });
         const emailRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
           body: JSON.stringify({
-            from: 'Nesral <hello@nesral.online>',
+            from: 'Nesral <hello@nesral.cloud>',
             to: [client_email],
             reply_to: 'nesralart@gmail.com',
             subject: `We'd love your feedback on ${project_title}`,
@@ -215,7 +215,7 @@ Deno.serve(async (req) => {
           const notVerified = /domain is not verified/i.test(errText);
           return json({
             error: notVerified
-              ? 'Your sending domain (nesral.online) is not verified in Resend. Verify it at resend.com/domains, then try again.'
+              ? 'Your sending domain (nesral.cloud) is not verified in Resend. Verify it at resend.com/domains, then try again.'
               : 'Email send failed',
             details: errText,
           }, 502);

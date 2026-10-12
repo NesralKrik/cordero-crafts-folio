@@ -45,7 +45,7 @@ const handler = async (req: Request): Promise<Response> => {
         <p style="white-space: pre-wrap; background: #f5f5f5; padding: 15px; border-radius: 5px;">${message}</p>
         
         <hr style="margin: 20px 0;">
-        <p style="color: #666; font-size: 12px;">This message was sent from your portfolio contact form on nesral.online</p>
+        <p style="color: #666; font-size: 12px;">This message was sent from your portfolio contact form on nesral.cloud</p>
       `;
     } else if (type === 'service') {
       emailSubject = `Service Request from ${name}`;
@@ -61,12 +61,12 @@ const handler = async (req: Request): Promise<Response> => {
         ${attachmentUrl ? `<h3>Attachment:</h3><p><a href="${attachmentUrl}" target="_blank">View Attachment</a></p>` : ''}
         
         <hr style="margin: 20px 0;">
-        <p style="color: #666; font-size: 12px;">This request was sent from your portfolio services form on nesral.online</p>
+        <p style="color: #666; font-size: 12px;">This request was sent from your portfolio services form on nesral.cloud</p>
       `;
     }
 
     const emailResponse = await resend.emails.send({
-      from: "Nesral <hello@nesral.online>",
+      from: "Nesral <hello@nesral.cloud>",
       to: ["kirklarsenc@gmail.com"],
       subject: emailSubject,
       html: emailContent,

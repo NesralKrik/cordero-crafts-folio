@@ -188,7 +188,7 @@ export function renderEmail(a: EmailShellArgs): string {
                 </td>
                 <td valign="middle" style="font-size:11.5px;color:#111827;line-height:1.4">
                   <strong>Visit our website</strong><br/>
-                  <a href="https://nesral.online" style="color:#7c3aed;text-decoration:none">nesral.online</a>
+                  <a href="https://nesral.cloud" style="color:#7c3aed;text-decoration:none">nesral.cloud</a>
                 </td>
               </tr></table>
             </td>
@@ -199,7 +199,7 @@ export function renderEmail(a: EmailShellArgs): string {
           <span style="color:#7c3aed">&#9825;</span> ${a.footerNote ?? 'Thank you for helping us grow and improve!'}
         </td></tr>
       </table>
-      <p style="text-align:center;font-size:11px;color:#9ca3af;margin:12px 0 0 0">${a.disclaimer ?? 'You received this because you contacted Nesral on nesral.online.'}</p>
+      <p style="text-align:center;font-size:11px;color:#9ca3af;margin:12px 0 0 0">${a.disclaimer ?? 'You received this because you contacted Nesral on nesral.cloud.'}</p>
     </div>
   </body></html>`;
 }

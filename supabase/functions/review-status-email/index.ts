@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const RESEND_KEY = Deno.env.get('RESEND_API_KEY');
-  const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online';
+  const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.cloud';
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
@@ -75,8 +75,8 @@ Deno.serve(async (req) => {
       { icon: '&#128188;', label: 'Project', valueHtml: projectEsc },
       { icon: '&#128340;', label: 'Status', valueHtml: statusPill },
     ],
-    button: isApproved ? { href: siteUrl, label: 'View on nesral.online', icon: '&#127760;' } : undefined,
-    disclaimer: 'You received this because you submitted a review on nesral.online.',
+    button: isApproved ? { href: siteUrl, label: 'View on nesral.cloud', icon: '&#127760;' } : undefined,
+    disclaimer: 'You received this because you submitted a review on nesral.cloud.',
   });
 
   const text = isApproved
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
     body: JSON.stringify({
-      from: 'Nesral <hello@nesral.online>',
+      from: 'Nesral <hello@nesral.cloud>',
       to: [review.client_email],
       reply_to: 'nesralart@gmail.com',
       subject,
