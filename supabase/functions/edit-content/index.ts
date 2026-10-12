@@ -209,7 +209,16 @@ Deno.serve(async (req) => {
         });
         if (!emailRes.ok) {
           const errText = await emailRes.text();
-          return json({ error: 'Email send failed', details: errText, invite_id: invite.id }, 502);
+          console.error(`Resend failed [${emailRes.status}]: ${errText}`);
+          // Don't leave an unusable invite behind when the email never went out.
+          await supabase.from('review_invites').delete().eq('id', invite.id);
+          const notVerified = /domain is not verified/i.test(errText);
+          return json({
+            error: notVerified
+              ? 'Your sending domain (nesral.online) is not verified in Resend. Verify it at resend.com/domains, then try again.'
+              : 'Email send failed',
+            details: errText,
+          }, 502);
         }
         return json({ ok: true, invite_id: invite.id, review_url: reviewUrl });
       }
