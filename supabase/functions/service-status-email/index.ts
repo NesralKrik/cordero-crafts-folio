@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const RESEND_KEY = Deno.env.get('RESEND_API_KEY');
-  const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online';
+  const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.cloud';
   if (!RESEND_KEY) return json({ error: 'RESEND_API_KEY not configured' }, 500);
 
   let payload: any;
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
     body: JSON.stringify({
-      from: 'Nesral <hello@nesral.online>',
+      from: 'Nesral <hello@nesral.cloud>',
       to: [recipient],
       reply_to: 'nesralart@gmail.com',
       subject: built.subject,
@@ -138,7 +138,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           `,
           noteHtml: `You will hear from us soon <strong style="color:#7c3aed">once your request has been reviewed.</strong>`,
           extraHtml: `<p style="margin:0;font-size:15px;color:#374151;line-height:1.65">Thank you once again for choosing Nesral.<br/>We look forward to working with you! &#128588;</p>`,
-          disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+          disclaimer: 'You are receiving this because you submitted a request on nesral.cloud.',
         }),
         text: `Hi ${ctx.clientName},\n\nWe've received your project request for "${ctx.projectTitle}" successfully. Our team is reviewing your requirements and you'll hear from us soon.\n\nBest regards,\nNesral Team`,
       };
@@ -163,7 +163,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
             &#9989; Quality testing &amp; final delivery`,
           noteIcon: '&#10003;',
           extraHtml: `<p style="margin:0;font-size:15px;color:#374151;line-height:1.65">If you have any additional details or questions, feel free to reply to this email anytime.</p>`,
-          disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+          disclaimer: 'You are receiving this because you submitted a request on nesral.cloud.',
         }),
         text: `Hi ${ctx.clientName},\n\nYour project request "${ctx.projectTitle}" has been approved. We'll move forward with planning and keep you updated.\n\nBest regards,\nNesral Team`,
       };
@@ -184,7 +184,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           `,
           noteHtml: `You can expect consistent updates as we move forward. We're committed to delivering the best results for you!`,
           extraHtml: `<p style="margin:0;font-size:15px;color:#374151;line-height:1.65">If you have any questions or additional requests, feel free to reach out anytime. &#128155;</p>`,
-          disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+          disclaimer: 'You are receiving this because you submitted a request on nesral.cloud.',
         }),
         text: `Hi ${ctx.clientName},\n\nYour project "${ctx.projectTitle}" has entered the development phase. We'll keep you updated regularly.\n\nBest regards,\nNesral Team`,
       };
@@ -207,7 +207,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           noteIcon: '&#9825;',
           extraHtml: `<p style="margin:0;font-size:15px;color:#374151;line-height:1.65">Please don't hesitate to contact us again if you need assistance with future projects. We'd be happy to help! &#128155;</p>`,
           footerNote: 'We hope to work with you in the future!',
-          disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+          disclaimer: 'You are receiving this because you submitted a request on nesral.cloud.',
         }),
         text: `Hi ${ctx.clientName},\n\nAfter careful review, we are not able to proceed with "${ctx.projectTitle}" at this time. Thank you for considering Nesral — please reach out again for future projects.\n\nBest regards,\nNesral Team`,
       };
@@ -230,7 +230,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           noteIcon: '&#9825;',
           signOff: 'Thank you and best regards,',
           footerNote: 'We hope to work with you in the future!',
-          disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+          disclaimer: 'You are receiving this because you submitted a request on nesral.cloud.',
         }),
         text: `Hi ${ctx.clientName},\n\nYour project request "${ctx.projectTitle}" has been cancelled. We appreciate your interest and hope to work with you in the future.\n\nThank you and best regards,\nNesral Team`,
       };
@@ -254,7 +254,7 @@ function buildEmail(event: string, ctx: Ctx): { subject: string; html: string; t
           button: { href: url, label: 'Leave a Review', icon: '<span style="color:#facc15">&#9733;</span>' },
           afterButtonHtml: linkFallback(url),
           footerNote: 'Thank you for helping us grow and improve!',
-          disclaimer: 'You are receiving this because you submitted a request on nesral.online.',
+          disclaimer: 'You are receiving this because you submitted a request on nesral.cloud.',
         }),
         text: `Hi ${ctx.clientName},\n\nYour project "${ctx.projectTitle}" is complete. If you have a moment, we'd love a quick review:\n${url}\n\nBest regards,\nNesral Team`,
       };

@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const RESEND_KEY = Deno.env.get('RESEND_API_KEY');
-  const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.online';
+  const APP_BASE_URL = Deno.env.get('APP_BASE_URL') ?? 'https://nesral.cloud';
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
   const url = new URL(req.url);
@@ -175,7 +175,7 @@ Deno.serve(async (req) => {
         </tr>
       </table>`,
       button: { href: editUrl, label: 'Edit My Review', icon: '&#9998;' },
-      disclaimer: 'You received this because you submitted a review on nesral.online.',
+      disclaimer: 'You received this because you submitted a review on nesral.cloud.',
     });
     const text = `Hi ${firstName},\n\nWe've received your review for "${invite.project_title_snapshot}". It's now pending approval.\n\nNeed to make changes? You can edit your review within the next 48 hours (until ${availableUntil}):\n${editUrl}\n\nThanks,\n— Nesral`;
 
@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_KEY}` },
         body: JSON.stringify({
-          from: 'Nesral <hello@nesral.online>',
+          from: 'Nesral <hello@nesral.cloud>',
           to: [finalEmail],
           reply_to: 'nesralart@gmail.com',
           subject: `Review received — ${invite.project_title_snapshot}`,
