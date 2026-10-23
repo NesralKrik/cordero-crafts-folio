@@ -57,8 +57,10 @@ const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-s
 export function renderEmail(a: EmailShellArgs): string {
   const tone = TONES[a.tone ?? 'neutral'];
   const status = a.statusLine ?? a.subline ?? '';
-  const logoUrl = `${a.baseUrl}/nesral-mark.png`;
-  const artUrl = `${a.baseUrl}/email/envelope-${a.art ?? tone.art}.png`;
+  // Images are hosted on Supabase Storage so they survive website domain changes.
+  const ASSET_BASE = 'https://dbfmuhbknhhcovwbpklk.supabase.co/storage/v1/object/public/service-attachments';
+  const logoUrl = `${ASSET_BASE}/email/nesral-mark.png`;
+  const artUrl = `${ASSET_BASE}/email/envelope-${a.art ?? tone.art}.png`;
 
   const rowsHtml = (a.rows ?? []).length
     ? `<tr><td style="padding:6px 28px 0 28px">
