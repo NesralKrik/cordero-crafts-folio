@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@2.0.0";
+import { escapeHtml, renderEmail } from "../_shared/email-shell-classic.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -33,20 +34,39 @@ const handler = async (req: Request): Promise<Response> => {
     let emailContent = "";
 
     if (type === 'contact') {
-      emailSubject = `Contact Form Submission: ${subject}`;
-      emailContent = `
-        <h2>New Contact Form Submission</h2>
-        <h3>Contact Details:</h3>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Subject:</strong> ${subject}</p>
-        
-        <h3>Message:</h3>
-        <p style="white-space: pre-wrap; background: #f5f5f5; padding: 15px; border-radius: 5px;">${message}</p>
-        
-        <hr style="margin: 20px 0;">
-        <p style="color: #666; font-size: 12px;">This message was sent from your portfolio contact form on nesral.cloud</p>
-      `;
+      const cleanName = String(name ?? '').trim().slice(0, 160);
+      const cleanEmail = String(email ?? '').trim().slice(0, 254);
+      const cleanSubject = String(subject ?? '').trim().slice(0, 160);
+      const cleanMessage = String(message ?? '').slice(0, 10000);
+      const replySubject = encodeURIComponent(`Re: ${cleanSubject || 'Your message'}`);
+
+      emailSubject = `New Contact Message: ${cleanSubject || 'No subject'}`;
+      emailContent = renderEmail({
+        baseUrl: 'https://nesral.cloud',
+        title: 'New Contact Message',
+        tone: 'neutral',
+        art: 'violet',
+        heading: 'New Contact',
+        statusLine: 'Message Received',
+        bodyHtml: '<p style="margin:0">A new message has arrived through your portfolio contact form.</p>',
+        rows: [
+          { icon: '&#128100;', label: 'Name', valueHtml: escapeHtml(cleanName || 'Not provided') },
+          {
+            icon: '&#9993;',
+            label: 'Email',
+            valueHtml: `<a href="mailto:${encodeURIComponent(cleanEmail)}" style="color:#7c3aed;text-decoration:none">${escapeHtml(cleanEmail || 'Not provided')}</a>`,
+          },
+          { icon: '&#128196;', label: 'Subject', valueHtml: escapeHtml(cleanSubject || 'No subject') },
+        ],
+        noteHtml: escapeHtml(cleanMessage || 'No message provided').replace(/\r\n|\r|\n/g, '<br/>'),
+        noteIcon: '&#128172;',
+        button: {
+          href: `mailto:${encodeURIComponent(cleanEmail)}?subject=${replySubject}`,
+          label: 'Reply to Message',
+        },
+        footerNote: 'Thank you for connecting with Nesral!',
+        disclaimer: 'You received this because someone used the contact form on nesral.cloud.',
+      });
     } else if (type === 'service') {
       emailSubject = `Service Request from ${name}`;
       emailContent = `
