@@ -19,6 +19,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -38,6 +39,7 @@ export type Database = {
           name: string | null
           subject: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -63,6 +65,7 @@ export type Database = {
           photo: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -86,6 +89,7 @@ export type Database = {
           project_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -123,6 +127,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -157,6 +162,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_email: string
           client_name: string
@@ -207,6 +213,7 @@ export type Database = {
           rating: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approval_status?: Database["public"]["Enums"]["review_approval_status"]
           client_email: string
@@ -271,6 +278,7 @@ export type Database = {
           review_invite_sent: boolean
           status: Database["public"]["Enums"]["service_progress_status"]
         }
+        ComputedFields: never
         Insert: {
           approval_status?: Database["public"]["Enums"]["service_approval_status"]
           completed_at?: string | null
@@ -305,6 +313,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content_key: string
           content_value?: string
