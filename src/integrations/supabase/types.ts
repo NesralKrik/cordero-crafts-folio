@@ -342,6 +342,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_current_profile_photo: {
+        Args: { _photo_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "user"
